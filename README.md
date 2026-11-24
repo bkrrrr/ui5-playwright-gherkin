@@ -23,7 +23,11 @@ Feature: Orders
 - **DOM only.** Steps find controls the way a user does: by ARIA role, accessible name, label and visible text.
   The package never calls into UI5 (no `sap.ui.getCore()`, no RecordReplay, no OPA), so tests exercise
   what is rendered. UI5's CSS classes are used only to name page areas and looks (`sapMBtnEmphasized`).
-- **Waits for UI5.** After opening a site and after every press, steps wait until UI5 shows no busy indicator.
+- **Never guesses.** An action on a target that matches several elements equally well (two "Delete"
+  buttons) fails and says how to pick one. A target that is not found lists what is visible, closest first:
+  `button "Sve" not found. Visible buttons: "Save", "Send", "Cancel"`.
+- **Waits for UI5.** After opening a site and after every action, steps wait until UI5 shows no busy
+  indicator and running animations (opening popups, sliding columns) have ended. No waits in features.
 
 ## Setup
 
@@ -46,6 +50,9 @@ export default defineConfig({
 	testDir,
 	use: {
 		baseURL: "http://localhost:8080/",
+		// steps match visible texts: fix the app's language (adds sap-language) and the browser's
+		ui5Language: "EN",
+		locale: "en-US",
 		// names for `Given I open the site "..."`; {0}, {1} are the step's parameters
 		ui5Sites: {
 			"Orders": "index.html#/orders",
@@ -57,6 +64,11 @@ export default defineConfig({
 ```
 
 Run with `npx bddgen && npx playwright test`.
+
+`defineUi5BddConfig({ reuseContext: true })` lets the tests of a worker share one browser context: each
+test still opens its own page with a full page load, but the browser keeps UI5's files in its cache.
+Cookies, localStorage and sessionStorage are cleared after each test. Serve UI5 with cache headers
+(a fixed UI5 version can be cached forever) for this to pay off.
 
 Your own steps use the same fixtures:
 
@@ -115,7 +127,7 @@ A few steps outside the pattern:
 | `When I write "<text>"` | types into the focused field, keeps the focus (suggestions, search) |
 | `When I press "<key>" key` | `Enter`, `Escape`, `Tab`, `ArrowDown`, `Control+A` … |
 | `When I look at the "<area>"` / `When I look at the whole page` | following steps look only at that area |
-| `Then I should see <n> <words>` (+ location) | counts: `I should see 5 rows`, `I should see 3 buttons at the "toolbar"` |
+| `Then I should see <n> <words>` (+ location) | counts: `I should see 3 buttons at the "toolbar"`; rows count what the table reports: the counter in its title ("Products (123)"), the growing trigger ("More [ 20 / 123 ]") or `aria-rowcount` (sap.ui.table renders only the visible rows), else the rendered rows |
 | `Then I should see the rows` (+ `at the "<area>"`) | cells by column header, see below |
 | `Then the URL should contain "<text>"` | |
 | `Then no errors occurred` | no uncaught JavaScript error since the site was opened |
@@ -138,6 +150,19 @@ Then I should see the rows
 `popover`, `image`, `icon`, `tile`, `avatar`, `step`, `toolbar`, `list`, `table`; `text`, `label`,
 `message` mean any visible text. Any other word is tried as an ARIA role.
 
+### For testers and AI assistants
+
+[`steps.json`](steps.json) has the whole grammar as data: rules, verbs, targets, locations, words, states,
+areas and every step expression. Give it to an AI assistant together with what the app shows, and it
+can write valid features. It is written by `npm run catalog`; a unit test fails when it is out of date.
+
+Writing good steps:
+
+- Name what a user sees: `the button "Save"`, not ids or UI5 class names.
+- Prefer a location over a position: `in the row "HT-1000"` survives sorting, `in the 2. row` does not.
+- Check the outcome of each action: after `I press the checkbox "Express"`, `I expect that the checkbox "Express" is "checked"`.
+- Do not wait: steps wait for UI5 themselves.
+
 ### Recipes
 
 | To | Write |
@@ -150,6 +175,16 @@ Then I should see the rows
 | pick a suggestion | `When I press the textbox "Product"` · `And I write "Note"` · `And I press the option "Notebook Basic 15"` |
 | a cell's link | `When I press the link "Details" in the row "HT-1000"` |
 
+## Limitations
+
+- **What a user cannot see, steps cannot reach.** No access to models, feature toggles or controller state:
+  set those up through the app's URL parameters or backend, or write your own step.
+- **Texts depend on the language.** Pin it (`ui5Language`, `locale`); tests written in one language fail in another.
+- **Virtualized tables** (sap.ui.table) render only the visible rows: counts use what the table reports,
+  but `the 50. row` exists only after scrolling there.
+- **Tested on OpenUI5.** SAPUI5-only libraries (sap.suite, sap.viz …) follow the same ARIA patterns but have
+  no sample tests here.
+
 ## This repository's tests
 
 The package is tested against every sample of the OpenUI5 demo kit, all libraries (sap.m, sap.f, sap.uxap,
@@ -160,21 +195,27 @@ come from [the OpenUI5 repository](https://github.com/UI5/openui5), listed in `t
   `sample.html?id=sap.f/DynamicPageFreeStyle`. Its small server proxies `resources/` and `test-resources/`
   to the OpenUI5 SDK and caches them in `.ui5-cache/`.
 - `test/features/steps/` hand-written features using every step.
-- `test/features/samples/<library>/` one generated smoke feature per sample (tag `@smoke`), made from what
-  the sample shows: titles, buttons per page area, links, tabs, inputs, rows, disabled and read-only controls,
-  and up to three interactions. Each step is checked in the page before it is written, and each interaction
-  is tried first. Regenerate with `npm run features:samples` (`WORKERS=n` sets the parallel browsers).
+- `test/features/samples/<library>/` one generated feature per sample (tag `@smoke`), made from what the
+  sample shows: titles, buttons per page area, links, tabs, inputs, rows, disabled and read-only controls,
+  then up to three interactions with their outcome: a check box flipped, a tab or row selected, a written
+  or selected value arrived, a dialog or popover opened and closes on Escape. The generator runs every
+  step with the package's real step functions before writing it, and re-checks what a sample shows in a
+  second page load, so a feature only contains steps that passed. Regenerate with `npm run features:samples`
+  (`WORKERS=n` sets the parallel browsers).
   - Samples with nothing a user can interact with get no feature: `skipped` in `test/samples.json`.
   - Interactions that make the sample itself throw are left out: `sampleErrors` in `test/samples.json`.
   - Samples that do not load at this UI5 version (broken in the SDK) are listed with their error: `notLoading`.
-  - OPA/QUnit samples are test pages, not apps, and are skipped.
+  - Samples of UI5's own test tools (OPA, QUnit, test recorder, support assistant) are another testing
+    approach, not apps, and are skipped.
+- `test/unit/` tests of what Gherkin cannot express: ambiguous and missing targets fail with helpful
+  messages, row counts of tables that render only part of their rows, and that `steps.json` is complete.
 
 ```sh
 npm test               # everything
-npm run test:steps     # hand-written features
+npm run test:steps     # hand-written features and unit tests
 npm run test:samples   # generated sample smoke features
 npm run serve          # the sample host on http://localhost:8765/sample.html?id=Button
 ```
 
 CI (`.github/workflows/ci.yml`) lints, checks that every feature step has a definition, runs the step
-features, and runs the sample features in six shards.
+features and unit tests, and runs the sample features in six shards.

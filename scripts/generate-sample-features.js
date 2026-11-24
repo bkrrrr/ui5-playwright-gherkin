@@ -248,14 +248,23 @@ async function trial(context, name, action) {
 		await runStep(ui5, step);
 		done.push(step);
 	};
+	// an outcome counts only if it still holds a moment later: apps validate, reformat,
+	// navigate or open dialogs after the action has settled
 	const holds = async (step) => {
 		try {
+			await runStep(ui5, step);
+			await page.waitForTimeout(700);
+			await dom.waitForSettled(page);
 			await runStep(ui5, step);
 			done.push(step);
 			return true;
 		} catch {
 			return false;
 		}
+	};
+	const react = async () => {
+		await page.waitForTimeout(500); // dialogs, navigation, validation come right after the press settled
+		await dom.waitForSettled(page);
 	};
 	const ui5 = world(page);
 	const { target, kind } = action;
@@ -268,6 +277,7 @@ async function trial(context, name, action) {
 		const popupsBefore = await popups();
 		if (kind === "write") {
 			await run(`I write "Test" into ${target}`);
+			await react();
 			await holds(`the value of ${target} is "Test"`);
 		} else if (kind === "select") {
 			const option = await pickOption(page, await element());
@@ -275,6 +285,7 @@ async function trial(context, name, action) {
 				throw new Error("no option to select");
 			}
 			await run(`I select "${option}" in ${target}`);
+			await react();
 			await holds(`the value of ${target} is "${option}"`);
 		} else if (kind === "slide") {
 			await run(`I press ${target}`);
@@ -282,22 +293,24 @@ async function trial(context, name, action) {
 		} else {
 			const before = kind === "toggle" ? await stateOf(await element(), "checked") : null;
 			await run(`I press ${target}`);
+			await react();
+			// a dialog or popover that opened is the outcome first; close it before looking further
+			if (await popups() > popupsBefore) {
+				const what = await page.locator(".sapMDialog:visible").count() ? "dialog" : "popover";
+				if (await holds(`I should see a ${what}`)) {
+					await run(`I press "Escape" key`);
+					await react();
+					if (!(await holds(`I should not see a ${what}`))) {
+						return { steps: done.slice(0, -1), errors }; // Escape does not close it: stop at seeing it
+					}
+				}
+			}
 			if (kind === "toggle") {
 				const on = action.role === "switch";
 				await holds(`I expect that ${target} is "${before ? (on ? "off" : "unchecked") : (on ? "on" : "checked")}"`);
 			} else if (kind === "choose" || kind === "row") {
 				if (await stateOf(await element(), "selected").catch(() => false)) {
 					await holds(`I expect that ${target} is "selected"`);
-				}
-			}
-			await page.waitForTimeout(300); // a dialog may open right after the press settled
-			if (await popups() > popupsBefore) {
-				const what = await page.locator(".sapMDialog:visible").count() ? "dialog" : "popover";
-				if (await holds(`I should see a ${what}`)) {
-					await run(`I press "Escape" key`);
-					if (!(await holds(`I should not see a ${what}`))) {
-						done.pop(); // Escape did not close it: stop at seeing it
-					}
 				}
 			}
 		}
@@ -433,7 +446,10 @@ async function worker() {
 			}
 		} catch (e) {
 			failed.push(name);
-			notLoading[name] = loadErrors[0] || e.message.split("\n")[0];
+			notLoading[name] = /UI5 is not busy/.test(e.message)
+				? "stays busy: its busy indicator never ends"
+				: loadErrors.filter((m) => !/preload|status of 404/i.test(m)).find((m) => /ModuleError|failed to load|resolve/i.test(m)) ||
+					loadErrors[0] || e.message.split("\n")[0]; // samples have no Component-preload.js: not the cause
 			await rm(`${outDir}${name}.feature`, { force: true });
 		} finally {
 			await page.close();

@@ -65,7 +65,7 @@ function withLanguage(url, language) {
 	return `${path}${path.includes("?") ? "&" : "?"}sap-language=${encodeURIComponent(language)}${hash}`;
 }
 
-export const test = bddTest.extend({
+const options = bddTest.extend({
 	/**
 	 * Sites steps can open by name: `Given I open the site "Orders"`.
 	 * A map { name: url }; "*" is used for names not in the map. URLs may contain
@@ -87,6 +87,43 @@ export const test = bddTest.extend({
 		await use(new Ui5World(page, { sites: ui5Sites, deviceSizes: ui5DeviceSizes, language: ui5Language }));
 	}
 });
+
+/** Context options a worker-wide context takes from the project's `use`. */
+const CONTEXT_OPTIONS = ["baseURL", "viewport", "locale", "timezoneId", "userAgent", "deviceScaleFactor", "isMobile",
+	"hasTouch", "colorScheme", "ignoreHTTPSErrors", "extraHTTPHeaders", "httpCredentials", "permissions", "geolocation"];
+
+/**
+ * With reuseContext (UI5_REUSE_CONTEXT=1, set by defineUi5BddConfig({ reuseContext: true })) all
+ * tests of a worker share one browser context: each test still gets its own page and a full
+ * page load, but the browser cache keeps UI5's files, which makes opening sites much faster.
+ * Cookies, localStorage and sessionStorage are cleared after each test.
+ */
+export const test = process.env.UI5_REUSE_CONTEXT === "1"
+	? options.extend({
+		ui5SharedContext: [async ({ browser }, use, workerInfo) => {
+			const use_ = workerInfo.project.use || {};
+			const context = await browser.newContext(Object.fromEntries(CONTEXT_OPTIONS.filter((k) => use_[k] !== undefined).map((k) => [k, use_[k]])));
+			await use(context);
+			await context.close();
+		}, { scope: "worker" }],
+		context: async ({ ui5SharedContext }, use) => {
+			await use(ui5SharedContext);
+			await ui5SharedContext.clearCookies();
+		},
+		page: async ({ context }, use) => {
+			const page = await context.newPage();
+			await use(page);
+			// storage is per origin: clear it from the page, a DOM API
+			await page.evaluate(() => {
+				try {
+					localStorage.clear();
+					sessionStorage.clear();
+				} catch { /* about:blank or an opaque origin */ }
+			}).catch(() => {});
+			await page.close();
+		}
+	})
+	: options;
 
 const bdd = createBdd(test);
 

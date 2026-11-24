@@ -8,7 +8,9 @@ import { fileURLToPath } from "node:url";
 export const UI5_VERSION = process.env.UI5_VERSION || "1.154.0";
 const CDN = `https://sdk.openui5.org/${UI5_VERSION}/`;
 const root = fileURLToPath(new URL(".", import.meta.url));
-const cacheDir = fileURLToPath(new URL(`../../.ui5-cache/${UI5_VERSION}/`, import.meta.url));
+const cacheDir = process.env.UI5_CACHE_DIR
+	? `${process.env.UI5_CACHE_DIR}/${UI5_VERSION}/`
+	: fileURLToPath(new URL(`../../.ui5-cache/${UI5_VERSION}/`, import.meta.url));
 const port = Number(process.env.PORT || 8765);
 const types = {
 	".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".xml": "application/xml",
@@ -42,7 +44,9 @@ createServer(async (req, res) => {
 	try {
 		if (/^(test-)?resources\//.test(path)) {
 			const { status, body } = await fromCdn(path);
-			res.writeHead(status, { "content-type": type }).end(body);
+			// UI5 files of a fixed version never change: let the browser keep them
+			const cache = status === 200 ? { "cache-control": "public, max-age=31536000, immutable" } : {};
+			res.writeHead(status, { "content-type": type, ...cache }).end(body);
 			return;
 		}
 		const body = await readFile(join(root, path || "sample.html"));
