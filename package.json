@@ -10,7 +10,8 @@
     "serve": "node test/host/server.js",
     "features:samples": "node scripts/generate-sample-features.js",
     "lint": "eslint .",
-    "test:steps": "bddgen && playwright test --grep-invert @smoke"
+    "test:steps": "bddgen && playwright test --grep-invert @smoke",
+    "catalog": "node scripts/write-catalog.js"
   },
   "keywords": [
     "ui5",
@@ -24,6 +25,7 @@
   "license": "Apache-2.0",
   "type": "module",
   "devDependencies": {
+    "@cucumber/cucumber-expressions": "19.0.0",
     "@eslint/js": "9.39.5",
     "@playwright/test": "1.64.1",
     "eslint": "9.39.5",
@@ -33,10 +35,13 @@
   "exports": {
     ".": "./src/index.js",
     "./steps/*": "./src/steps/*.js",
-    "./dom": "./src/dom.js"
+    "./dom": "./src/dom.js",
+    "./steps.json": "./steps.json",
+    "./catalog": "./src/catalog.js"
   },
   "files": [
-    "src"
+    "src",
+    "steps.json"
   ],
   "peerDependencies": {
     "@playwright/test": ">=1.50",

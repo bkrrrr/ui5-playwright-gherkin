@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import { When } from "../fixtures.js";
-import { firstVisible, userClick, waitForNotBusy } from "../dom.js";
+import { firstVisible, userClick, waitForSettled } from "../dom.js";
 import { define, locate, resolve } from "./grammar.js";
 
 // Steps that act. See grammar.js for targets and locations.
@@ -12,15 +12,15 @@ import { define, locate, resolve } from "./grammar.js";
  * @example When I press the link "Details" in the row "HT-1000"
  */
 define(When, { before: "I press " }, async ({ ui5 }, ref) => {
-	const target = await resolve(ui5, ref);
+	const target = await resolve(ui5, ref, { strict: true });
 	await userClick(target);
 	ui5.last = target;
-	await waitForNotBusy(ui5.page);
+	await waitForSettled(ui5.page);
 });
 
 /** @example When I hover over the button "Info" */
 define(When, { before: "I hover over " }, async ({ ui5 }, ref) => {
-	const target = await resolve(ui5, ref);
+	const target = await resolve(ui5, ref, { strict: true });
 	await target.hover();
 	ui5.last = target;
 });
@@ -32,24 +32,24 @@ define(When, { before: "I hover over " }, async ({ ui5 }, ref) => {
  * @example When I write "Notebook" into the 1. input at the "dialog"
  */
 define(When, { before: "I write {string} into " }, async ({ ui5 }, ref, value) => {
-	const input = await resolve(ui5, ref, { input: true });
+	const input = await resolve(ui5, ref, { input: true, strict: true });
 	await userClick(input);
 	await input.fill(value);
 	await input.blur();
 	ui5.last = input;
-	await waitForNotBusy(ui5.page);
+	await waitForSettled(ui5.page);
 });
 
 /** Types into the focused field, keeping the focus (suggestions stay open). @example When I write "Note" */
 When("I write {string}", async ({ page, ui5 }, text) => {
 	await page.keyboard.type(text);
-	await waitForNotBusy(ui5.page);
+	await waitForSettled(ui5.page);
 });
 
 /** Playwright key names: Enter, Escape, Tab, ArrowDown, Control+A ... @example When I press "Enter" key */
 When("I press {string} key", async ({ page, ui5 }, key) => {
 	await page.keyboard.press(key);
-	await waitForNotBusy(ui5.page);
+	await waitForSettled(ui5.page);
 });
 
 /**
@@ -57,7 +57,7 @@ When("I press {string} key", async ({ page, ui5 }, key) => {
  * @example When I select "Germany" in "Country"
  */
 define(When, { before: "I select {string} in " }, async ({ ui5 }, ref, value) => {
-	const box = await resolve(ui5, ref, { input: true });
+	const box = await resolve(ui5, ref, { input: true, strict: true });
 	await userClick(box);
 	if (!(await ui5.page.locator("[role=listbox]:visible").count())) {
 		await box.press("F4"); // ComboBox: the arrow is not focusable, F4 opens the list
@@ -73,7 +73,7 @@ define(When, { before: "I select {string} in " }, async ({ ui5 }, ref, value) =>
 		await expect(popup).toBeHidden(); // single selection closes the list
 	}
 	ui5.last = box;
-	await waitForNotBusy(ui5.page);
+	await waitForSettled(ui5.page);
 });
 
 /**

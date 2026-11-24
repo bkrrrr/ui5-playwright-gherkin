@@ -9,7 +9,7 @@
 //   "Save"  (anything with it)      in the 2. row            a row of the table/list in view
 //   a dialog (any of a kind)        in the row "HT-1000"     the row containing that text
 
-import { anyCandidates, controlCandidates, field, firstVisible, nthControl, rows } from "../dom.js";
+import { anyCandidates, control, controlCandidates, field, firstVisible, nthControl, rows, visibleNames } from "../dom.js";
 
 /** Target forms: expression and how to turn its captured values into a target. */
 export const TARGETS = [
@@ -59,6 +59,17 @@ function describe(t, l) {
 	return what + where;
 }
 
+/** Words for popups: without a location they are looked for on the whole page, not inside the open one. */
+const POPUP_WORDS = /^(dialog|popover|alertdialog)s?$/i;
+
+/** Where a target is looked for. */
+export async function rootOf(ui5, { target, location }) {
+	if (location.kind === "scope" && POPUP_WORDS.test(target.word || "")) {
+		return ui5.page.locator("body");
+	}
+	return locate(ui5, location);
+}
+
 /** The element a location stands for. */
 export async function locate(ui5, location) {
 	switch (location.kind) {
@@ -74,15 +85,24 @@ export function candidates(root, target) {
 	return target.kind === "named" ? controlCandidates(root, target.word, target.text) : anyCandidates(root, target.text);
 }
 
-/** Resolves a target in a location to one visible element. `input` looks for a user input by its label. */
-export async function resolve(ui5, { target, location }, { input = false, timeout } = {}) {
-	const root = await locate(ui5, location);
-	const options = timeout ? { timeout } : {};
+/**
+ * Resolves a target in a location to one visible element.
+ * input: look for a user input by its label. strict: fail when several elements match
+ * equally well (actions use it, so they never act on a guess).
+ */
+export async function resolve(ui5, { target, location }, { input = false, strict = false, timeout } = {}) {
+	const root = await rootOf(ui5, { target, location });
+	const options = { strict, ...(timeout ? { timeout } : {}) };
 	if (target.kind === "nth") {
 		return nthControl(root, input && /^(input|field)$/i.test(target.word) ? "input" : target.word, target.n, options);
 	}
 	if (input) {
 		return field(root, target.text, options);
 	}
-	return firstVisible(candidates(root, target), { what: target.kind === "named" ? `${target.word} "${target.text}"` : `"${target.text}"`, ...options });
+	if (target.kind === "named") {
+		return control(root, target.word, target.text, options);
+	}
+	return firstVisible(candidates(root, target), {
+		what: `"${target.text}"`, explain: () => visibleNames(root, [], target.text), ...options
+	});
 }

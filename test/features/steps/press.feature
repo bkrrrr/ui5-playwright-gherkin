@@ -9,8 +9,13 @@ Feature: Pressing
 
 	Scenario: Press anything by its text
 		Given I open the site "Button"
-		When I press "Reject"
+		When I press "Reject" at the "page header"
 		Then I should see a text at the "message toast"
+
+	Scenario: Ambiguous targets fail instead of guessing
+		Given I open the site "Button"
+		Then I should see the button "Reject"
+		# two "Reject" buttons: pressing needs a location, "should see" does not
 
 	Scenario: Press a link that opens a dialog, close it with a key
 		Given I open the site "Link"

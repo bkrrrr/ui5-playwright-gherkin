@@ -25,6 +25,17 @@ export async function waitForNotBusy(page, { timeout = DEFAULT_TIMEOUT } = {}) {
 	await expect(page.locator(BUSY), "UI5 is not busy").toHaveCount(0, { timeout });
 }
 
+/**
+ * Waits until UI5 is not busy and opening/closing popups, sliding columns and other
+ * finite CSS animations have ended (document.getAnimations(), a DOM API). Endless
+ * animations (busy dots, skeletons) are ignored; after `timeout` it goes on anyway.
+ */
+export async function waitForSettled(page, { timeout = 2_000 } = {}) {
+	await waitForNotBusy(page);
+	await page.waitForFunction(() => !document.getAnimations().some((a) => a.playState === "running" &&
+		Number.isFinite(a.effect?.getComputedTiming?.().endTime ?? Infinity)), null, { timeout, polling: 50 }).catch(() => {});
+}
+
 // ---------------------------------------------------------------------------------
 // Areas: named parts of a page that steps can be scoped to ("at the 'page footer'").
 // ---------------------------------------------------------------------------------
@@ -134,6 +145,9 @@ const CONTROL_ROLES = {
 	table: ["grid", "table", "treegrid"]
 };
 
+/** The words steps know for kinds of controls, and the roles they stand for. */
+export const words = () => ({ ...Object.fromEntries(Object.entries(CONTROL_ROLES)), ...Object.fromEntries([...TEXT_WORDS].map((w) => [w, ["any visible text"]])) });
+
 /** Words that mean "any visible text", not a particular control. */
 const TEXT_WORDS = new Set(["text", "label", "message", "value", "status"]);
 
@@ -170,7 +184,51 @@ export function anyCandidates(root, text) {
 }
 
 export async function control(root, word, text, options = {}) {
-	return firstVisible(controlCandidates(root, word, text), { what: `${word} "${text}"`, ...options });
+	return firstVisible(controlCandidates(root, word, text), {
+		what: `${word} "${text}"`, explain: () => visibleNames(root, rolesOf(word), text), ...options
+	});
+}
+
+/** ARIA roles a word stands for ("button" -> button, menuitem). */
+export function rolesOf(word) {
+	const w = word.toLowerCase().replace(/[^a-z]/g, "");
+	return TEXT_WORDS.has(w) ? [] : CONTROL_ROLES[w] || [w];
+}
+
+/**
+ * For error messages: names of visible elements of these roles (any visible text when no
+ * roles), closest to the wanted text first. "button "Sve" not found. Visible buttons: Save ..."
+ */
+export async function visibleNames(root, roles, wanted = "") {
+	const locator = roles.length
+		? roles.map((role) => root.getByRole(role)).reduce((a, b) => a.or(b))
+		: root.locator("button, a, label, span, div").filter({ hasText: /\S/ });
+	const names = await locator.locator("visible=true").evaluateAll((els) => els.slice(0, 300).map((el) =>
+		(el.getAttribute("aria-label") || el.innerText || el.getAttribute("title") || "").replace(/\s+/g, " ").trim()
+	).filter((n) => n && n.length < 80)).catch(() => []);
+	const unique = [...new Set(names)];
+	const w = wanted.toLowerCase();
+	unique.sort((a, b) => distance(a.toLowerCase(), w) - distance(b.toLowerCase(), w));
+	const kind = roles.length ? roles.join("/") + "s" : "texts";
+	return unique.length ? `Visible ${kind}: ${unique.slice(0, 12).map((n) => `"${n}"`).join(", ")}` : `No visible ${kind} here.`;
+}
+
+/** Edit distance, with a bonus for containing the wanted text, for "did you mean". */
+function distance(a, b) {
+	if (b && a.includes(b)) {
+		return a.length - b.length;
+	}
+	const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+	for (let i = 1; i <= a.length; i++) {
+		let prev = row[0];
+		row[0] = i;
+		for (let j = 1; j <= b.length; j++) {
+			const next = row[j];
+			row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+			prev = next;
+		}
+	}
+	return row[b.length] + 100;
 }
 
 /** All visible elements of a kind ("button", "row" ...). */
@@ -201,7 +259,8 @@ export async function nthControl(root, word, n, { timeout = DEFAULT_TIMEOUT } = 
 		}
 		await sleep(100);
 	} while (Date.now() < deadline);
-	throw new Error(`no ${n}. ${word} found (waited ${timeout} ms)`);
+	const count = Math.max(...await Promise.all(locators.map((l) => l.locator("visible=true").count())));
+	throw new Error(`no ${n}. ${word} found (waited ${timeout} ms): there ${count === 1 ? "is 1" : `are ${count}`} visible here`);
 }
 
 // ---------------------------------------------------------------------------------
@@ -219,7 +278,7 @@ export async function field(root, label, options = {}) {
 		...roles.map((role) => root.getByRole(role, { name: label })),
 		root.getByPlaceholder(label),
 		root.getByTitle(label, { exact: true })
-	], { what: `input "${label}"`, ...options });
+	], { what: `input "${label}"`, explain: () => visibleNames(root, roles, label), ...options });
 }
 
 /**
@@ -249,6 +308,45 @@ export function rows(root) {
 		.locator("visible=true");
 }
 
+/**
+ * How many rows a table or list has, read like a user reads it: the counter in its
+ * title ("Products (123)"), the growing trigger ("More [ 20 / 123 ]"), aria-rowcount
+ * (tables that render only the visible rows, like sap.ui.table), and last the
+ * rendered data rows. With several tables in root, their counts add up.
+ */
+export async function rowCount(root) {
+	const reported = await root.evaluate((rootEl) => {
+		const sel = "[role=grid], [role=treegrid], [role=list], [role=tree], table";
+		const own = rootEl.matches(sel) ? [rootEl] : [...rootEl.querySelectorAll(sel)];
+		const tables = own.filter((t) => t.getClientRects().length && !own.some((o) => o !== t && o.contains(t)) &&
+			!t.closest(".sapMPopover, .sapMDialog, .sapMSltPicker, .sapMComboBoxBasePicker"));
+		if (!tables.length) {
+			return null;
+		}
+		let total = 0;
+		for (const t of tables) {
+			const box = t.closest(".sapMList, .sapMListBase, .sapUiTable, .sapUiTableCnt") || t.parentElement;
+			const title = box?.querySelector(".sapMListHdr, .sapMListHdrTBar, .sapUiTableHdr, .sapUiTableExt, [role=toolbar]");
+			const counter = title?.innerText.match(/\((\d[\d,.\s]*)\)/);
+			const trigger = box?.querySelector(".sapMGrowingListTrigger")?.innerText.match(/\/\s*(\d[\d,.]*)\s*\]/);
+			const toInt = (m) => Number(m[1].replace(/[^\d]/g, ""));
+			if (counter) {
+				total += toInt(counter);
+			} else if (trigger) {
+				total += toInt(trigger);
+			} else if (t.hasAttribute("aria-rowcount") && Number(t.getAttribute("aria-rowcount")) >= 0) {
+				const headerRows = [...t.querySelectorAll("[role=row]")].filter((r) => r.querySelector("[role=columnheader]"))
+					.reduce((max, r) => Math.max(max, Number(r.getAttribute("aria-rowindex") || 1)), 0);
+				total += Number(t.getAttribute("aria-rowcount")) - headerRows;
+			} else {
+				return null; // count rendered rows instead
+			}
+		}
+		return total;
+	});
+	return reported ?? rows(root).count();
+}
+
 /** Column index (0-based) of a table column with the given header text. */
 export async function columnIndex(table, header, { timeout = DEFAULT_TIMEOUT } = {}) {
 	const headers = table.locator("[role=columnheader]:visible, th:visible");
@@ -276,22 +374,52 @@ export function cells(row) {
 // ---------------------------------------------------------------------------------
 
 /**
- * Polls a list of locators in priority order and returns the first one that has a
- * visible match. Lets steps say "button 'Save'" without caring whether UI5 exposes
- * that text as accessible name, as tooltip or as plain text.
+ * Polls a list of locators in priority order (exact name, part of the name, containing
+ * text ...) and returns the first one that has a visible match. Lets steps say
+ * "button 'Save'" without caring whether UI5 exposes the text as accessible name,
+ * tooltip or plain text.
+ *
+ * strict: the best matching locator must match one element. When it matches several
+ * different ones (two "Delete" buttons), the step fails and says how to pick one,
+ * instead of acting on whichever comes first.
  */
-export async function firstVisible(candidates, { timeout = DEFAULT_TIMEOUT, what = "element", keepAll = false } = {}) {
+export async function firstVisible(candidates, { timeout = DEFAULT_TIMEOUT, what = "element", keepAll = false, strict = false, explain } = {}) {
 	const deadline = Date.now() + timeout;
 	do {
 		for (const candidate of candidates) {
 			const visible = candidate.locator("visible=true");
 			if (await visible.count() > 0) {
-				return keepAll ? visible : visible.first();
+				if (keepAll) {
+					return visible;
+				}
+				const meant = await meaningful(visible);
+				if (!meant.length) {
+					continue; // only aria-hidden helpers match
+				}
+				if (strict && meant.length > 1) {
+					const names = meant.slice(0, 6).map((m) => `"${m.name}"`).join(", ");
+					throw new Error(`${what} is ambiguous: ${meant.length} visible elements match (${names}). ` +
+						`Say which one: add a location (at the "<area>", in the 2. row, in the row "<text>") or a position (the 2. <word>).`);
+				}
+				return visible.nth(meant[0].index);
 			}
 		}
 		await sleep(100);
 	} while (Date.now() < deadline);
-	throw new Error(`${what} not found (waited ${timeout} ms)`);
+	const hint = explain ? await explain().catch(() => "") : "";
+	throw new Error(`${what} not found (waited ${timeout} ms).${hint ? " " + hint : ""}`);
+}
+
+/**
+ * The matches a user means: not hidden from assistive technology (UI5 keeps aria-hidden
+ * helper inputs next to its controls) and not inside another match (a label inside its
+ * button counts once). Returns their index among the matches and a short name.
+ */
+async function meaningful(locator) {
+	return locator.evaluateAll((els) => els.map((el, index) => ({ el, index }))
+		.filter(({ el }) => !el.closest("[aria-hidden=true]"))
+		.filter(({ el }, _, all) => !all.some((o) => o.el !== el && o.el.contains(el)))
+		.map(({ el, index }) => ({ index, name: (el.innerText || el.getAttribute("aria-label") || el.value || "").replace(/\s+/g, " ").trim().slice(0, 40) })));
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

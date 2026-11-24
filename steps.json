@@ -1,0 +1,443 @@
+{
+	"rules": [
+		"Steps are <verb> <target><location>; every verb works with every target and location.",
+		"Name controls by what a user sees: the kind (button, row, tab ...) and its visible text or label, not ids or UI5 class names.",
+		"Without a location, steps look into the open dialog or popover, else the area looked at, else the whole page.",
+		"Actions (press, hover, write, select, expect, value) fail when several elements match equally well; then add a location or a position.",
+		"Texts are matched exactly first, then as part of the name or text.",
+		"After every action the steps wait until UI5 is not busy and animations have ended; do not add waits.",
+		"Use the app's language for texts (ui5Language option)."
+	],
+	"verbs": [
+		{
+			"step": "When I press <target><location>",
+			"does": "clicks",
+			"example": "When I press the button \"Save\" at the \"page footer\""
+		},
+		{
+			"step": "When I hover over <target><location>",
+			"does": "moves the mouse over it",
+			"example": "When I hover over the button \"Info\""
+		},
+		{
+			"step": "When I write \"<value>\" into <target><location>",
+			"does": "fills an input found by label, accessible name, placeholder or position, then leaves it",
+			"example": "When I write \"Jane\" into \"Name\""
+		},
+		{
+			"step": "When I select \"<value>\" in <target><location>",
+			"does": "opens a Select/ComboBox and picks the option",
+			"example": "When I select \"Germany\" in \"Country\""
+		},
+		{
+			"step": "Then I should see <target><location>",
+			"does": "waits until it is visible",
+			"example": "Then I should see the text \"Saved\" at the \"message toast\""
+		},
+		{
+			"step": "Then I should not see <target><location>",
+			"does": "waits until it is not visible",
+			"example": "Then I should not see a dialog"
+		},
+		{
+			"step": "Then I expect that <target><location> is \"<state>\"",
+			"does": "checks a state",
+			"example": "Then I expect that the 2. row is \"selected\""
+		},
+		{
+			"step": "Then the value of <target><location> is \"<value>\"",
+			"does": "checks an input's value or a Select's shown text",
+			"example": "Then the value of \"Name\" is \"Jane\""
+		}
+	],
+	"targets": [
+		"the <word> \"<text>\"",
+		"the <n>. <word>",
+		"\"<text>\"",
+		"a <word>"
+	],
+	"locations": [
+		"(none)",
+		"at the \"<text or area>\"",
+		"in the <n>. row",
+		"in the row \"<text or area>\""
+	],
+	"fixed": [
+		{
+			"step": "Given I open the site \"<name>\"",
+			"does": "opens a site from ui5Sites, or a URL/path, and waits for UI5"
+		},
+		{
+			"step": "Given I open the site \"<name>\" with the parameters: \"a\", \"b\"",
+			"does": "fills {0}, {1} of the site's URL"
+		},
+		{
+			"step": "Given I use a \"<device>\"",
+			"does": "window size: phone, tablet, desktop"
+		},
+		{
+			"step": "When I write \"<text>\"",
+			"does": "types into the focused field and keeps the focus (suggestions, search)"
+		},
+		{
+			"step": "When I press \"<key>\" key",
+			"does": "a key as Playwright names it: Enter, Escape, Tab, ArrowDown, Control+A"
+		},
+		{
+			"step": "When I look at the \"<area>\"",
+			"does": "following steps look only at that area"
+		},
+		{
+			"step": "When I look at the whole page",
+			"does": "ends I look at"
+		},
+		{
+			"step": "When I debug",
+			"does": "opens the Playwright inspector"
+		},
+		{
+			"step": "Then I should see <n> <words><location>",
+			"does": "counts; rows/items count what the table reports (title counter, growing trigger, aria-rowcount)"
+		},
+		{
+			"step": "Then I should see the rows<location>",
+			"does": "data table of cells by column header; $row (1-based), $highlight"
+		},
+		{
+			"step": "Then the URL should contain \"<text>\"",
+			"does": ""
+		},
+		{
+			"step": "Then no errors occurred",
+			"does": "no uncaught JavaScript error since the site was opened"
+		}
+	],
+	"words": {
+		"button": [
+			"button",
+			"menuitem"
+		],
+		"link": [
+			"link"
+		],
+		"tab": [
+			"tab"
+		],
+		"checkbox": [
+			"checkbox"
+		],
+		"radio": [
+			"radio"
+		],
+		"radiobutton": [
+			"radio"
+		],
+		"switch": [
+			"switch",
+			"checkbox"
+		],
+		"input": [
+			"textbox",
+			"combobox",
+			"searchbox",
+			"spinbutton"
+		],
+		"field": [
+			"textbox",
+			"combobox",
+			"searchbox",
+			"spinbutton"
+		],
+		"textbox": [
+			"textbox"
+		],
+		"textarea": [
+			"textbox"
+		],
+		"select": [
+			"combobox",
+			"button"
+		],
+		"combobox": [
+			"combobox"
+		],
+		"searchfield": [
+			"searchbox",
+			"textbox"
+		],
+		"slider": [
+			"slider"
+		],
+		"item": [
+			"listitem",
+			"option",
+			"row",
+			"treeitem",
+			"menuitem",
+			"tab",
+			"gridcell"
+		],
+		"listitem": [
+			"listitem",
+			"option",
+			"row",
+			"treeitem"
+		],
+		"menulistitem": [
+			"menuitem",
+			"listitem"
+		],
+		"menuitem": [
+			"menuitem"
+		],
+		"option": [
+			"option"
+		],
+		"row": [
+			"row",
+			"listitem",
+			"option",
+			"treeitem"
+		],
+		"cell": [
+			"gridcell",
+			"cell"
+		],
+		"node": [
+			"treeitem"
+		],
+		"heading": [
+			"heading"
+		],
+		"title": [
+			"heading"
+		],
+		"dialog": [
+			"dialog",
+			"alertdialog"
+		],
+		"popover": [
+			"dialog"
+		],
+		"image": [
+			"img"
+		],
+		"icon": [
+			"img",
+			"presentation"
+		],
+		"step": [
+			"listitem",
+			"option",
+			"button"
+		],
+		"tile": [
+			"link",
+			"button",
+			"article",
+			"listitem",
+			"group"
+		],
+		"avatar": [
+			"img",
+			"button"
+		],
+		"toolbar": [
+			"toolbar"
+		],
+		"list": [
+			"list",
+			"listbox",
+			"tree"
+		],
+		"table": [
+			"grid",
+			"table",
+			"treegrid"
+		],
+		"text": [
+			"any visible text"
+		],
+		"label": [
+			"any visible text"
+		],
+		"message": [
+			"any visible text"
+		],
+		"value": [
+			"any visible text"
+		],
+		"status": [
+			"any visible text"
+		]
+	},
+	"states": [
+		"enabled",
+		"disabled",
+		"visible",
+		"hidden",
+		"checked",
+		"unchecked",
+		"on",
+		"off",
+		"selected",
+		"not selected",
+		"pressed",
+		"not pressed",
+		"expanded",
+		"collapsed",
+		"focused",
+		"editable",
+		"read only",
+		"Error",
+		"Warning",
+		"Success",
+		"Information",
+		"<any UI5 look, e.g. emphasized>"
+	],
+	"areas": [
+		"page",
+		"view",
+		"page header",
+		"page title",
+		"page footer",
+		"page content",
+		"navigation",
+		"toolbar",
+		"table toolbar",
+		"tab bar",
+		"table",
+		"list",
+		"form",
+		"dialog",
+		"popover",
+		"message toast",
+		"message popover",
+		"header",
+		"footer",
+		"content",
+		"table header"
+	],
+	"expressions": [
+		"Given I open the site {string}",
+		"Given I open the site {string} with the parameters: {}",
+		"Given I use a {string}",
+		"When I press the {word} {string}",
+		"When I press the {word} {string} at the {string}",
+		"When I press the {word} {string} in the {int}. row",
+		"When I press the {word} {string} in the row {string}",
+		"When I press the {int}. {word}",
+		"When I press the {int}. {word} at the {string}",
+		"When I press the {int}. {word} in the {int}. row",
+		"When I press the {int}. {word} in the row {string}",
+		"When I press {string}",
+		"When I press {string} at the {string}",
+		"When I press {string} in the {int}. row",
+		"When I press {string} in the row {string}",
+		"When I hover over the {word} {string}",
+		"When I hover over the {word} {string} at the {string}",
+		"When I hover over the {word} {string} in the {int}. row",
+		"When I hover over the {word} {string} in the row {string}",
+		"When I hover over the {int}. {word}",
+		"When I hover over the {int}. {word} at the {string}",
+		"When I hover over the {int}. {word} in the {int}. row",
+		"When I hover over the {int}. {word} in the row {string}",
+		"When I hover over {string}",
+		"When I hover over {string} at the {string}",
+		"When I hover over {string} in the {int}. row",
+		"When I hover over {string} in the row {string}",
+		"When I write {string} into the {word} {string}",
+		"When I write {string} into the {word} {string} at the {string}",
+		"When I write {string} into the {word} {string} in the {int}. row",
+		"When I write {string} into the {word} {string} in the row {string}",
+		"When I write {string} into the {int}. {word}",
+		"When I write {string} into the {int}. {word} at the {string}",
+		"When I write {string} into the {int}. {word} in the {int}. row",
+		"When I write {string} into the {int}. {word} in the row {string}",
+		"When I write {string} into {string}",
+		"When I write {string} into {string} at the {string}",
+		"When I write {string} into {string} in the {int}. row",
+		"When I write {string} into {string} in the row {string}",
+		"When I write {string}",
+		"When I press {string} key",
+		"When I select {string} in the {word} {string}",
+		"When I select {string} in the {word} {string} at the {string}",
+		"When I select {string} in the {word} {string} in the {int}. row",
+		"When I select {string} in the {word} {string} in the row {string}",
+		"When I select {string} in the {int}. {word}",
+		"When I select {string} in the {int}. {word} at the {string}",
+		"When I select {string} in the {int}. {word} in the {int}. row",
+		"When I select {string} in the {int}. {word} in the row {string}",
+		"When I select {string} in {string}",
+		"When I select {string} in {string} at the {string}",
+		"When I select {string} in {string} in the {int}. row",
+		"When I select {string} in {string} in the row {string}",
+		"When I look at the {string}",
+		"When I look at the whole page",
+		"When I debug",
+		"Then I should see the {word} {string}",
+		"Then I should see the {word} {string} at the {string}",
+		"Then I should see the {word} {string} in the {int}. row",
+		"Then I should see the {word} {string} in the row {string}",
+		"Then I should see the {int}. {word}",
+		"Then I should see the {int}. {word} at the {string}",
+		"Then I should see the {int}. {word} in the {int}. row",
+		"Then I should see the {int}. {word} in the row {string}",
+		"Then I should see {string}",
+		"Then I should see {string} at the {string}",
+		"Then I should see {string} in the {int}. row",
+		"Then I should see {string} in the row {string}",
+		"Then I should see a {word}",
+		"Then I should see a {word} at the {string}",
+		"Then I should see a {word} in the {int}. row",
+		"Then I should see a {word} in the row {string}",
+		"Then I should not see the {word} {string}",
+		"Then I should not see the {word} {string} at the {string}",
+		"Then I should not see the {word} {string} in the {int}. row",
+		"Then I should not see the {word} {string} in the row {string}",
+		"Then I should not see the {int}. {word}",
+		"Then I should not see the {int}. {word} at the {string}",
+		"Then I should not see the {int}. {word} in the {int}. row",
+		"Then I should not see the {int}. {word} in the row {string}",
+		"Then I should not see {string}",
+		"Then I should not see {string} at the {string}",
+		"Then I should not see {string} in the {int}. row",
+		"Then I should not see {string} in the row {string}",
+		"Then I should not see a {word}",
+		"Then I should not see a {word} at the {string}",
+		"Then I should not see a {word} in the {int}. row",
+		"Then I should not see a {word} in the row {string}",
+		"Then I expect that the {word} {string} is {string}",
+		"Then I expect that the {word} {string} at the {string} is {string}",
+		"Then I expect that the {word} {string} in the {int}. row is {string}",
+		"Then I expect that the {word} {string} in the row {string} is {string}",
+		"Then I expect that the {int}. {word} is {string}",
+		"Then I expect that the {int}. {word} at the {string} is {string}",
+		"Then I expect that the {int}. {word} in the {int}. row is {string}",
+		"Then I expect that the {int}. {word} in the row {string} is {string}",
+		"Then I expect that {string} is {string}",
+		"Then I expect that {string} at the {string} is {string}",
+		"Then I expect that {string} in the {int}. row is {string}",
+		"Then I expect that {string} in the row {string} is {string}",
+		"Then the value of the {word} {string} is {string}",
+		"Then the value of the {word} {string} at the {string} is {string}",
+		"Then the value of the {word} {string} in the {int}. row is {string}",
+		"Then the value of the {word} {string} in the row {string} is {string}",
+		"Then the value of the {int}. {word} is {string}",
+		"Then the value of the {int}. {word} at the {string} is {string}",
+		"Then the value of the {int}. {word} in the {int}. row is {string}",
+		"Then the value of the {int}. {word} in the row {string} is {string}",
+		"Then the value of {string} is {string}",
+		"Then the value of {string} at the {string} is {string}",
+		"Then the value of {string} in the {int}. row is {string}",
+		"Then the value of {string} in the row {string} is {string}",
+		"Then I should see {int} {word}",
+		"Then I should see {int} {word} at the {string}",
+		"Then I should see {int} {word} in the {int}. row",
+		"Then I should see {int} {word} in the row {string}",
+		"Then I should see the rows",
+		"Then I should see the rows at the {string}",
+		"Then the URL should contain {string}",
+		"Then no errors occurred"
+	]
+}

@@ -1,0 +1,59 @@
+// The step catalog: everything a tester or an AI needs to write steps, as data.
+// `npm run catalog` writes it to steps.json; test/unit/catalog.spec.js keeps it complete.
+
+import { areaNames, words } from "./dom.js";
+import { registry } from "./fixtures.js";
+import "./steps/given.js";
+import "./steps/when.js";
+import { STATES } from "./steps/then.js";
+import { LOCATIONS, TARGETS, ANY } from "./steps/grammar.js";
+
+export const VERBS = [
+	{ step: "When I press <target><location>", does: "clicks", example: "When I press the button \"Save\" at the \"page footer\"" },
+	{ step: "When I hover over <target><location>", does: "moves the mouse over it", example: "When I hover over the button \"Info\"" },
+	{ step: "When I write \"<value>\" into <target><location>", does: "fills an input found by label, accessible name, placeholder or position, then leaves it", example: "When I write \"Jane\" into \"Name\"" },
+	{ step: "When I select \"<value>\" in <target><location>", does: "opens a Select/ComboBox and picks the option", example: "When I select \"Germany\" in \"Country\"" },
+	{ step: "Then I should see <target><location>", does: "waits until it is visible", example: "Then I should see the text \"Saved\" at the \"message toast\"" },
+	{ step: "Then I should not see <target><location>", does: "waits until it is not visible", example: "Then I should not see a dialog" },
+	{ step: "Then I expect that <target><location> is \"<state>\"", does: "checks a state", example: "Then I expect that the 2. row is \"selected\"" },
+	{ step: "Then the value of <target><location> is \"<value>\"", does: "checks an input's value or a Select's shown text", example: "Then the value of \"Name\" is \"Jane\"" }
+];
+
+export const FIXED = [
+	{ step: "Given I open the site \"<name>\"", does: "opens a site from ui5Sites, or a URL/path, and waits for UI5" },
+	{ step: "Given I open the site \"<name>\" with the parameters: \"a\", \"b\"", does: "fills {0}, {1} of the site's URL" },
+	{ step: "Given I use a \"<device>\"", does: "window size: phone, tablet, desktop" },
+	{ step: "When I write \"<text>\"", does: "types into the focused field and keeps the focus (suggestions, search)" },
+	{ step: "When I press \"<key>\" key", does: "a key as Playwright names it: Enter, Escape, Tab, ArrowDown, Control+A" },
+	{ step: "When I look at the \"<area>\"", does: "following steps look only at that area" },
+	{ step: "When I look at the whole page", does: "ends I look at" },
+	{ step: "When I debug", does: "opens the Playwright inspector" },
+	{ step: "Then I should see <n> <words><location>", does: "counts; rows/items count what the table reports (title counter, growing trigger, aria-rowcount)" },
+	{ step: "Then I should see the rows<location>", does: "data table of cells by column header; $row (1-based), $highlight" },
+	{ step: "Then the URL should contain \"<text>\"", does: "" },
+	{ step: "Then no errors occurred", does: "no uncaught JavaScript error since the site was opened" }
+];
+
+export const RULES = [
+	"Steps are <verb> <target><location>; every verb works with every target and location.",
+	"Name controls by what a user sees: the kind (button, row, tab ...) and its visible text or label, not ids or UI5 class names.",
+	"Without a location, steps look into the open dialog or popover, else the area looked at, else the whole page.",
+	"Actions (press, hover, write, select, expect, value) fail when several elements match equally well; then add a location or a position.",
+	"Texts are matched exactly first, then as part of the name or text.",
+	"After every action the steps wait until UI5 is not busy and animations have ended; do not add waits.",
+	"Use the app's language for texts (ui5Language option)."
+];
+
+export function catalog() {
+	return {
+		rules: RULES,
+		verbs: VERBS,
+		targets: [...TARGETS, ANY].map((t) => t.expr.replace("{word}", "<word>").replace("{string}", "\"<text>\"").replace("{int}", "<n>")),
+		locations: LOCATIONS.map((l) => l.expr.trim().replace("{string}", "\"<text or area>\"").replace("{int}", "<n>") || "(none)"),
+		fixed: FIXED,
+		words: words(),
+		states: STATES,
+		areas: areaNames(),
+		expressions: registry.map((r) => `${r.keyword} ${r.expression}`)
+	};
+}

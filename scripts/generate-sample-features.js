@@ -21,6 +21,8 @@ import { cpus } from "node:os";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import * as dom from "../src/dom.js";
+import { stateOf, valueOf } from "../src/states.js";
+import { runStep, world } from "./step-runner.js";
 
 const UI5_VERSION = process.env.UI5_VERSION || "1.154.0";
 const PORT = 8799;
@@ -111,18 +113,10 @@ const WORDS = {
 };
 // pressing these leaves the sample or changes it in ways a smoke test should not
 const DONT_PRESS = /back|browse|delete|remove|close|logout|sign out|upload|download|print|share|e-?mail|full ?screen|open sap|homepage/i;
-// unnamed controls are used by position: "I press the 1. combobox"; what to do after pressing
-const BY_POSITION = [
-	["textbox", ["I write \"Test\""]],
-	["searchbox", ["I write \"Test\""]],
-	["combobox", ["I press \"Escape\" key"]],
-	["switch", []],
-	["checkbox", []],
-	["radio", []],
-	["slider", ["I press \"ArrowRight\" key"]],
-	["tab", []],
-	["button", []]
-];
+// unnamed controls are used by position ("the 1. combobox"), in this order of interest
+const BY_POSITION = ["textbox", "searchbox", "combobox", "switch", "checkbox", "radio", "slider", "tab", "button"];
+// what kind of interaction a role gets
+const KIND = { checkbox: "toggle", switch: "toggle", radio: "choose", tab: "choose", textbox: "write", searchbox: "write", spinbutton: "write", combobox: "select", slider: "slide" };
 
 const isDisabled = (el) => el.disabled === true || el.getAttribute("aria-disabled") === "true" ||
 	el.getAttribute("aria-readonly") === "true" || el.readOnly === true || /(^|\s)sap\w*(Disabled|Readonly)(\s|$)/.test(el.className);
@@ -172,12 +166,13 @@ async function steps(page, nodes) {
 				? `I expect that the ${word} "${node.name}"${at} is "disabled"`
 				: `I should see the ${word} "${node.name}"${at}`);
 		const external = await found.evaluate((el) => /^https?:/.test(el.getAttribute("href") || ""));
-		if (!disabled && !external && ["button", "link", "tab"].includes(node.role) && !DONT_PRESS.test(node.name) &&
-			!actions.some((a) => a.kind === node.role)) {
-			actions.push({ kind: node.role, steps: [`I press the ${word} "${node.name}"${at}`] });
-		}
-		if (!disabled && word === "input" && node.role === "textbox" && !actions.some((a) => a.kind === "write")) {
-			actions.push({ kind: "write", steps: [`I write "Test" into "${node.name}"`] });
+		const kind = KIND[node.role] || "press";
+		const pressable = !["textbox", "searchbox", "spinbutton"].includes(node.role);
+		// a tab that is already selected collapses its tab bar when pressed: press another one
+		const selectedTab = node.role === "tab" && node.flags.includes("[selected]");
+		if (!disabled && !external && !selectedTab && !(pressable && DONT_PRESS.test(node.name)) && node.role !== "heading" &&
+			!actions.some((a) => a.role === node.role)) {
+			actions.push({ kind, role: node.role, target: `the ${node.role === "combobox" ? "input" : word} "${node.name}"${at}` });
 		}
 	}
 	// a row of a list or table, by its text
@@ -188,23 +183,23 @@ async function steps(page, nodes) {
 		checks.push(`I should see the row "${rowText}"`);
 	}
 	if (texts.length) {
-		actions.push({ kind: "row", steps: ["I press the 1. row"] });
+		actions.push({ kind: "row", role: "row", target: "the 1. row" });
 	}
 	// controls without a name, by position
-	for (const [role, then] of BY_POSITION) {
-		if (actions.some((a) => a.kind === role) || (role === "textbox" && actions.some((a) => a.kind === "write"))) {
+	for (const role of BY_POSITION) {
+		if (actions.some((a) => a.role === role || (a.kind === "write" && KIND[role] === "write"))) {
 			continue;
 		}
 		const all = page.locator("body").getByRole(role).locator("visible=true");
 		const n = await all.count();
 		for (let i = 0; i < n; i++) {
 			if (!(await all.nth(i).evaluate(isDisabled))) {
-				actions.push({ kind: role, steps: [`I press the ${i + 1}. ${role}`, ...then] });
+				actions.push({ kind: KIND[role] || "press", role, target: `the ${i + 1}. ${role}` });
 				break;
 			}
 		}
 	}
-	return { checks, actions: actions.slice(0, 3) };
+	return { checks, actions: actions.slice(0, 4) };
 }
 
 /**
@@ -238,59 +233,121 @@ async function stableChecks(context, name, checks) {
 }
 
 /**
- * Tries an interaction the way its steps do it. Returns the page errors it causes, so
- * interactions that break the sample itself are not turned into failing tests.
+ * Tries an interaction in a fresh page with the package's real steps, watches what it
+ * does and returns the steps to write: the action and the outcome a user would expect
+ * (a check box flipped, a tab selected, the value arrived, a dialog opened and closes
+ * on Escape). Every returned step has passed. Page errors are returned too, so actions
+ * that break the sample itself are left out.
  */
-async function tryAction(context, name, action) {
+async function trial(context, name, action) {
 	const page = await context.newPage();
 	const errors = [];
-	page.on("pageerror", (e) => errors.push(e.message));
+	page.on("pageerror", (e) => errors.push(e.message.split("\n")[0]));
+	const done = [];
+	const run = async (step) => {
+		await runStep(ui5, step);
+		done.push(step);
+	};
+	const holds = async (step) => {
+		try {
+			await runStep(ui5, step);
+			done.push(step);
+			return true;
+		} catch {
+			return false;
+		}
+	};
+	const ui5 = world(page);
+	const { target, kind } = action;
 	try {
 		await page.goto(`http://localhost:${PORT}/sample.html?id=${name}`);
 		await dom.waitForUi5(page);
-		for (const step of action.steps) {
-			let m;
-			const body = page.locator("body");
-			if ((m = step.match(/^I press the (\w+) "(.+)" at the "(.+)"$/))) {
-				await dom.userClick(await dom.control(await dom.area(page, body, m[3]), m[1], m[2]));
-			} else if ((m = step.match(/^I press the (\d+)\. (\w+)$/))) {
-				await dom.userClick(await dom.nthControl(body, m[2], Number(m[1])));
-			} else if ((m = step.match(/^I press the (\w+) "(.+)"$/))) {
-				await dom.userClick(await dom.control(body, m[1], m[2]));
-			} else if ((m = step.match(/^I write "(.+)" into "(.+)"$/))) {
-				const input = await dom.field(body, m[2]);
-				await input.fill(m[1]);
-				await input.blur();
-			} else if ((m = step.match(/^I write "(.+)"$/))) {
-				await page.keyboard.type(m[1]);
-			} else if ((m = step.match(/^I press "(.+)" key$/))) {
-				await page.keyboard.press(m[1]);
+		const ref = parseRef(target);
+		const element = async () => (ref.n ? dom.nthControl(page.locator("body"), ref.word, ref.n) : dom.control(ref.area ? await dom.area(page, page.locator("body"), ref.area) : page.locator("body"), ref.word, ref.text));
+		const popups = () => page.locator(".sapMDialog:visible, .sapMPopover:visible").count();
+		const popupsBefore = await popups();
+		if (kind === "write") {
+			await run(`I write "Test" into ${target}`);
+			await holds(`the value of ${target} is "Test"`);
+		} else if (kind === "select") {
+			const option = await pickOption(page, await element());
+			if (!option) {
+				throw new Error("no option to select");
+			}
+			await run(`I select "${option}" in ${target}`);
+			await holds(`the value of ${target} is "${option}"`);
+		} else if (kind === "slide") {
+			await run(`I press ${target}`);
+			await run(`I press "ArrowRight" key`);
+		} else {
+			const before = kind === "toggle" ? await stateOf(await element(), "checked") : null;
+			await run(`I press ${target}`);
+			if (kind === "toggle") {
+				const on = action.role === "switch";
+				await holds(`I expect that ${target} is "${before ? (on ? "off" : "unchecked") : (on ? "on" : "checked")}"`);
+			} else if (kind === "choose" || kind === "row") {
+				if (await stateOf(await element(), "selected").catch(() => false)) {
+					await holds(`I expect that ${target} is "selected"`);
+				}
+			}
+			await page.waitForTimeout(300); // a dialog may open right after the press settled
+			if (await popups() > popupsBefore) {
+				const what = await page.locator(".sapMDialog:visible").count() ? "dialog" : "popover";
+				if (await holds(`I should see a ${what}`)) {
+					await run(`I press "Escape" key`);
+					if (!(await holds(`I should not see a ${what}`))) {
+						done.pop(); // Escape did not close it: stop at seeing it
+					}
+				}
 			}
 		}
-		await page.waitForTimeout(500);
+		await page.waitForTimeout(300);
 	} catch (e) {
-		errors.push(`step failed: ${e.message.split("\n")[0]}`);
+		return { steps: [], errors, failed: e.message.split("\n")[0] };
 	} finally {
 		await page.close();
 	}
-	return errors;
+	return { steps: done, errors };
+}
+
+/** "the checkbox \"X\" at the \"page header\"" / "the 2. row" -> parts. */
+function parseRef(target) {
+	const m = target.match(/^the (?:(\d+)\. (\w+)|(\w+) "(.+?)")(?: at the "(.+)")?$/);
+	return m[1] ? { n: Number(m[1]), word: m[2], area: m[5] } : { word: m[3], text: m[4], area: m[5] };
+}
+
+/** Opens a Select/ComboBox, reads an option other than the current value, and closes it again. */
+async function pickOption(page, box) {
+	const current = await valueOf(box).catch(() => "");
+	await dom.userClick(box);
+	if (!(await page.locator("[role=listbox]:visible").count())) {
+		await box.press("F4").catch(() => {});
+	}
+	const names = await page.locator(".sapMPopover:visible, .sapMDialog:visible, .sapMSltPicker:visible").last()
+		.getByRole("option").locator("visible=true").evaluateAll((els) => els.slice(0, 10).map((el) => el.innerText.replace(/\s+/g, " ").trim()));
+	await page.keyboard.press("Escape");
+	await dom.waitForSettled(page);
+	return names.find((n) => usable(n) && n !== current && names.filter((m) => m === n).length === 1);
 }
 
 function feature(name, { checks, actions }) {
 	const out = [
 		`# Generated by scripts/generate-sample-features.js from what the sample shows. Edit the script, not this file.`,
 		`@smoke`,
-		`Feature: Sample ${name}`,
-		``,
-		`\tScenario: ${name} opens and shows its controls`,
-		`\t\tGiven I open the site "${name}"`
+		`Feature: Sample ${name}`
 	];
-	checks.forEach((step, i) => out.push(`\t\t${i ? "And" : "Then"} ${step}`));
-	out.push(`\t\t${checks.length ? "And" : "Then"} no errors occurred`);
-	for (const action of actions) {
-		out.push(``, `\tScenario: ${name} reacts to ${action.steps[0].replace(/^I /, "").replace(/"/g, "'")}`, `\t\tGiven I open the site "${name}"`);
-		action.steps.forEach((step, i) => out.push(`\t\t${i ? "And" : "When"} ${step}`));
-		out.push(`\t\tThen no errors occurred`);
+	const scenario = (title, thens, whens = []) => {
+		out.push(``, `\tScenario: ${title}`, `\t\tGiven I open the site "${name}"`);
+		const lines = [...thens.map((s) => ["Then", s]), ...whens];
+		lines.forEach(([k, s], i) => out.push(`\t\t${i && lines[i - 1][0] === k ? "And" : k} ${s}`));
+		out.push(`\t\t${lines.length && lines.at(-1)[0] === "Then" ? "And" : "Then"} no errors occurred`);
+	};
+	// steps of an action: the action is When, what is checked after it is Then
+	const lines = (steps) => steps.map((s) => [/^(I press|I write|I select|I hover)/.test(s) ? "When" : "Then", s]);
+	const [first, ...rest] = actions;
+	scenario(`${name} shows its controls${first ? " and reacts" : ""}`, checks, first ? lines(first.steps) : []);
+	for (const action of rest) {
+		scenario(`${name}: ${action.steps[0].replace(/^I /, "").replace(/"/g, "'")}`, [], lines(action.steps));
 	}
 	return out.join("\n") + "\n";
 }
@@ -357,13 +414,17 @@ async function worker() {
 			}
 			const found = await steps(page, parse(snapshot));
 			found.checks = await stableChecks(context, name, found.checks);
-			for (const action of [...found.actions]) {
-				const errors = await tryAction(context, name, action);
-				if (errors.length) {
-					found.actions.splice(found.actions.indexOf(action), 1);
-					sampleErrors[name] = { ...sampleErrors[name], [action.steps.join(", ")]: errors[0] };
+			const tried = [];
+			for (const action of found.actions) {
+				const result = await trial(context, name, action);
+				if (result.errors.length) {
+					// the sample itself throws when used like this: leave it out, note it
+					sampleErrors[name] = { ...sampleErrors[name], [`${action.kind} ${action.target}`]: result.errors[0] };
+				} else if (result.steps.length) {
+					tried.push({ ...action, steps: result.steps });
 				}
 			}
+			found.actions = tried.slice(0, 3);
 			if (!found.checks.length && !found.actions.length) {
 				skipped.push(name); // nothing a user can see by name or press: not worth a feature
 				await rm(`${outDir}${name}.feature`, { force: true });

@@ -11,7 +11,6 @@ const testDir = defineUi5BddConfig({
 });
 
 export default defineConfig({
-	testDir,
 	fullyParallel: true,
 	forbidOnly: CI,
 	retries: CI ? 1 : 0,
@@ -24,11 +23,20 @@ export default defineConfig({
 	use: {
 		baseURL: `http://localhost:${PORT}/`,
 		// Every sap.m demo kit sample is a site: Given I open the site "Button"
+		// steps match visible texts: fix the language of UI5 and of the browser
+		ui5Language: "EN",
+		locale: "en-US",
 		ui5Sites: { "Sample": "sample.html?id={0}", "*": "sample.html?id={name}" },
 		trace: "retain-on-failure",
 		screenshot: "only-on-failure",
 		...devices["Desktop Chrome"]
 	},
+	projects: [
+		// the Gherkin features (generated into testDir by bddgen)
+		{ name: "features", testDir },
+		// tests of the helpers that Gherkin cannot express (failures, messages)
+		{ name: "unit", testDir: "test/unit" }
+	],
 	webServer: {
 		command: "node test/host/server.js",
 		url: `http://localhost:${PORT}/sample.html`,

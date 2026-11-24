@@ -8,9 +8,10 @@ import { area, waitForUi5 } from "./dom.js";
  * - uncaught page errors (for `Then no errors occurred`).
  */
 export class Ui5World {
-	constructor(page, { sites, deviceSizes }) {
+	constructor(page, { sites, deviceSizes, language }) {
 		this.page = page;
 		this.sites = sites;
+		this.language = language;
 		this.deviceSizes = deviceSizes;
 		this.focusArea = null;
 		this.last = null;
@@ -50,9 +51,18 @@ export class Ui5World {
 	async open(name, parameters = []) {
 		this.focusArea = null;
 		this.last = null;
-		await this.page.goto(this.siteUrl(name, parameters));
+		await this.page.goto(withLanguage(this.siteUrl(name, parameters), this.language));
 		await waitForUi5(this.page);
 	}
+}
+
+/** Adds sap-language to a URL (before its #hash), so the app's texts, which steps match, are known. */
+function withLanguage(url, language) {
+	if (!language || /[?&]sap-language=/.test(url)) {
+		return url;
+	}
+	const [path, hash = ""] = url.split(/(?=#)/);
+	return `${path}${path.includes("?") ? "&" : "?"}sap-language=${encodeURIComponent(language)}${hash}`;
 }
 
 export const test = bddTest.extend({
@@ -68,9 +78,26 @@ export const test = bddTest.extend({
 		tablet: { width: 1024, height: 768 },
 		desktop: { width: 1440, height: 900 }
 	}, { option: true }],
-	ui5: async ({ page, ui5Sites, ui5DeviceSizes }, use) => {
-		await use(new Ui5World(page, { sites: ui5Sites, deviceSizes: ui5DeviceSizes }));
+	/**
+	 * Language of the app under test, e.g. "EN" or "DE". Steps match visible texts, so
+	 * tests depend on it: set it, and also `use: { locale }` for the browser.
+	 */
+	ui5Language: [undefined, { option: true }],
+	ui5: async ({ page, ui5Sites, ui5DeviceSizes, ui5Language }, use) => {
+		await use(new Ui5World(page, { sites: ui5Sites, deviceSizes: ui5DeviceSizes, language: ui5Language }));
 	}
 });
 
-export const { Given, When, Then, Before, After } = createBdd(test);
+const bdd = createBdd(test);
+
+/** Every step this package and its users define, for the step catalog (steps.json). */
+export const registry = [];
+const recording = (keyword) => (expression, fn) => {
+	registry.push({ keyword, expression, fn });
+	return bdd[keyword](expression, fn);
+};
+
+export const Given = recording("Given");
+export const When = recording("When");
+export const Then = recording("Then");
+export const { Before, After } = bdd;
