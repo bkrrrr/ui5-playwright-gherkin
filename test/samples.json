@@ -742,7 +742,6 @@
 	},
 	"skipped": [
 		"sap.m/AIIntegration",
-		"sap.m/ComboBoxLazyLoading",
 		"sap.m/ContainerPaddingAndMargin",
 		"sap.m/FeedContent",
 		"sap.m/FlexBoxCols",

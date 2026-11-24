@@ -281,12 +281,15 @@ async function trial(context, name, action) {
 			await holds(`the value of ${target} is "Test"`);
 		} else if (kind === "select") {
 			const option = await pickOption(page, await element());
-			if (!option) {
-				throw new Error("no option to select");
+			if (option) {
+				await run(`I select "${option}" in ${target}`);
+				await react();
+				await holds(`the value of ${target} is "${option}"`);
+			} else {
+				// nothing to choose (an empty or "No data" list): it still opens and closes
+				await run(`I press ${target}`);
+				await run(`I press "Escape" key`);
 			}
-			await run(`I select "${option}" in ${target}`);
-			await react();
-			await holds(`the value of ${target} is "${option}"`);
 		} else if (kind === "slide") {
 			await run(`I press ${target}`);
 			await run(`I press "ArrowRight" key`);
@@ -336,11 +339,14 @@ async function pickOption(page, box) {
 	if (!(await page.locator("[role=listbox]:visible").count())) {
 		await box.press("F4").catch(() => {});
 	}
-	const names = await page.locator(".sapMPopover:visible, .sapMDialog:visible, .sapMSltPicker:visible").last()
-		.getByRole("option").locator("visible=true").evaluateAll((els) => els.slice(0, 10).map((el) => el.innerText.replace(/\s+/g, " ").trim()));
+	// options may load only when the list opens (lazy loading): wait a little for them
+	const options = page.locator(".sapMPopover:visible, .sapMDialog:visible, .sapMSltPicker:visible").last().getByRole("option").locator("visible=true");
+	await options.first().waitFor({ timeout: 5_000 }).catch(() => {});
+	const names = await options.evaluateAll((els) => els.slice(0, 10).map((el) => el.innerText.replace(/\s+/g, " ").trim()));
 	await page.keyboard.press("Escape");
 	await dom.waitForSettled(page);
-	return names.find((n) => usable(n) && n !== current && names.filter((m) => m === n).length === 1);
+	// "No data" is rendered as an option too, but there is nothing to choose
+	return names.find((n) => usable(n) && n !== current && !/^no (data|items|results)/i.test(n) && names.filter((m) => m === n).length === 1);
 }
 
 function feature(name, { checks, actions }) {
