@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.ui.layout/GridAutoRows
 
-	Scenario: sap.ui.layout/GridAutoRows opens and shows its controls
+	Scenario: sap.ui.layout/GridAutoRows shows its controls and reacts
 		Given I open the site "sap.ui.layout/GridAutoRows"
 		Then I should see the button "Reveal Grid"
 		And I should see the title "Property gridAutoRows example"
-		And no errors occurred
-
-	Scenario: sap.ui.layout/GridAutoRows reacts to press the button 'Reveal Grid'
-		Given I open the site "sap.ui.layout/GridAutoRows"
 		When I press the button "Reveal Grid"
 		Then no errors occurred

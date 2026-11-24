@@ -2,19 +2,16 @@
 @smoke
 Feature: Sample sap.f/FlexibleColumnLayoutColumnResize
 
-	Scenario: sap.f/FlexibleColumnLayoutColumnResize opens and shows its controls
+	Scenario: sap.f/FlexibleColumnLayoutColumnResize shows its controls and reacts
 		Given I open the site "sap.f/FlexibleColumnLayoutColumnResize"
 		Then I should see the title "Sections" at the "page header"
 		And I should see the tab "Section 0"
 		And I should see the tab "Section 1"
+		When I press the tab "Section 1"
+		Then I expect that the tab "Section 1" is "selected"
 		And no errors occurred
 
-	Scenario: sap.f/FlexibleColumnLayoutColumnResize reacts to press the tab 'Section 0'
-		Given I open the site "sap.f/FlexibleColumnLayoutColumnResize"
-		When I press the tab "Section 0"
-		Then no errors occurred
-
-	Scenario: sap.f/FlexibleColumnLayoutColumnResize reacts to press the 1. button
+	Scenario: sap.f/FlexibleColumnLayoutColumnResize: press the 1. button
 		Given I open the site "sap.f/FlexibleColumnLayoutColumnResize"
 		When I press the 1. button
 		Then no errors occurred

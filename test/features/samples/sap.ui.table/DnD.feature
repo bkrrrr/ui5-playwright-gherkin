@@ -2,21 +2,20 @@
 @smoke
 Feature: Sample sap.ui.table/DnD
 
-	Scenario: sap.ui.table/DnD opens and shows its controls
+	Scenario: sap.ui.table/DnD shows its controls and reacts
 		Given I open the site "sap.ui.table/DnD"
 		Then I should see the title "Available Products"
 		And I should see the button "Show information"
 		And I should see the button "Move to selected"
 		And I should see the button "Move to available"
 		And I should see the row "Notebook Basic 15"
+		When I press the button "Show information"
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
 		And no errors occurred
 
-	Scenario: sap.ui.table/DnD reacts to press the button 'Show information'
-		Given I open the site "sap.ui.table/DnD"
-		When I press the button "Show information"
-		Then no errors occurred
-
-	Scenario: sap.ui.table/DnD reacts to press the 1. row
+	Scenario: sap.ui.table/DnD: press the 1. row
 		Given I open the site "sap.ui.table/DnD"
 		When I press the 1. row
 		Then no errors occurred

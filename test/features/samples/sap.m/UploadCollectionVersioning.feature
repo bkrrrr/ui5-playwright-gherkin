@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/UploadCollectionVersioning
 
-	Scenario: sap.m/UploadCollectionVersioning opens and shows its controls
+	Scenario: sap.m/UploadCollectionVersioning shows its controls and reacts
 		Given I open the site "sap.m/UploadCollectionVersioning"
 		Then I should see the title "Uploaded (8)"
 		And I expect that the button "Download" is "disabled"
@@ -10,19 +10,16 @@ Feature: Sample sap.m/UploadCollectionVersioning
 		And I should see the button "Browse or drop a file"
 		And I should see the link "Screenshot.jpg"
 		And I should see the row "Screenshot.jpg"
-		And no errors occurred
-
-	Scenario: sap.m/UploadCollectionVersioning reacts to press the link 'Screenshot.jpg'
-		Given I open the site "sap.m/UploadCollectionVersioning"
 		When I press the link "Screenshot.jpg"
 		Then no errors occurred
 
-	Scenario: sap.m/UploadCollectionVersioning reacts to press the 1. row
+	Scenario: sap.m/UploadCollectionVersioning: press the 1. row
 		Given I open the site "sap.m/UploadCollectionVersioning"
 		When I press the 1. row
 		Then no errors occurred
 
-	Scenario: sap.m/UploadCollectionVersioning reacts to press the 1. checkbox
+	Scenario: sap.m/UploadCollectionVersioning: press the 1. checkbox
 		Given I open the site "sap.m/UploadCollectionVersioning"
 		When I press the 1. checkbox
-		Then no errors occurred
+		Then I expect that the 1. checkbox is "checked"
+		And no errors occurred

@@ -2,12 +2,9 @@
 @smoke
 Feature: Sample sap.m/RadioButtonGroup
 
-	Scenario: sap.m/RadioButtonGroup opens and shows its controls
+	Scenario: sap.m/RadioButtonGroup shows its controls and reacts
 		Given I open the site "sap.m/RadioButtonGroup"
 		Then I should see the radio "Long Option Number 1"
+		When I press the radio "Long Option Number 1"
+		Then I expect that the radio "Long Option Number 1" is "selected"
 		And no errors occurred
-
-	Scenario: sap.m/RadioButtonGroup reacts to press the 1. radio
-		Given I open the site "sap.m/RadioButtonGroup"
-		When I press the 1. radio
-		Then no errors occurred

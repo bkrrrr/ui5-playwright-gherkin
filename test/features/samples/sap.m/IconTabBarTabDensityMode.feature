@@ -2,24 +2,25 @@
 @smoke
 Feature: Sample sap.m/IconTabBarTabDensityMode
 
-	Scenario: sap.m/IconTabBarTabDensityMode opens and shows its controls
+	Scenario: sap.m/IconTabBarTabDensityMode shows its controls and reacts
 		Given I open the site "sap.m/IconTabBarTabDensityMode"
 		Then I should see the radio "Cozy"
 		And I should see the tab "Tab 13"
 		And I should see the tab "Tab 14"
+		When I press the radio "Cozy"
+		Then I expect that the radio "Cozy" is "selected"
 		And no errors occurred
 
-	Scenario: sap.m/IconTabBarTabDensityMode reacts to press the tab 'Tab 13'
+	Scenario: sap.m/IconTabBarTabDensityMode: press the tab 'Tab 13'
 		Given I open the site "sap.m/IconTabBarTabDensityMode"
 		When I press the tab "Tab 13"
-		Then no errors occurred
+		Then I expect that the tab "Tab 13" is "selected"
+		And no errors occurred
 
-	Scenario: sap.m/IconTabBarTabDensityMode reacts to press the 1. radio
-		Given I open the site "sap.m/IconTabBarTabDensityMode"
-		When I press the 1. radio
-		Then no errors occurred
-
-	Scenario: sap.m/IconTabBarTabDensityMode reacts to press the 1. button
+	Scenario: sap.m/IconTabBarTabDensityMode: press the 1. button
 		Given I open the site "sap.m/IconTabBarTabDensityMode"
 		When I press the 1. button
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

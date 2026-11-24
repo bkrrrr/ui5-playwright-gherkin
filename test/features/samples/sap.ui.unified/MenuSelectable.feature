@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.ui.unified/MenuSelectable
 
-	Scenario: sap.ui.unified/MenuSelectable opens and shows its controls
+	Scenario: sap.ui.unified/MenuSelectable shows its controls and reacts
 		Given I open the site "sap.ui.unified/MenuSelectable"
 		Then I should see the button "Open Menu"
-		And no errors occurred
-
-	Scenario: sap.ui.unified/MenuSelectable reacts to press the button 'Open Menu'
-		Given I open the site "sap.ui.unified/MenuSelectable"
 		When I press the button "Open Menu"
 		Then no errors occurred

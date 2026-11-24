@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/FlexBoxNested
 
-	Scenario: sap.m/FlexBoxNested opens and shows its controls
+	Scenario: sap.m/FlexBoxNested shows its controls
 		Given I open the site "sap.m/FlexBoxNested"
 		Then I should see the title "1"
 		And no errors occurred

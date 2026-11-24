@@ -2,13 +2,10 @@
 @smoke
 Feature: Sample sap.m/TextAreaValueStates
 
-	Scenario: sap.m/TextAreaValueStates opens and shows its controls
+	Scenario: sap.m/TextAreaValueStates shows its controls and reacts
 		Given I open the site "sap.m/TextAreaValueStates"
 		Then I should see the input "ValueState : Warning"
 		And I should see the input "ValueState : Error"
+		When I write "Test" into the input "ValueState : Warning"
+		Then the value of the input "ValueState : Warning" is "Test"
 		And no errors occurred
-
-	Scenario: sap.m/TextAreaValueStates reacts to write 'Test' into 'ValueState : Warning'
-		Given I open the site "sap.m/TextAreaValueStates"
-		When I write "Test" into "ValueState : Warning"
-		Then no errors occurred

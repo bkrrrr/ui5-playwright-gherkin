@@ -2,15 +2,11 @@
 @smoke
 Feature: Sample sap.m/SemanticPageFloatingFooter
 
-	Scenario: sap.m/SemanticPageFloatingFooter opens and shows its controls
+	Scenario: sap.m/SemanticPageFloatingFooter shows its controls and reacts
 		Given I open the site "sap.m/SemanticPageFloatingFooter"
 		Then I should see the title "Master Page Title" at the "page header"
 		And I should see the button "Multiple Selection" at the "page header"
 		And I should see the button "Add" at the "page footer"
 		And I should see the button "Sort" at the "page footer"
-		And no errors occurred
-
-	Scenario: sap.m/SemanticPageFloatingFooter reacts to press the button 'Multiple Selection' at the 'page header'
-		Given I open the site "sap.m/SemanticPageFloatingFooter"
 		When I press the button "Multiple Selection" at the "page header"
 		Then no errors occurred

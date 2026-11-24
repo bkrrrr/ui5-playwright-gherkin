@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/SinglePlanningCalendar
 
-	Scenario: sap.m/SinglePlanningCalendar opens and shows its controls
+	Scenario: sap.m/SinglePlanningCalendar shows its controls and reacts
 		Given I open the site "sap.m/SinglePlanningCalendar"
 		Then I should see the input "Select sticky mode"
 		And I should see the button "Drag and Drop"
@@ -10,20 +10,17 @@ Feature: Sample sap.m/SinglePlanningCalendar
 		And I should see the button "Resize"
 		And I should see the title "My Calendar"
 		And I should see the row "Day"
+		When I select "All" in the input "Select sticky mode"
+		Then the value of the input "Select sticky mode" is "All"
 		And no errors occurred
 
-	Scenario: sap.m/SinglePlanningCalendar reacts to press the button 'Drag and Drop'
+	Scenario: sap.m/SinglePlanningCalendar: press the button 'Drag and Drop'
 		Given I open the site "sap.m/SinglePlanningCalendar"
 		When I press the button "Drag and Drop"
 		Then no errors occurred
 
-	Scenario: sap.m/SinglePlanningCalendar reacts to press the 1. row
+	Scenario: sap.m/SinglePlanningCalendar: press the 1. row
 		Given I open the site "sap.m/SinglePlanningCalendar"
 		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.m/SinglePlanningCalendar reacts to press the 1. combobox
-		Given I open the site "sap.m/SinglePlanningCalendar"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

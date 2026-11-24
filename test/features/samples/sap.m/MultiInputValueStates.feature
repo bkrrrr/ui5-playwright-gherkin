@@ -2,13 +2,10 @@
 @smoke
 Feature: Sample sap.m/MultiInputValueStates
 
-	Scenario: sap.m/MultiInputValueStates opens and shows its controls
+	Scenario: sap.m/MultiInputValueStates shows its controls and reacts
 		Given I open the site "sap.m/MultiInputValueStates"
 		Then I should see the input "MultiInput with value state 'Warning'"
 		And I should see the input "MultiInput with value state 'Error'"
+		When I write "Test" into the input "MultiInput with value state 'Warning'"
+		Then the value of the input "MultiInput with value state 'Warning'" is "Test"
 		And no errors occurred
-
-	Scenario: sap.m/MultiInputValueStates reacts to write 'Test' into 'MultiInput with value state 'Warning''
-		Given I open the site "sap.m/MultiInputValueStates"
-		When I write "Test" into "MultiInput with value state 'Warning'"
-		Then no errors occurred

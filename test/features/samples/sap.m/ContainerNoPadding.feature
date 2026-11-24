@@ -2,13 +2,10 @@
 @smoke
 Feature: Sample sap.m/ContainerNoPadding
 
-	Scenario: sap.m/ContainerNoPadding opens and shows its controls
+	Scenario: sap.m/ContainerNoPadding shows its controls and reacts
 		Given I open the site "sap.m/ContainerNoPadding"
 		Then I should see the tab "123 Products"
 		And I should see the tab "53 Ok  Positive"
+		When I press the tab "53 Ok  Positive"
+		Then I expect that the tab "53 Ok  Positive" is "selected"
 		And no errors occurred
-
-	Scenario: sap.m/ContainerNoPadding reacts to press the tab '123 Products'
-		Given I open the site "sap.m/ContainerNoPadding"
-		When I press the tab "123 Products"
-		Then no errors occurred

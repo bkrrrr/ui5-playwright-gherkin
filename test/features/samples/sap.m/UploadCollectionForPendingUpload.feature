@@ -2,27 +2,23 @@
 @smoke
 Feature: Sample sap.m/UploadCollectionForPendingUpload
 
-	Scenario: sap.m/UploadCollectionForPendingUpload opens and shows its controls
+	Scenario: sap.m/UploadCollectionForPendingUpload shows its controls and reacts
 		Given I open the site "sap.m/UploadCollectionForPendingUpload"
 		Then I should see the title "Attachments (0)"
 		And I should see the button "Browse or drop multiple files"
 		And I should see the button "Add"
 		And I should see the button "Upload Now"
 		And I should see the row "No files found."
-		And no errors occurred
-
-	Scenario: sap.m/UploadCollectionForPendingUpload reacts to press the button 'Add'
-		Given I open the site "sap.m/UploadCollectionForPendingUpload"
 		When I press the button "Add"
 		Then no errors occurred
 
-	Scenario: sap.m/UploadCollectionForPendingUpload reacts to press the 1. row
+	Scenario: sap.m/UploadCollectionForPendingUpload: press the 1. row
 		Given I open the site "sap.m/UploadCollectionForPendingUpload"
 		When I press the 1. row
 		Then no errors occurred
 
-	Scenario: sap.m/UploadCollectionForPendingUpload reacts to press the 1. textbox
+	Scenario: sap.m/UploadCollectionForPendingUpload: write 'Test' into the 1. textbox
 		Given I open the site "sap.m/UploadCollectionForPendingUpload"
-		When I press the 1. textbox
-		And I write "Test"
-		Then no errors occurred
+		When I write "Test" into the 1. textbox
+		Then the value of the 1. textbox is "Test"
+		And no errors occurred

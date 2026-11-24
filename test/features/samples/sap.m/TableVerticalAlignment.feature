@@ -2,25 +2,22 @@
 @smoke
 Feature: Sample sap.m/TableVerticalAlignment
 
-	Scenario: sap.m/TableVerticalAlignment opens and shows its controls
+	Scenario: sap.m/TableVerticalAlignment shows its controls and reacts
 		Given I open the site "sap.m/TableVerticalAlignment"
 		Then I should see the title "Products"
 		And I should see the checkbox "Select All"
 		And I should see the row "HT-2001"
+		When I press the checkbox "Select All"
+		Then I expect that the checkbox "Select All" is "checked"
 		And no errors occurred
 
-	Scenario: sap.m/TableVerticalAlignment reacts to press the 1. row
+	Scenario: sap.m/TableVerticalAlignment: press the 1. row
 		Given I open the site "sap.m/TableVerticalAlignment"
 		When I press the 1. row
 		Then no errors occurred
 
-	Scenario: sap.m/TableVerticalAlignment reacts to press the 1. textbox
+	Scenario: sap.m/TableVerticalAlignment: write 'Test' into the 1. textbox
 		Given I open the site "sap.m/TableVerticalAlignment"
-		When I press the 1. textbox
-		And I write "Test"
-		Then no errors occurred
-
-	Scenario: sap.m/TableVerticalAlignment reacts to press the 1. checkbox
-		Given I open the site "sap.m/TableVerticalAlignment"
-		When I press the 1. checkbox
-		Then no errors occurred
+		When I write "Test" into the 1. textbox
+		Then the value of the 1. textbox is "Test"
+		And no errors occurred

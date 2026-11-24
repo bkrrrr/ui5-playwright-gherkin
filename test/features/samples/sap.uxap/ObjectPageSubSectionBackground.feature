@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.uxap/ObjectPageSubSectionBackground
 
-	Scenario: sap.uxap/ObjectPageSubSectionBackground opens and shows its controls
+	Scenario: sap.uxap/ObjectPageSubSectionBackground shows its controls and reacts
 		Given I open the site "sap.uxap/ObjectPageSubSectionBackground"
 		Then I should see the title "Subsection background transparency" at the "page header"
 		And I should see the row "subsection content"
-		And no errors occurred
-
-	Scenario: sap.uxap/ObjectPageSubSectionBackground reacts to press the 1. row
-		Given I open the site "sap.uxap/ObjectPageSubSectionBackground"
 		When I press the 1. row
 		Then no errors occurred

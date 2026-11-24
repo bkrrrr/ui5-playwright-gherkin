@@ -2,27 +2,26 @@
 @smoke
 Feature: Sample sap.f/DynamicPageAnalyticalTable
 
-	Scenario: sap.f/DynamicPageAnalyticalTable opens and shows its controls
+	Scenario: sap.f/DynamicPageAnalyticalTable shows its controls and reacts
 		Given I open the site "sap.f/DynamicPageAnalyticalTable"
 		Then I should see the title "Header Title" at the "page header"
 		And I should see the button "SR 2 M Value State Error" at the "page header"
 		And I should see the button "Edit" at the "page header"
 		And I should see the button "Delete" at the "page header"
 		And I should see the row "Notebook Basic 15"
+		When I press the button "SR 2 M Value State Error" at the "page header"
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
 		And no errors occurred
 
-	Scenario: sap.f/DynamicPageAnalyticalTable reacts to press the button 'SR 2 M Value State Error' at the 'page header'
-		Given I open the site "sap.f/DynamicPageAnalyticalTable"
-		When I press the button "SR 2 M Value State Error" at the "page header"
-		Then no errors occurred
-
-	Scenario: sap.f/DynamicPageAnalyticalTable reacts to press the 1. row
+	Scenario: sap.f/DynamicPageAnalyticalTable: press the 1. row
 		Given I open the site "sap.f/DynamicPageAnalyticalTable"
 		When I press the 1. row
 		Then no errors occurred
 
-	Scenario: sap.f/DynamicPageAnalyticalTable reacts to press the 1. textbox
+	Scenario: sap.f/DynamicPageAnalyticalTable: write 'Test' into the 1. textbox
 		Given I open the site "sap.f/DynamicPageAnalyticalTable"
-		When I press the 1. textbox
-		And I write "Test"
-		Then no errors occurred
+		When I write "Test" into the 1. textbox
+		Then the value of the 1. textbox is "Test"
+		And no errors occurred

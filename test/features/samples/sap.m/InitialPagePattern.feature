@@ -2,19 +2,19 @@
 @smoke
 Feature: Sample sap.m/InitialPagePattern
 
-	Scenario: sap.m/InitialPagePattern opens and shows its controls
+	Scenario: sap.m/InitialPagePattern shows its controls and reacts
 		Given I open the site "sap.m/InitialPagePattern"
 		Then I should see the input "Enter product" at the "page header"
 		And I should see the button "Show Value Help" at the "page header"
 		And I should see the title "Enter purchase ID"
+		When I write "Test" into the input "Enter product" at the "page header"
+		Then the value of the input "Enter product" at the "page header" is "Test"
 		And no errors occurred
 
-	Scenario: sap.m/InitialPagePattern reacts to write 'Test' into 'Enter product'
-		Given I open the site "sap.m/InitialPagePattern"
-		When I write "Test" into "Enter product"
-		Then no errors occurred
-
-	Scenario: sap.m/InitialPagePattern reacts to press the button 'Show Value Help' at the 'page header'
+	Scenario: sap.m/InitialPagePattern: press the button 'Show Value Help' at the 'page header'
 		Given I open the site "sap.m/InitialPagePattern"
 		When I press the button "Show Value Help" at the "page header"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

@@ -2,21 +2,18 @@
 @smoke
 Feature: Sample sap.uxap/AnchorBar
 
-	Scenario: sap.uxap/AnchorBar opens and shows its controls
+	Scenario: sap.uxap/AnchorBar shows its controls and reacts
 		Given I open the site "sap.uxap/AnchorBar"
 		Then I should see the title "AnchorBar sample" at the "page header"
 		And I should see the button "Collapse Header" at the "page header"
 		And I should see the button "Pin Header" at the "page header"
 		And I should see the tab "Section 1"
 		And I should see the tab "Section 3"
-		And no errors occurred
-
-	Scenario: sap.uxap/AnchorBar reacts to press the button 'Collapse Header' at the 'page header'
-		Given I open the site "sap.uxap/AnchorBar"
 		When I press the button "Collapse Header" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/AnchorBar reacts to press the tab 'Section 1'
+	Scenario: sap.uxap/AnchorBar: press the tab 'Section 3'
 		Given I open the site "sap.uxap/AnchorBar"
-		When I press the tab "Section 1"
-		Then no errors occurred
+		When I press the tab "Section 3"
+		Then I expect that the tab "Section 3" is "selected"
+		And no errors occurred

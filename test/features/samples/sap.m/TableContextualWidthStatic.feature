@@ -2,19 +2,15 @@
 @smoke
 Feature: Sample sap.m/TableContextualWidthStatic
 
-	Scenario: sap.m/TableContextualWidthStatic opens and shows its controls
+	Scenario: sap.m/TableContextualWidthStatic shows its controls and reacts
 		Given I open the site "sap.m/TableContextualWidthStatic"
 		Then I should see the button "change contextualWidth to 100px"
 		And I should see the title "Products"
 		And I should see the row "John"
-		And no errors occurred
-
-	Scenario: sap.m/TableContextualWidthStatic reacts to press the button 'change contextualWidth to 100px'
-		Given I open the site "sap.m/TableContextualWidthStatic"
 		When I press the button "change contextualWidth to 100px"
 		Then no errors occurred
 
-	Scenario: sap.m/TableContextualWidthStatic reacts to press the 1. row
+	Scenario: sap.m/TableContextualWidthStatic: press the 1. row
 		Given I open the site "sap.m/TableContextualWidthStatic"
 		When I press the 1. row
 		Then no errors occurred

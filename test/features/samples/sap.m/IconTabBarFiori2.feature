@@ -2,13 +2,10 @@
 @smoke
 Feature: Sample sap.m/IconTabBarFiori2
 
-	Scenario: sap.m/IconTabBarFiori2 opens and shows its controls
+	Scenario: sap.m/IconTabBarFiori2 shows its controls and reacts
 		Given I open the site "sap.m/IconTabBarFiori2"
 		Then I should see the tab "3 Info"
 		And I should see the tab "4321 Attachments"
+		When I press the tab "4321 Attachments"
+		Then I expect that the tab "4321 Attachments" is "selected"
 		And no errors occurred
-
-	Scenario: sap.m/IconTabBarFiori2 reacts to press the tab '3 Info'
-		Given I open the site "sap.m/IconTabBarFiori2"
-		When I press the tab "3 Info"
-		Then no errors occurred

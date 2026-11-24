@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.uxap/ObjectPageOnJSONWithLazyLoading
 
-	Scenario: sap.uxap/ObjectPageOnJSONWithLazyLoading opens and shows its controls
+	Scenario: sap.uxap/ObjectPageOnJSONWithLazyLoading shows its controls and reacts
 		Given I open the site "sap.uxap/ObjectPageOnJSONWithLazyLoading"
 		Then I should see the title "ObjectPage with LazyLoading" at the "page header"
 		And I should see the button "Edit" at the "page header"
@@ -10,14 +10,11 @@ Feature: Sample sap.uxap/ObjectPageOnJSONWithLazyLoading
 		And I should see the button "Copy" at the "page header"
 		And I should see the tab "Section 1" at the "page header"
 		And I should see the tab "Section 2" at the "page header"
-		And no errors occurred
-
-	Scenario: sap.uxap/ObjectPageOnJSONWithLazyLoading reacts to press the button 'Edit' at the 'page header'
-		Given I open the site "sap.uxap/ObjectPageOnJSONWithLazyLoading"
 		When I press the button "Edit" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageOnJSONWithLazyLoading reacts to press the tab 'Section 1' at the 'page header'
+	Scenario: sap.uxap/ObjectPageOnJSONWithLazyLoading: press the tab 'Section 2' at the 'page header'
 		Given I open the site "sap.uxap/ObjectPageOnJSONWithLazyLoading"
-		When I press the tab "Section 1" at the "page header"
-		Then no errors occurred
+		When I press the tab "Section 2" at the "page header"
+		Then I expect that the tab "Section 2" at the "page header" is "selected"
+		And no errors occurred

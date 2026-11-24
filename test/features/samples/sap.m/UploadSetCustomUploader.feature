@@ -2,23 +2,20 @@
 @smoke
 Feature: Sample sap.m/UploadSetCustomUploader
 
-	Scenario: sap.m/UploadSetCustomUploader opens and shows its controls
+	Scenario: sap.m/UploadSetCustomUploader shows its controls and reacts
 		Given I open the site "sap.m/UploadSetCustomUploader"
 		Then I should see the link "Business Plan Agenda.doc"
 		And I should see the row "Business Plan Agenda.doc"
-		And no errors occurred
-
-	Scenario: sap.m/UploadSetCustomUploader reacts to press the link 'Business Plan Agenda.doc'
-		Given I open the site "sap.m/UploadSetCustomUploader"
 		When I press the link "Business Plan Agenda.doc"
 		Then no errors occurred
 
-	Scenario: sap.m/UploadSetCustomUploader reacts to press the 1. row
+	Scenario: sap.m/UploadSetCustomUploader: press the 1. row
 		Given I open the site "sap.m/UploadSetCustomUploader"
 		When I press the 1. row
 		Then no errors occurred
 
-	Scenario: sap.m/UploadSetCustomUploader reacts to press the 1. checkbox
+	Scenario: sap.m/UploadSetCustomUploader: press the 1. checkbox
 		Given I open the site "sap.m/UploadSetCustomUploader"
 		When I press the 1. checkbox
-		Then no errors occurred
+		Then I expect that the 1. checkbox is "checked"
+		And no errors occurred

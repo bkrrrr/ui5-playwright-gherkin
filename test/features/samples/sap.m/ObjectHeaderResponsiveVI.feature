@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/ObjectHeaderResponsiveVI
 
-	Scenario: sap.m/ObjectHeaderResponsiveVI opens and shows its controls
+	Scenario: sap.m/ObjectHeaderResponsiveVI shows its controls
 		Given I open the site "sap.m/ObjectHeaderResponsiveVI"
 		Then I should see the title "www.sap.comFlaggedFavorite"
 		And I should see the link "www.sap.com"

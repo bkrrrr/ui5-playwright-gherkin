@@ -2,14 +2,13 @@
 @smoke
 Feature: Sample sap.m/DialogMessage
 
-	Scenario: sap.m/DialogMessage opens and shows its controls
+	Scenario: sap.m/DialogMessage shows its controls and reacts
 		Given I open the site "sap.m/DialogMessage"
 		Then I should see the button "Message Dialog"
 		And I should see the button "Message Dialog (Success)"
 		And I should see the button "Message Dialog (Warning)"
-		And no errors occurred
-
-	Scenario: sap.m/DialogMessage reacts to press the button 'Message Dialog'
-		Given I open the site "sap.m/DialogMessage"
 		When I press the button "Message Dialog"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

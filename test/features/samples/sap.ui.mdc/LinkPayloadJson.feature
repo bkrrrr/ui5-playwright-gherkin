@@ -2,12 +2,11 @@
 @smoke
 Feature: Sample sap.ui.mdc/LinkPayloadJson
 
-	Scenario: sap.ui.mdc/LinkPayloadJson opens and shows its controls
+	Scenario: sap.ui.mdc/LinkPayloadJson shows its controls and reacts
 		Given I open the site "sap.ui.mdc/LinkPayloadJson"
 		Then I should see the link "K47322.1"
-		And no errors occurred
-
-	Scenario: sap.ui.mdc/LinkPayloadJson reacts to press the link 'K47322.1'
-		Given I open the site "sap.ui.mdc/LinkPayloadJson"
 		When I press the link "K47322.1"
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

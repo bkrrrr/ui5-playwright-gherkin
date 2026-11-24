@@ -2,13 +2,10 @@
 @smoke
 Feature: Sample sap.f/FlexibleColumnLayoutWithFullscreenPage
 
-	Scenario: sap.f/FlexibleColumnLayoutWithFullscreenPage opens and shows its controls
+	Scenario: sap.f/FlexibleColumnLayoutWithFullscreenPage shows its controls and reacts
 		Given I open the site "sap.f/FlexibleColumnLayoutWithFullscreenPage"
 		Then I should see the title "Categories" at the "page header"
 		And I should see the row "Accessories"
-		And no errors occurred
-
-	Scenario: sap.f/FlexibleColumnLayoutWithFullscreenPage reacts to press the 1. row
-		Given I open the site "sap.f/FlexibleColumnLayoutWithFullscreenPage"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

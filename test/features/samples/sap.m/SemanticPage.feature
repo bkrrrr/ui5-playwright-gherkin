@@ -2,15 +2,11 @@
 @smoke
 Feature: Sample sap.m/SemanticPage
 
-	Scenario: sap.m/SemanticPage opens and shows its controls
+	Scenario: sap.m/SemanticPage shows its controls and reacts
 		Given I open the site "sap.m/SemanticPage"
 		Then I should see the title "Master Page Title" at the "page header"
 		And I should see the button "Multiple Selection" at the "page header"
 		And I should see the button "Add" at the "page footer"
 		And I should see the button "Sort" at the "page footer"
-		And no errors occurred
-
-	Scenario: sap.m/SemanticPage reacts to press the button 'Multiple Selection' at the 'page header'
-		Given I open the site "sap.m/SemanticPage"
 		When I press the button "Multiple Selection" at the "page header"
 		Then no errors occurred

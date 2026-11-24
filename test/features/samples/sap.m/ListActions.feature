@@ -2,25 +2,22 @@
 @smoke
 Feature: Sample sap.m/ListActions
 
-	Scenario: sap.m/ListActions opens and shows its controls
+	Scenario: sap.m/ListActions shows its controls and reacts
 		Given I open the site "sap.m/ListActions"
 		Then I should see the title "Products"
 		And I should see the slider "Slider Handle"
 		And I should see the row "Notebook Basic 15"
-		And no errors occurred
+		When I press the slider "Slider Handle"
+		And I press "ArrowRight" key
+		Then no errors occurred
 
-	Scenario: sap.m/ListActions reacts to press the 1. row
+	Scenario: sap.m/ListActions: press the 1. row
 		Given I open the site "sap.m/ListActions"
 		When I press the 1. row
 		Then no errors occurred
 
-	Scenario: sap.m/ListActions reacts to press the 1. checkbox
+	Scenario: sap.m/ListActions: press the 1. checkbox
 		Given I open the site "sap.m/ListActions"
 		When I press the 1. checkbox
-		Then no errors occurred
-
-	Scenario: sap.m/ListActions reacts to press the 1. slider
-		Given I open the site "sap.m/ListActions"
-		When I press the 1. slider
-		And I press "ArrowRight" key
-		Then no errors occurred
+		Then I expect that the 1. checkbox is "checked"
+		And no errors occurred

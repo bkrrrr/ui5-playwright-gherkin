@@ -2,18 +2,18 @@
 @smoke
 Feature: Sample sap.m/InputCustomValueHelpIcon
 
-	Scenario: sap.m/InputCustomValueHelpIcon opens and shows its controls
+	Scenario: sap.m/InputCustomValueHelpIcon shows its controls and reacts
 		Given I open the site "sap.m/InputCustomValueHelpIcon"
 		Then I should see the input "Select a product"
 		And I should see the button "Show Value Help"
+		When I write "Test" into the input "Select a product"
+		Then the value of the input "Select a product" is "Test"
 		And no errors occurred
 
-	Scenario: sap.m/InputCustomValueHelpIcon reacts to write 'Test' into 'Select a product'
-		Given I open the site "sap.m/InputCustomValueHelpIcon"
-		When I write "Test" into "Select a product"
-		Then no errors occurred
-
-	Scenario: sap.m/InputCustomValueHelpIcon reacts to press the button 'Show Value Help'
+	Scenario: sap.m/InputCustomValueHelpIcon: press the button 'Show Value Help'
 		Given I open the site "sap.m/InputCustomValueHelpIcon"
 		When I press the button "Show Value Help"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

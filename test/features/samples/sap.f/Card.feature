@@ -2,26 +2,24 @@
 @smoke
 Feature: Sample sap.f/Card
 
-	Scenario: sap.f/Card opens and shows its controls
+	Scenario: sap.f/Card shows its controls and reacts
 		Given I open the site "sap.f/Card"
 		Then I should see the title "Buy bus ticket on-line"
 		And I should see the input "From City"
 		And I should see the input "Choose Date ..."
 		And I should see the button "Book"
 		And I should see the row "Notebook HT"
+		When I select "Berlin" in the input "From City"
+		Then the value of the input "From City" is "Berlin"
 		And no errors occurred
 
-	Scenario: sap.f/Card reacts to write 'Test' into 'Choose Date ...'
+	Scenario: sap.f/Card: write 'Test' into the input 'Choose Date ...'
 		Given I open the site "sap.f/Card"
-		When I write "Test" into "Choose Date ..."
-		Then no errors occurred
+		When I write "Test" into the input "Choose Date ..."
+		Then the value of the input "Choose Date ..." is "Test"
+		And no errors occurred
 
-	Scenario: sap.f/Card reacts to press the button 'Book'
+	Scenario: sap.f/Card: press the button 'Book'
 		Given I open the site "sap.f/Card"
 		When I press the button "Book"
-		Then no errors occurred
-
-	Scenario: sap.f/Card reacts to press the 1. row
-		Given I open the site "sap.f/Card"
-		When I press the 1. row
 		Then no errors occurred

@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/ObjectHeaderResponsiveV
 
-	Scenario: sap.m/ObjectHeaderResponsiveV opens and shows its controls
+	Scenario: sap.m/ObjectHeaderResponsiveV shows its controls
 		Given I open the site "sap.m/ObjectHeaderResponsiveV"
 		Then I should see the title "Notebook Basic 15FavoriteFlagged"
 		And no errors occurred

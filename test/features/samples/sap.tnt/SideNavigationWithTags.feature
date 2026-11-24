@@ -2,18 +2,15 @@
 @smoke
 Feature: Sample sap.tnt/SideNavigationWithTags
 
-	Scenario: sap.tnt/SideNavigationWithTags opens and shows its controls
+	Scenario: sap.tnt/SideNavigationWithTags shows its controls and reacts
 		Given I open the site "sap.tnt/SideNavigationWithTags"
 		Then I should see the button "Toggle Collapse/Expand"
 		And I should see the row "Dashboard"
-		And no errors occurred
-
-	Scenario: sap.tnt/SideNavigationWithTags reacts to press the button 'Toggle Collapse/Expand'
-		Given I open the site "sap.tnt/SideNavigationWithTags"
 		When I press the button "Toggle Collapse/Expand"
 		Then no errors occurred
 
-	Scenario: sap.tnt/SideNavigationWithTags reacts to press the 1. row
+	Scenario: sap.tnt/SideNavigationWithTags: press the 1. row
 		Given I open the site "sap.tnt/SideNavigationWithTags"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

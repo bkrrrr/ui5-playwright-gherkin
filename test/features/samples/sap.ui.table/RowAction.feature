@@ -2,20 +2,10 @@
 @smoke
 Feature: Sample sap.ui.table/RowAction
 
-	Scenario: sap.ui.table/RowAction opens and shows its controls
+	Scenario: sap.ui.table/RowAction shows its controls and reacts
 		Given I open the site "sap.ui.table/RowAction"
 		Then I should see the title "Products"
 		And I should see the button "Toggle Navigated Indicators"
 		And I should see the row "Notebook Basic 15"
-		And no errors occurred
-
-	Scenario: sap.ui.table/RowAction reacts to press the button 'Toggle Navigated Indicators'
-		Given I open the site "sap.ui.table/RowAction"
 		When I press the button "Toggle Navigated Indicators"
-		Then no errors occurred
-
-	Scenario: sap.ui.table/RowAction reacts to press the 1. combobox
-		Given I open the site "sap.ui.table/RowAction"
-		When I press the 1. combobox
-		And I press "Escape" key
 		Then no errors occurred

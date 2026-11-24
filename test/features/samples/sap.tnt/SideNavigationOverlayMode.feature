@@ -2,15 +2,14 @@
 @smoke
 Feature: Sample sap.tnt/SideNavigationOverlayMode
 
-	Scenario: sap.tnt/SideNavigationOverlayMode opens and shows its controls
+	Scenario: sap.tnt/SideNavigationOverlayMode shows its controls and reacts
 		Given I open the site "sap.tnt/SideNavigationOverlayMode"
 		Then I should see the button "Menu" at the "page header"
 		And I should see the button "Logo" at the "page header"
 		And I should see the title "Product Name" at the "page header"
 		And I should see the button "Search" at the "page header"
-		And no errors occurred
-
-	Scenario: sap.tnt/SideNavigationOverlayMode reacts to press the button 'Menu' at the 'page header'
-		Given I open the site "sap.tnt/SideNavigationOverlayMode"
 		When I press the button "Menu" at the "page header"
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

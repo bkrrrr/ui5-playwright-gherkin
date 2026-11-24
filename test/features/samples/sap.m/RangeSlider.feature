@@ -2,11 +2,7 @@
 @smoke
 Feature: Sample sap.m/RangeSlider
 
-	Scenario: sap.m/RangeSlider opens and shows its controls
-		Given I open the site "sap.m/RangeSlider"
-		Then no errors occurred
-
-	Scenario: sap.m/RangeSlider reacts to press the 1. slider
+	Scenario: sap.m/RangeSlider shows its controls and reacts
 		Given I open the site "sap.m/RangeSlider"
 		When I press the 1. slider
 		And I press "ArrowRight" key

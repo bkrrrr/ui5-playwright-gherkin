@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.uxap/ObjectPageHeaderWithAllControls
 
-	Scenario: sap.uxap/ObjectPageHeaderWithAllControls opens and shows its controls
+	Scenario: sap.uxap/ObjectPageHeaderWithAllControls shows its controls and reacts
 		Given I open the site "sap.uxap/ObjectPageHeaderWithAllControls"
 		Then I should see the link "Page 1 a very long link 1 of 2" at the "page header"
 		And I should see the button "Locked" at the "page header"
@@ -12,19 +12,19 @@ Feature: Sample sap.uxap/ObjectPageHeaderWithAllControls
 		And I should see the tab "2014 Goals Plan"
 		And I should see the tab "Personal"
 		And I should see the title "2014 Goals Plan"
-		And no errors occurred
-
-	Scenario: sap.uxap/ObjectPageHeaderWithAllControls reacts to press the link 'Page 1 a very long link 1 of 2' at the 'page header'
-		Given I open the site "sap.uxap/ObjectPageHeaderWithAllControls"
 		When I press the link "Page 1 a very long link 1 of 2" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageHeaderWithAllControls reacts to press the button 'Locked' at the 'page header'
+	Scenario: sap.uxap/ObjectPageHeaderWithAllControls: press the button 'Locked' at the 'page header'
 		Given I open the site "sap.uxap/ObjectPageHeaderWithAllControls"
 		When I press the button "Locked" at the "page header"
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred
 
-	Scenario: sap.uxap/ObjectPageHeaderWithAllControls reacts to press the tab '2014 Goals Plan'
+	Scenario: sap.uxap/ObjectPageHeaderWithAllControls: press the slider 'Rating Tooltip' at the 'page header'
 		Given I open the site "sap.uxap/ObjectPageHeaderWithAllControls"
-		When I press the tab "2014 Goals Plan"
+		When I press the slider "Rating Tooltip" at the "page header"
+		And I press "ArrowRight" key
 		Then no errors occurred

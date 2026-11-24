@@ -2,11 +2,7 @@
 @smoke
 Feature: Sample sap.m/ProgressIndicatorWithAnnouncement
 
-	Scenario: sap.m/ProgressIndicatorWithAnnouncement opens and shows its controls
-		Given I open the site "sap.m/ProgressIndicatorWithAnnouncement"
-		Then no errors occurred
-
-	Scenario: sap.m/ProgressIndicatorWithAnnouncement reacts to press the 1. button
+	Scenario: sap.m/ProgressIndicatorWithAnnouncement shows its controls and reacts
 		Given I open the site "sap.m/ProgressIndicatorWithAnnouncement"
 		When I press the 1. button
 		Then no errors occurred

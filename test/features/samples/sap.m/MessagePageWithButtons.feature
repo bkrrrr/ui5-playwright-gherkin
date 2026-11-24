@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.m/MessagePageWithButtons
 
-	Scenario: sap.m/MessagePageWithButtons opens and shows its controls
+	Scenario: sap.m/MessagePageWithButtons shows its controls and reacts
 		Given I open the site "sap.m/MessagePageWithButtons"
 		Then I should see the button "Change security settings"
 		And I should see the button "Reload page"
-		And no errors occurred
-
-	Scenario: sap.m/MessagePageWithButtons reacts to press the button 'Change security settings'
-		Given I open the site "sap.m/MessagePageWithButtons"
 		When I press the button "Change security settings"
 		Then no errors occurred

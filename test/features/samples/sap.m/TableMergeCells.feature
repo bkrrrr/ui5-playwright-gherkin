@@ -2,24 +2,21 @@
 @smoke
 Feature: Sample sap.m/TableMergeCells
 
-	Scenario: sap.m/TableMergeCells opens and shows its controls
+	Scenario: sap.m/TableMergeCells shows its controls and reacts
 		Given I open the site "sap.m/TableMergeCells"
 		Then I should see the title "Products"
 		And I should see the checkbox "Select All"
 		And I should see the row "Alpha Printers"
+		When I press the checkbox "Select All"
+		Then I expect that the checkbox "Select All" is "checked"
 		And no errors occurred
 
-	Scenario: sap.m/TableMergeCells reacts to press the 1. row
+	Scenario: sap.m/TableMergeCells: press the 1. row
 		Given I open the site "sap.m/TableMergeCells"
 		When I press the 1. row
 		Then no errors occurred
 
-	Scenario: sap.m/TableMergeCells reacts to press the 1. checkbox
-		Given I open the site "sap.m/TableMergeCells"
-		When I press the 1. checkbox
-		Then no errors occurred
-
-	Scenario: sap.m/TableMergeCells reacts to press the 1. button
+	Scenario: sap.m/TableMergeCells: press the 1. button
 		Given I open the site "sap.m/TableMergeCells"
 		When I press the 1. button
 		Then no errors occurred

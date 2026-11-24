@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.m/TextAreaMaxLength
 
-	Scenario: sap.m/TextAreaMaxLength opens and shows its controls
+	Scenario: sap.m/TextAreaMaxLength shows its controls and reacts
 		Given I open the site "sap.m/TextAreaMaxLength"
-		Then no errors occurred
-
-	Scenario: sap.m/TextAreaMaxLength reacts to press the 1. textbox
-		Given I open the site "sap.m/TextAreaMaxLength"
-		When I press the 1. textbox
-		And I write "Test"
-		Then no errors occurred
+		When I write "Test" into the 1. textbox
+		Then the value of the 1. textbox is "Test"
+		And no errors occurred

@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.tnt/SideNavigationUnselectableParents
 
-	Scenario: sap.tnt/SideNavigationUnselectableParents opens and shows its controls
+	Scenario: sap.tnt/SideNavigationUnselectableParents shows its controls and reacts
 		Given I open the site "sap.tnt/SideNavigationUnselectableParents"
 		Then I should see the button "Toggle Collapse/Expand"
-		And no errors occurred
-
-	Scenario: sap.tnt/SideNavigationUnselectableParents reacts to press the button 'Toggle Collapse/Expand'
-		Given I open the site "sap.tnt/SideNavigationUnselectableParents"
 		When I press the button "Toggle Collapse/Expand"
 		Then no errors occurred

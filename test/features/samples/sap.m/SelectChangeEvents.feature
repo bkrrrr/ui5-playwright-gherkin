@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.m/SelectChangeEvents
 
-	Scenario: sap.m/SelectChangeEvents opens and shows its controls
+	Scenario: sap.m/SelectChangeEvents shows its controls and reacts
 		Given I open the site "sap.m/SelectChangeEvents"
-		Then no errors occurred
-
-	Scenario: sap.m/SelectChangeEvents reacts to press the 1. combobox
-		Given I open the site "sap.m/SelectChangeEvents"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
+		When I select "Comfort Easy" in the 1. combobox
+		Then the value of the 1. combobox is "Comfort Easy"
+		And no errors occurred

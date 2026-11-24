@@ -2,11 +2,7 @@
 @smoke
 Feature: Sample sap.m/SlideTile
 
-	Scenario: sap.m/SlideTile opens and shows its controls
-		Given I open the site "sap.m/SlideTile"
-		Then no errors occurred
-
-	Scenario: sap.m/SlideTile reacts to press the 1. button
+	Scenario: sap.m/SlideTile shows its controls and reacts
 		Given I open the site "sap.m/SlideTile"
 		When I press the 1. button
 		Then no errors occurred

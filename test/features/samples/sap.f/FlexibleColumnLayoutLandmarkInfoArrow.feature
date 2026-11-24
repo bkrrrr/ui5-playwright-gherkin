@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.f/FlexibleColumnLayoutLandmarkInfoArrow
 
-	Scenario: sap.f/FlexibleColumnLayoutLandmarkInfoArrow opens and shows its controls
+	Scenario: sap.f/FlexibleColumnLayoutLandmarkInfoArrow shows its controls and reacts
 		Given I open the site "sap.f/FlexibleColumnLayoutLandmarkInfoArrow"
 		Then I should see the title "First Column" at the "page header"
 		And I should see the button "Navigate to Middle Column"
-		And no errors occurred
-
-	Scenario: sap.f/FlexibleColumnLayoutLandmarkInfoArrow reacts to press the button 'Navigate to Middle Column'
-		Given I open the site "sap.f/FlexibleColumnLayoutLandmarkInfoArrow"
 		When I press the button "Navigate to Middle Column"
 		Then no errors occurred

@@ -2,20 +2,20 @@
 @smoke
 Feature: Sample sap.m/TableSelectDialog
 
-	Scenario: sap.m/TableSelectDialog opens and shows its controls
+	Scenario: sap.m/TableSelectDialog shows its controls and reacts
 		Given I open the site "sap.m/TableSelectDialog"
 		Then I should see the input "Enter Product ..."
 		And I should see the button "Show Value Help"
 		And I should see the button "Show Table Select Dialog"
 		And I should see the button "Show Table Select Dialog (Multi)"
+		When I write "Test" into the input "Enter Product ..."
+		Then the value of the input "Enter Product ..." is "Test"
 		And no errors occurred
 
-	Scenario: sap.m/TableSelectDialog reacts to write 'Test' into 'Enter Product ...'
-		Given I open the site "sap.m/TableSelectDialog"
-		When I write "Test" into "Enter Product ..."
-		Then no errors occurred
-
-	Scenario: sap.m/TableSelectDialog reacts to press the button 'Show Value Help'
+	Scenario: sap.m/TableSelectDialog: press the button 'Show Value Help'
 		Given I open the site "sap.m/TableSelectDialog"
 		When I press the button "Show Value Help"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

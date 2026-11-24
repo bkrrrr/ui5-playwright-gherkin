@@ -2,11 +2,7 @@
 @smoke
 Feature: Sample sap.m/Image
 
-	Scenario: sap.m/Image opens and shows its controls
-		Given I open the site "sap.m/Image"
-		Then no errors occurred
-
-	Scenario: sap.m/Image reacts to press the 1. button
+	Scenario: sap.m/Image shows its controls and reacts
 		Given I open the site "sap.m/Image"
 		When I press the 1. button
 		Then no errors occurred

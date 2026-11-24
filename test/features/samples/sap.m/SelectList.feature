@@ -2,12 +2,9 @@
 @smoke
 Feature: Sample sap.m/SelectList
 
-	Scenario: sap.m/SelectList opens and shows its controls
+	Scenario: sap.m/SelectList shows its controls and reacts
 		Given I open the site "sap.m/SelectList"
 		Then I should see the row "Astro Laptop 1516"
-		And no errors occurred
-
-	Scenario: sap.m/SelectList reacts to press the 1. row
-		Given I open the site "sap.m/SelectList"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

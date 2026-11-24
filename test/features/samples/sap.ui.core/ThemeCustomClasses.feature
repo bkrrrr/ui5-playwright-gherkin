@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.ui.core/ThemeCustomClasses
 
-	Scenario: sap.ui.core/ThemeCustomClasses opens and shows its controls
+	Scenario: sap.ui.core/ThemeCustomClasses shows its controls and reacts
 		Given I open the site "sap.ui.core/ThemeCustomClasses"
 		Then I should see the row "sapThemeFont"
-		And no errors occurred
-
-	Scenario: sap.ui.core/ThemeCustomClasses reacts to press the 1. row
-		Given I open the site "sap.ui.core/ThemeCustomClasses"
 		When I press the 1. row
 		Then no errors occurred

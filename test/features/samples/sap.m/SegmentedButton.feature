@@ -2,12 +2,9 @@
 @smoke
 Feature: Sample sap.m/SegmentedButton
 
-	Scenario: sap.m/SegmentedButton opens and shows its controls
+	Scenario: sap.m/SegmentedButton shows its controls and reacts
 		Given I open the site "sap.m/SegmentedButton"
 		Then I should see the row "Kids"
-		And no errors occurred
-
-	Scenario: sap.m/SegmentedButton reacts to press the 1. row
-		Given I open the site "sap.m/SegmentedButton"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

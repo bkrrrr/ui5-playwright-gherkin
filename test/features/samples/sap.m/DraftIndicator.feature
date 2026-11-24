@@ -2,14 +2,10 @@
 @smoke
 Feature: Sample sap.m/DraftIndicator
 
-	Scenario: sap.m/DraftIndicator opens and shows its controls
+	Scenario: sap.m/DraftIndicator shows its controls and reacts
 		Given I open the site "sap.m/DraftIndicator"
 		Then I should see the button "Set Saving Draft state"
 		And I should see the button "Set Draft Saved state"
 		And I should see the button "Clear Draft state"
-		And no errors occurred
-
-	Scenario: sap.m/DraftIndicator reacts to press the button 'Set Saving Draft state'
-		Given I open the site "sap.m/DraftIndicator"
 		When I press the button "Set Saving Draft state"
 		Then no errors occurred

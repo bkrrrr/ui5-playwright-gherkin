@@ -2,25 +2,18 @@
 @smoke
 Feature: Sample sap.ui.table/SelectCopyPaste
 
-	Scenario: sap.ui.table/SelectCopyPaste opens and shows its controls
+	Scenario: sap.ui.table/SelectCopyPaste shows its controls and reacts
 		Given I open the site "sap.ui.table/SelectCopyPaste"
 		Then I should see the title "Products"
 		And I should see the button "Paste"
 		And I expect that the button "Copy to Clipboard" is "disabled"
+		When I press the button "Paste"
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
 		And no errors occurred
 
-	Scenario: sap.ui.table/SelectCopyPaste reacts to press the button 'Paste'
-		Given I open the site "sap.ui.table/SelectCopyPaste"
-		When I press the button "Paste"
-		Then no errors occurred
-
-	Scenario: sap.ui.table/SelectCopyPaste reacts to press the 1. row
+	Scenario: sap.ui.table/SelectCopyPaste: press the 1. row
 		Given I open the site "sap.ui.table/SelectCopyPaste"
 		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.ui.table/SelectCopyPaste reacts to press the 1. combobox
-		Given I open the site "sap.ui.table/SelectCopyPaste"
-		When I press the 1. combobox
-		And I press "Escape" key
 		Then no errors occurred

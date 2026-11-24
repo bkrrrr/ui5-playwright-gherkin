@@ -2,14 +2,10 @@
 @smoke
 Feature: Sample sap.uxap/ObjectPageBlockBase
 
-	Scenario: sap.uxap/ObjectPageBlockBase opens and shows its controls
+	Scenario: sap.uxap/ObjectPageBlockBase shows its controls and reacts
 		Given I open the site "sap.uxap/ObjectPageBlockBase"
 		Then I should see the title "ObjectPage BlockBase" at the "page header"
 		And I should see the button "synchronize" at the "page header"
 		And I should see the button "Show More"
-		And no errors occurred
-
-	Scenario: sap.uxap/ObjectPageBlockBase reacts to press the button 'synchronize' at the 'page header'
-		Given I open the site "sap.uxap/ObjectPageBlockBase"
 		When I press the button "synchronize" at the "page header"
 		Then no errors occurred

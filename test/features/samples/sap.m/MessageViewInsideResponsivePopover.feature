@@ -2,12 +2,11 @@
 @smoke
 Feature: Sample sap.m/MessageViewInsideResponsivePopover
 
-	Scenario: sap.m/MessageViewInsideResponsivePopover opens and shows its controls
+	Scenario: sap.m/MessageViewInsideResponsivePopover shows its controls and reacts
 		Given I open the site "sap.m/MessageViewInsideResponsivePopover"
 		Then I should see the button "Messages"
-		And no errors occurred
-
-	Scenario: sap.m/MessageViewInsideResponsivePopover reacts to press the button 'Messages'
-		Given I open the site "sap.m/MessageViewInsideResponsivePopover"
 		When I press the button "Messages"
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

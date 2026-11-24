@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/ListDeletion
 
-	Scenario: sap.m/ListDeletion opens and shows its controls
+	Scenario: sap.m/ListDeletion shows its controls
 		Given I open the site "sap.m/ListDeletion"
 		Then I should see the title "Products"
 		And no errors occurred

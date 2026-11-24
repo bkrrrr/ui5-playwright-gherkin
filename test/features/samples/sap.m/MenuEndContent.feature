@@ -2,12 +2,11 @@
 @smoke
 Feature: Sample sap.m/MenuEndContent
 
-	Scenario: sap.m/MenuEndContent opens and shows its controls
+	Scenario: sap.m/MenuEndContent shows its controls and reacts
 		Given I open the site "sap.m/MenuEndContent"
 		Then I should see the button "Open Menu"
-		And no errors occurred
-
-	Scenario: sap.m/MenuEndContent reacts to press the button 'Open Menu'
-		Given I open the site "sap.m/MenuEndContent"
 		When I press the button "Open Menu"
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

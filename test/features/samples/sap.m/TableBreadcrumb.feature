@@ -2,24 +2,20 @@
 @smoke
 Feature: Sample sap.m/TableBreadcrumb
 
-	Scenario: sap.m/TableBreadcrumb opens and shows its controls
+	Scenario: sap.m/TableBreadcrumb shows its controls and reacts
 		Given I open the site "sap.m/TableBreadcrumb"
 		Then I should see the link "Suppliers 1 of 1"
 		And I expect that the button "Order" at the "page footer" is "disabled"
 		And I should see the row "Titanium"
-		And no errors occurred
-
-	Scenario: sap.m/TableBreadcrumb reacts to press the link 'Suppliers 1 of 1'
-		Given I open the site "sap.m/TableBreadcrumb"
 		When I press the link "Suppliers 1 of 1"
 		Then no errors occurred
 
-	Scenario: sap.m/TableBreadcrumb reacts to press the 1. row
+	Scenario: sap.m/TableBreadcrumb: press the 1. row
 		Given I open the site "sap.m/TableBreadcrumb"
 		When I press the 1. row
 		Then no errors occurred
 
-	Scenario: sap.m/TableBreadcrumb reacts to press the 1. button
+	Scenario: sap.m/TableBreadcrumb: press the 1. button
 		Given I open the site "sap.m/TableBreadcrumb"
 		When I press the 1. button
 		Then no errors occurred

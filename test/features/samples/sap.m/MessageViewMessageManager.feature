@@ -2,17 +2,14 @@
 @smoke
 Feature: Sample sap.m/MessageViewMessageManager
 
-	Scenario: sap.m/MessageViewMessageManager opens and shows its controls
+	Scenario: sap.m/MessageViewMessageManager shows its controls and reacts
 		Given I open the site "sap.m/MessageViewMessageManager"
 		Then I should see the row "All"
+		When I press the 1. row
+		Then I expect that the 1. row is "selected"
 		And no errors occurred
 
-	Scenario: sap.m/MessageViewMessageManager reacts to press the 1. row
-		Given I open the site "sap.m/MessageViewMessageManager"
-		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.m/MessageViewMessageManager reacts to press the 1. button
+	Scenario: sap.m/MessageViewMessageManager: press the 1. button
 		Given I open the site "sap.m/MessageViewMessageManager"
 		When I press the 1. button
 		Then no errors occurred

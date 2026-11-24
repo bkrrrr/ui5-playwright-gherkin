@@ -2,14 +2,13 @@
 @smoke
 Feature: Sample sap.m/ViewSettingsDialog
 
-	Scenario: sap.m/ViewSettingsDialog opens and shows its controls
+	Scenario: sap.m/ViewSettingsDialog shows its controls and reacts
 		Given I open the site "sap.m/ViewSettingsDialog"
 		Then I should see the button "Open View Settings Dialog"
 		And I should see the button "Open View Settings Dialog in Filter view"
 		And I should see the button "Open View Settings Dialog with preselected filters"
-		And no errors occurred
-
-	Scenario: sap.m/ViewSettingsDialog reacts to press the button 'Open View Settings Dialog'
-		Given I open the site "sap.m/ViewSettingsDialog"
 		When I press the button "Open View Settings Dialog"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

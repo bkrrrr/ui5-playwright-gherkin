@@ -2,12 +2,7 @@
 @smoke
 Feature: Sample sap.m/MultiComboBox
 
-	Scenario: sap.m/MultiComboBox opens and shows its controls
+	Scenario: sap.m/MultiComboBox shows its controls and reacts
 		Given I open the site "sap.m/MultiComboBox"
-		Then no errors occurred
-
-	Scenario: sap.m/MultiComboBox reacts to press the 1. combobox
-		Given I open the site "sap.m/MultiComboBox"
-		When I press the 1. combobox
-		And I press "Escape" key
+		When I select "Astro Laptop 1516" in the 1. combobox
 		Then no errors occurred

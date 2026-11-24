@@ -2,11 +2,7 @@
 @smoke
 Feature: Sample sap.m/NumericContentDifColors
 
-	Scenario: sap.m/NumericContentDifColors opens and shows its controls
-		Given I open the site "sap.m/NumericContentDifColors"
-		Then no errors occurred
-
-	Scenario: sap.m/NumericContentDifColors reacts to press the 1. button
+	Scenario: sap.m/NumericContentDifColors shows its controls and reacts
 		Given I open the site "sap.m/NumericContentDifColors"
 		When I press the 1. button
 		Then no errors occurred

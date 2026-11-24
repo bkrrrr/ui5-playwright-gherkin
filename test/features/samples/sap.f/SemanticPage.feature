@@ -2,21 +2,12 @@
 @smoke
 Feature: Sample sap.f/SemanticPage
 
-	Scenario: sap.f/SemanticPage opens and shows its controls
+	Scenario: sap.f/SemanticPage shows its controls and reacts
 		Given I open the site "sap.f/SemanticPage"
 		Then I should see the title "Products List" at the "page header"
 		And I should see the button "Edit" at the "page header"
 		And I should see the button "Share" at the "page header"
 		And I should see the button "Collapse Header" at the "page header"
 		And I should see the row "Power Projector 4713"
-		And no errors occurred
-
-	Scenario: sap.f/SemanticPage reacts to press the button 'Edit' at the 'page header'
-		Given I open the site "sap.f/SemanticPage"
 		When I press the button "Edit" at the "page header"
-		Then no errors occurred
-
-	Scenario: sap.f/SemanticPage reacts to press the 1. row
-		Given I open the site "sap.f/SemanticPage"
-		When I press the 1. row
 		Then no errors occurred

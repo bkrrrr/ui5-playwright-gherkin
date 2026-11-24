@@ -2,14 +2,10 @@
 @smoke
 Feature: Sample sap.ui.unified/CalendarDateDeselection
 
-	Scenario: sap.ui.unified/CalendarDateDeselection opens and shows its controls
+	Scenario: sap.ui.unified/CalendarDateDeselection shows its controls and reacts
 		Given I open the site "sap.ui.unified/CalendarDateDeselection"
 		Then I should see the button "Previous Month"
 		And I should see the button "Year 2021"
 		And I should see the button "Today"
-		And no errors occurred
-
-	Scenario: sap.ui.unified/CalendarDateDeselection reacts to press the button 'Previous Month'
-		Given I open the site "sap.ui.unified/CalendarDateDeselection"
 		When I press the button "Previous Month"
 		Then no errors occurred

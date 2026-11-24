@@ -2,21 +2,17 @@
 @smoke
 Feature: Sample sap.m/NotificationListGroup
 
-	Scenario: sap.m/NotificationListGroup opens and shows its controls
+	Scenario: sap.m/NotificationListGroup shows its controls and reacts
 		Given I open the site "sap.m/NotificationListGroup"
 		Then I should see the link "Using Web Components"
 		And I should see the button "Accept All"
 		And I should see the button "Expand Group"
 		And I should see the button "Accept"
 		And I should see the row "Orders (3)"
-		And no errors occurred
-
-	Scenario: sap.m/NotificationListGroup reacts to press the button 'Accept All'
-		Given I open the site "sap.m/NotificationListGroup"
 		When I press the button "Accept All"
 		Then no errors occurred
 
-	Scenario: sap.m/NotificationListGroup reacts to press the 1. row
+	Scenario: sap.m/NotificationListGroup: press the 1. row
 		Given I open the site "sap.m/NotificationListGroup"
 		When I press the 1. row
 		Then no errors occurred

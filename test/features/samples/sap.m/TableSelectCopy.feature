@@ -2,25 +2,22 @@
 @smoke
 Feature: Sample sap.m/TableSelectCopy
 
-	Scenario: sap.m/TableSelectCopy opens and shows its controls
+	Scenario: sap.m/TableSelectCopy shows its controls and reacts
 		Given I open the site "sap.m/TableSelectCopy"
 		Then I should see the title "Products"
 		And I should see the checkbox "Visible"
 		And I expect that the button "Copy to Clipboard" is "disabled"
 		And I should see the row "HT-2001"
+		When I press the checkbox "Visible"
+		Then I expect that the checkbox "Visible" is "unchecked"
 		And no errors occurred
 
-	Scenario: sap.m/TableSelectCopy reacts to press the 1. row
+	Scenario: sap.m/TableSelectCopy: press the 1. row
 		Given I open the site "sap.m/TableSelectCopy"
 		When I press the 1. row
 		Then no errors occurred
 
-	Scenario: sap.m/TableSelectCopy reacts to press the 1. checkbox
-		Given I open the site "sap.m/TableSelectCopy"
-		When I press the 1. checkbox
-		Then no errors occurred
-
-	Scenario: sap.m/TableSelectCopy reacts to press the 2. button
+	Scenario: sap.m/TableSelectCopy: press the 2. button
 		Given I open the site "sap.m/TableSelectCopy"
 		When I press the 2. button
 		Then no errors occurred

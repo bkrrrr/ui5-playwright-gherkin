@@ -2,14 +2,10 @@
 @smoke
 Feature: Sample sap.ui.core/HyphenationAPI
 
-	Scenario: sap.ui.core/HyphenationAPI opens and shows its controls
+	Scenario: sap.ui.core/HyphenationAPI shows its controls and reacts
 		Given I open the site "sap.ui.core/HyphenationAPI"
 		Then I should see the title "Hyphenation API usage with different languages"
 		And I should see the slider "Container Width Slider Handle"
-		And no errors occurred
-
-	Scenario: sap.ui.core/HyphenationAPI reacts to press the 1. slider
-		Given I open the site "sap.ui.core/HyphenationAPI"
-		When I press the 1. slider
+		When I press the slider "Container Width Slider Handle"
 		And I press "ArrowRight" key
 		Then no errors occurred

@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.m/MessageStripWithEnableFormattedText
 
-	Scenario: sap.m/MessageStripWithEnableFormattedText opens and shows its controls
+	Scenario: sap.m/MessageStripWithEnableFormattedText shows its controls and reacts
 		Given I open the site "sap.m/MessageStripWithEnableFormattedText"
 		Then I should see the link "SAP Homepage"
 		And I should see the button "Error Message Strip Close"
-		And no errors occurred
-
-	Scenario: sap.m/MessageStripWithEnableFormattedText reacts to press the 1. button
-		Given I open the site "sap.m/MessageStripWithEnableFormattedText"
 		When I press the 1. button
 		Then no errors occurred

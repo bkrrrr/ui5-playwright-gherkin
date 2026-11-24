@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.ui.mdc/FilterbarVisualizeValidationState
 
-	Scenario: sap.ui.mdc/FilterbarVisualizeValidationState opens and shows its controls
+	Scenario: sap.ui.mdc/FilterbarVisualizeValidationState shows its controls and reacts
 		Given I open the site "sap.ui.mdc/FilterbarVisualizeValidationState"
 		Then I should see the button "Header" at the "page header"
 		And I should see the input "Rank" at the "page header"
@@ -11,20 +11,12 @@ Feature: Sample sap.ui.mdc/FilterbarVisualizeValidationState
 		And I should see the button "Go" at the "page header"
 		And I should see the title "Conditions"
 		And I should see the slider "Slider Handle"
+		When I write "Test" into the input "Rank" at the "page header"
+		Then the value of the input "Rank" at the "page header" is "Test"
 		And no errors occurred
 
-	Scenario: sap.ui.mdc/FilterbarVisualizeValidationState reacts to press the button 'Header' at the 'page header'
+	Scenario: sap.ui.mdc/FilterbarVisualizeValidationState: press the slider 'Slider Handle'
 		Given I open the site "sap.ui.mdc/FilterbarVisualizeValidationState"
-		When I press the button "Header" at the "page header"
-		Then no errors occurred
-
-	Scenario: sap.ui.mdc/FilterbarVisualizeValidationState reacts to write 'Test' into 'Rank'
-		Given I open the site "sap.ui.mdc/FilterbarVisualizeValidationState"
-		When I write "Test" into "Rank"
-		Then no errors occurred
-
-	Scenario: sap.ui.mdc/FilterbarVisualizeValidationState reacts to press the 1. slider
-		Given I open the site "sap.ui.mdc/FilterbarVisualizeValidationState"
-		When I press the 1. slider
+		When I press the slider "Slider Handle"
 		And I press "ArrowRight" key
 		Then no errors occurred

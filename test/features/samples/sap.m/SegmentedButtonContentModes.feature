@@ -2,12 +2,9 @@
 @smoke
 Feature: Sample sap.m/SegmentedButtonContentModes
 
-	Scenario: sap.m/SegmentedButtonContentModes opens and shows its controls
+	Scenario: sap.m/SegmentedButtonContentModes shows its controls and reacts
 		Given I open the site "sap.m/SegmentedButtonContentModes"
 		Then I should see the row "This is a very large text for demonstration purposes"
-		And no errors occurred
-
-	Scenario: sap.m/SegmentedButtonContentModes reacts to press the 1. row
-		Given I open the site "sap.m/SegmentedButtonContentModes"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

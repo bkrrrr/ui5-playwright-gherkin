@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.ui.mdc/TableFilterBarJson
 
-	Scenario: sap.ui.mdc/TableFilterBarJson opens and shows its controls
+	Scenario: sap.ui.mdc/TableFilterBarJson shows its controls and reacts
 		Given I open the site "sap.ui.mdc/TableFilterBarJson"
 		Then I should see the button "Standard" at the "page header"
 		And I should see the title "Standard" at the "page header"
@@ -10,14 +10,14 @@ Feature: Sample sap.ui.mdc/TableFilterBarJson
 		And I should see the input "Name" at the "page header"
 		And I should see the button "Show Value Help" at the "page header"
 		And I should see the row "Mount Everest"
+		When I press the button "Standard" at the "page header"
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
 		And no errors occurred
 
-	Scenario: sap.ui.mdc/TableFilterBarJson reacts to press the button 'Standard' at the 'page header'
+	Scenario: sap.ui.mdc/TableFilterBarJson: write 'Test' into the input 'Name' at the 'page header'
 		Given I open the site "sap.ui.mdc/TableFilterBarJson"
-		When I press the button "Standard" at the "page header"
-		Then no errors occurred
-
-	Scenario: sap.ui.mdc/TableFilterBarJson reacts to write 'Test' into 'Name'
-		Given I open the site "sap.ui.mdc/TableFilterBarJson"
-		When I write "Test" into "Name"
-		Then no errors occurred
+		When I write "Test" into the input "Name" at the "page header"
+		Then the value of the input "Name" at the "page header" is "Test"
+		And no errors occurred

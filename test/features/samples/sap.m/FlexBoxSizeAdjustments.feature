@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.m/FlexBoxSizeAdjustments
 
-	Scenario: sap.m/FlexBoxSizeAdjustments opens and shows its controls
+	Scenario: sap.m/FlexBoxSizeAdjustments shows its controls and reacts
 		Given I open the site "sap.m/FlexBoxSizeAdjustments"
 		Then I should see the title "Equal flexibility and content"
-		And no errors occurred
-
-	Scenario: sap.m/FlexBoxSizeAdjustments reacts to press the 1. button
-		Given I open the site "sap.m/FlexBoxSizeAdjustments"
 		When I press the 1. button
 		Then no errors occurred

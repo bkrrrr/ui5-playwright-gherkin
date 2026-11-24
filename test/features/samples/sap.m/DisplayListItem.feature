@@ -2,18 +2,14 @@
 @smoke
 Feature: Sample sap.m/DisplayListItem
 
-	Scenario: sap.m/DisplayListItem opens and shows its controls
+	Scenario: sap.m/DisplayListItem shows its controls and reacts
 		Given I open the site "sap.m/DisplayListItem"
 		Then I should see the title "Address"
 		And I should see the row "Name"
-		And no errors occurred
-
-	Scenario: sap.m/DisplayListItem reacts to press the 1. row
-		Given I open the site "sap.m/DisplayListItem"
 		When I press the 1. row
 		Then no errors occurred
 
-	Scenario: sap.m/DisplayListItem reacts to press the 1. button
+	Scenario: sap.m/DisplayListItem: press the 1. button
 		Given I open the site "sap.m/DisplayListItem"
 		When I press the 1. button
 		Then no errors occurred

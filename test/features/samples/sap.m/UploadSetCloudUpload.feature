@@ -2,25 +2,21 @@
 @smoke
 Feature: Sample sap.m/UploadSetCloudUpload
 
-	Scenario: sap.m/UploadSetCloudUpload opens and shows its controls
+	Scenario: sap.m/UploadSetCloudUpload shows its controls and reacts
 		Given I open the site "sap.m/UploadSetCloudUpload"
 		Then I should see the button "Local"
 		And I should see the button "Open Menu"
 		And I should see the link "Business Plan Agenda.doc"
 		And I should see the row "Business Plan Agenda.doc"
-		And no errors occurred
-
-	Scenario: sap.m/UploadSetCloudUpload reacts to press the button 'Local'
-		Given I open the site "sap.m/UploadSetCloudUpload"
 		When I press the button "Local"
 		Then no errors occurred
 
-	Scenario: sap.m/UploadSetCloudUpload reacts to press the link 'Business Plan Agenda.doc'
+	Scenario: sap.m/UploadSetCloudUpload: press the link 'Business Plan Agenda.doc'
 		Given I open the site "sap.m/UploadSetCloudUpload"
 		When I press the link "Business Plan Agenda.doc"
 		Then no errors occurred
 
-	Scenario: sap.m/UploadSetCloudUpload reacts to press the 1. row
+	Scenario: sap.m/UploadSetCloudUpload: press the 1. row
 		Given I open the site "sap.m/UploadSetCloudUpload"
 		When I press the 1. row
 		Then no errors occurred

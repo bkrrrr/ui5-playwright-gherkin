@@ -2,14 +2,10 @@
 @smoke
 Feature: Sample sap.ui.layout/SimpleForm480_Trial
 
-	Scenario: sap.ui.layout/SimpleForm480_Trial opens and shows its controls
+	Scenario: sap.ui.layout/SimpleForm480_Trial shows its controls and reacts
 		Given I open the site "sap.ui.layout/SimpleForm480_Trial"
 		Then I should see the button "Edit" at the "page header"
 		And I should see the title "Address"
 		And I expect that the slider "Rating" is "disabled"
-		And no errors occurred
-
-	Scenario: sap.ui.layout/SimpleForm480_Trial reacts to press the button 'Edit' at the 'page header'
-		Given I open the site "sap.ui.layout/SimpleForm480_Trial"
 		When I press the button "Edit" at the "page header"
 		Then no errors occurred

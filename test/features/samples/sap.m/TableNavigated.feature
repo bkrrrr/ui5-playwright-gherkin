@@ -2,13 +2,10 @@
 @smoke
 Feature: Sample sap.m/TableNavigated
 
-	Scenario: sap.m/TableNavigated opens and shows its controls
+	Scenario: sap.m/TableNavigated shows its controls and reacts
 		Given I open the site "sap.m/TableNavigated"
 		Then I should see the title "Products (Click on an item to set as navigated)"
 		And I should see the row "Notebook Basic 15"
-		And no errors occurred
-
-	Scenario: sap.m/TableNavigated reacts to press the 1. row
-		Given I open the site "sap.m/TableNavigated"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

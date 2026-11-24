@@ -2,19 +2,15 @@
 @smoke
 Feature: Sample sap.m/Title
 
-	Scenario: sap.m/Title opens and shows its controls
+	Scenario: sap.m/Title shows its controls and reacts
 		Given I open the site "sap.m/Title"
 		Then I should see the title "Page Header Title" at the "page header"
 		And I should see the button "Settings"
 		And I should see the row "Notebook Basic 15"
-		And no errors occurred
-
-	Scenario: sap.m/Title reacts to press the button 'Settings'
-		Given I open the site "sap.m/Title"
 		When I press the button "Settings"
 		Then no errors occurred
 
-	Scenario: sap.m/Title reacts to press the 1. row
+	Scenario: sap.m/Title: press the 1. row
 		Given I open the site "sap.m/Title"
 		When I press the 1. row
 		Then no errors occurred

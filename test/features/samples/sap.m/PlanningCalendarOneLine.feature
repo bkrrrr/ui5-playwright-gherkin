@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/PlanningCalendarOneLine
 
-	Scenario: sap.m/PlanningCalendarOneLine opens and shows its controls
+	Scenario: sap.m/PlanningCalendarOneLine shows its controls and reacts
 		Given I open the site "sap.m/PlanningCalendarOneLine"
 		Then I should see the title "Title"
 		And I should see the input "View:"
@@ -10,20 +10,19 @@ Feature: Sample sap.m/PlanningCalendarOneLine
 		And I should see the button "Navigate backward"
 		And I should see the button "Navigate to the current day Today"
 		And I should see the row "John Miller"
+		When I select "Days" in the input "View:"
+		Then the value of the input "View:" is "Days"
 		And no errors occurred
 
-	Scenario: sap.m/PlanningCalendarOneLine reacts to press the button 'Enable multiple appointments selection'
+	Scenario: sap.m/PlanningCalendarOneLine: press the button 'Enable multiple appointments selection'
 		Given I open the site "sap.m/PlanningCalendarOneLine"
 		When I press the button "Enable multiple appointments selection"
 		Then no errors occurred
 
-	Scenario: sap.m/PlanningCalendarOneLine reacts to press the 1. row
+	Scenario: sap.m/PlanningCalendarOneLine: press the 1. row
 		Given I open the site "sap.m/PlanningCalendarOneLine"
 		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.m/PlanningCalendarOneLine reacts to press the 1. combobox
-		Given I open the site "sap.m/PlanningCalendarOneLine"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

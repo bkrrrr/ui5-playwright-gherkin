@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.uxap/ObjectPageWithLinksAndObjectStatus
 
-	Scenario: sap.uxap/ObjectPageWithLinksAndObjectStatus opens and shows its controls
+	Scenario: sap.uxap/ObjectPageWithLinksAndObjectStatus shows its controls and reacts
 		Given I open the site "sap.uxap/ObjectPageWithLinksAndObjectStatus"
 		Then I should see the button "Edit" at the "page header"
 		And I should see the button "Delete" at the "page header"
@@ -11,19 +11,16 @@ Feature: Sample sap.uxap/ObjectPageWithLinksAndObjectStatus
 		And I should see the title "Contact Information" at the "page header"
 		And I should see the tab "2014 Goals Plan Negative"
 		And I should see the tab "Personal Positive"
-		And no errors occurred
-
-	Scenario: sap.uxap/ObjectPageWithLinksAndObjectStatus reacts to press the button 'Edit' at the 'page header'
-		Given I open the site "sap.uxap/ObjectPageWithLinksAndObjectStatus"
 		When I press the button "Edit" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageWithLinksAndObjectStatus reacts to press the link 'Order Details' at the 'page header'
+	Scenario: sap.uxap/ObjectPageWithLinksAndObjectStatus: press the link 'Order Details' at the 'page header'
 		Given I open the site "sap.uxap/ObjectPageWithLinksAndObjectStatus"
 		When I press the link "Order Details" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageWithLinksAndObjectStatus reacts to press the tab '2014 Goals Plan Negative'
+	Scenario: sap.uxap/ObjectPageWithLinksAndObjectStatus: press the tab 'Personal Positive'
 		Given I open the site "sap.uxap/ObjectPageWithLinksAndObjectStatus"
-		When I press the tab "2014 Goals Plan Negative"
-		Then no errors occurred
+		When I press the tab "Personal Positive"
+		Then I expect that the tab "Personal Positive" is "selected"
+		And no errors occurred

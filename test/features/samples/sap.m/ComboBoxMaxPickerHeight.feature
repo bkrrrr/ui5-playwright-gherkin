@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.m/ComboBoxMaxPickerHeight
 
-	Scenario: sap.m/ComboBoxMaxPickerHeight opens and shows its controls
+	Scenario: sap.m/ComboBoxMaxPickerHeight shows its controls and reacts
 		Given I open the site "sap.m/ComboBoxMaxPickerHeight"
 		Then I should see the input "ComboBox without maxPickerHeight"
+		When I select "Item 1" in the input "ComboBox without maxPickerHeight"
+		Then the value of the input "ComboBox without maxPickerHeight" is "Item 1"
 		And no errors occurred
-
-	Scenario: sap.m/ComboBoxMaxPickerHeight reacts to press the 1. combobox
-		Given I open the site "sap.m/ComboBoxMaxPickerHeight"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred

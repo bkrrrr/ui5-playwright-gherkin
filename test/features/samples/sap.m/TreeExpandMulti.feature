@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/TreeExpandMulti
 
-	Scenario: sap.m/TreeExpandMulti opens and shows its controls
+	Scenario: sap.m/TreeExpandMulti shows its controls and reacts
 		Given I open the site "sap.m/TreeExpandMulti"
 		Then I should see the title "Tree Nodes"
 		And I should see the button "expand selected nodes"
@@ -10,20 +10,15 @@ Feature: Sample sap.m/TreeExpandMulti
 		And I should see the input "Sticky options"
 		And I should see the button "Hide/Show InfoToolbar"
 		And I should see the row "Node1"
-		And no errors occurred
-
-	Scenario: sap.m/TreeExpandMulti reacts to press the button 'expand selected nodes'
-		Given I open the site "sap.m/TreeExpandMulti"
 		When I press the button "expand selected nodes"
 		Then no errors occurred
 
-	Scenario: sap.m/TreeExpandMulti reacts to press the 1. row
+	Scenario: sap.m/TreeExpandMulti: select 'Header Toolbar' in the input 'Sticky options'
 		Given I open the site "sap.m/TreeExpandMulti"
-		When I press the 1. row
+		When I select "Header Toolbar" in the input "Sticky options"
 		Then no errors occurred
 
-	Scenario: sap.m/TreeExpandMulti reacts to press the 1. combobox
+	Scenario: sap.m/TreeExpandMulti: press the 1. row
 		Given I open the site "sap.m/TreeExpandMulti"
-		When I press the 1. combobox
-		And I press "Escape" key
+		When I press the 1. row
 		Then no errors occurred

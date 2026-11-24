@@ -2,12 +2,11 @@
 @smoke
 Feature: Sample sap.m/SelectDialogLazyLoading
 
-	Scenario: sap.m/SelectDialogLazyLoading opens and shows its controls
+	Scenario: sap.m/SelectDialogLazyLoading shows its controls and reacts
 		Given I open the site "sap.m/SelectDialogLazyLoading"
 		Then I should see the button "Show Select Dialog"
-		And no errors occurred
-
-	Scenario: sap.m/SelectDialogLazyLoading reacts to press the button 'Show Select Dialog'
-		Given I open the site "sap.m/SelectDialogLazyLoading"
 		When I press the button "Show Select Dialog"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

@@ -2,20 +2,16 @@
 @smoke
 Feature: Sample sap.m/ToolbarDesign
 
-	Scenario: sap.m/ToolbarDesign opens and shows its controls
+	Scenario: sap.m/ToolbarDesign shows its controls and reacts
 		Given I open the site "sap.m/ToolbarDesign"
 		Then I should see the input "Design"
 		And I should see the button "Action1"
 		And I should see the button "Action2"
+		When I select "Transparent" in the input "Design"
+		Then the value of the input "Design" is "Transparent"
 		And no errors occurred
 
-	Scenario: sap.m/ToolbarDesign reacts to press the button 'Action1'
+	Scenario: sap.m/ToolbarDesign: press the button 'Action1'
 		Given I open the site "sap.m/ToolbarDesign"
 		When I press the button "Action1"
-		Then no errors occurred
-
-	Scenario: sap.m/ToolbarDesign reacts to press the 1. combobox
-		Given I open the site "sap.m/ToolbarDesign"
-		When I press the 1. combobox
-		And I press "Escape" key
 		Then no errors occurred

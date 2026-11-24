@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/InputListItem
 
-	Scenario: sap.m/InputListItem opens and shows its controls
+	Scenario: sap.m/InputListItem shows its controls and reacts
 		Given I open the site "sap.m/InputListItem"
 		Then I should see the title "Input"
 		And I should see the switch "WLAN"
@@ -12,20 +12,18 @@ Feature: Sample sap.m/InputListItem
 		And I should see the input "Address"
 		And I should see the slider "Slider Handle"
 		And I should see the row "WLAN"
+		When I press the switch "WLAN"
+		Then I expect that the switch "WLAN" is "off"
 		And no errors occurred
 
-	Scenario: sap.m/InputListItem reacts to write 'Test' into 'Address'
+	Scenario: sap.m/InputListItem: press the checkbox 'Flight Mode'
 		Given I open the site "sap.m/InputListItem"
-		When I write "Test" into "Address"
-		Then no errors occurred
+		When I press the checkbox "Flight Mode"
+		Then I expect that the checkbox "Flight Mode" is "unchecked"
+		And no errors occurred
 
-	Scenario: sap.m/InputListItem reacts to press the 1. row
+	Scenario: sap.m/InputListItem: press the radio 'High Performance'
 		Given I open the site "sap.m/InputListItem"
-		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.m/InputListItem reacts to press the 1. combobox
-		Given I open the site "sap.m/InputListItem"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
+		When I press the radio "High Performance"
+		Then I expect that the radio "High Performance" is "selected"
+		And no errors occurred

@@ -2,14 +2,11 @@
 @smoke
 Feature: Sample sap.m/InputTypes
 
-	Scenario: sap.m/InputTypes opens and shows its controls
+	Scenario: sap.m/InputTypes shows its controls and reacts
 		Given I open the site "sap.m/InputTypes"
 		Then I should see the input "Text"
 		And I should see the input "Email"
 		And I should see the input "Number"
+		When I write "Test" into the input "Text"
+		Then the value of the input "Text" is "Test"
 		And no errors occurred
-
-	Scenario: sap.m/InputTypes reacts to write 'Test' into 'Text'
-		Given I open the site "sap.m/InputTypes"
-		When I write "Test" into "Text"
-		Then no errors occurred

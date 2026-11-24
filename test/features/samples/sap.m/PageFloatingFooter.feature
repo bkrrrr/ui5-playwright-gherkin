@@ -2,15 +2,11 @@
 @smoke
 Feature: Sample sap.m/PageFloatingFooter
 
-	Scenario: sap.m/PageFloatingFooter opens and shows its controls
+	Scenario: sap.m/PageFloatingFooter shows its controls and reacts
 		Given I open the site "sap.m/PageFloatingFooter"
 		Then I should see the title "Floating Footer Example" at the "page header"
 		And I should see the button "Toggle floating footer"
 		And I should see the button "Toggle footer visibility"
 		And I should see the button "Add Panel"
-		And no errors occurred
-
-	Scenario: sap.m/PageFloatingFooter reacts to press the button 'Toggle floating footer'
-		Given I open the site "sap.m/PageFloatingFooter"
 		When I press the button "Toggle floating footer"
 		Then no errors occurred

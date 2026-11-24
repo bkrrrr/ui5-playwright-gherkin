@@ -2,18 +2,14 @@
 @smoke
 Feature: Sample sap.m/LightBox
 
-	Scenario: sap.m/LightBox opens and shows its controls
+	Scenario: sap.m/LightBox shows its controls and reacts
 		Given I open the site "sap.m/LightBox"
 		Then I should see the title "Beamer"
 		And I should see the row "Beamer"
-		And no errors occurred
-
-	Scenario: sap.m/LightBox reacts to press the 1. row
-		Given I open the site "sap.m/LightBox"
 		When I press the 1. row
 		Then no errors occurred
 
-	Scenario: sap.m/LightBox reacts to press the 1. button
+	Scenario: sap.m/LightBox: press the 1. button
 		Given I open the site "sap.m/LightBox"
 		When I press the 1. button
 		Then no errors occurred

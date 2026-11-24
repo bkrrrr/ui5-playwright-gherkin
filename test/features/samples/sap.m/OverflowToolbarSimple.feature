@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/OverflowToolbarSimple
 
-	Scenario: sap.m/OverflowToolbarSimple opens and shows its controls
+	Scenario: sap.m/OverflowToolbarSimple shows its controls and reacts
 		Given I open the site "sap.m/OverflowToolbarSimple"
 		Then I should see the button "Share"
 		And I should see the button "Default"
@@ -14,19 +14,17 @@ Feature: Sample sap.m/OverflowToolbarSimple
 		And I should see the input "Select:"
 		And I should see the input "Input:"
 		And I should see the row "Segmented"
-		And no errors occurred
-
-	Scenario: sap.m/OverflowToolbarSimple reacts to press the button 'Default'
-		Given I open the site "sap.m/OverflowToolbarSimple"
 		When I press the button "Default"
 		Then no errors occurred
 
-	Scenario: sap.m/OverflowToolbarSimple reacts to write 'Test' into 'Input'
+	Scenario: sap.m/OverflowToolbarSimple: write 'Test' into the input 'Input'
 		Given I open the site "sap.m/OverflowToolbarSimple"
-		When I write "Test" into "Input"
-		Then no errors occurred
+		When I write "Test" into the input "Input"
+		Then the value of the input "Input" is "Test"
+		And no errors occurred
 
-	Scenario: sap.m/OverflowToolbarSimple reacts to press the 1. row
+	Scenario: sap.m/OverflowToolbarSimple: write 'Test' into the input 'Search'
 		Given I open the site "sap.m/OverflowToolbarSimple"
-		When I press the 1. row
-		Then no errors occurred
+		When I write "Test" into the input "Search"
+		Then the value of the input "Search" is "Test"
+		And no errors occurred

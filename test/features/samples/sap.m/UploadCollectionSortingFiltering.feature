@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/UploadCollectionSortingFiltering
 
-	Scenario: sap.m/UploadCollectionSortingFiltering opens and shows its controls
+	Scenario: sap.m/UploadCollectionSortingFiltering shows its controls and reacts
 		Given I open the site "sap.m/UploadCollectionSortingFiltering"
 		Then I should see the title "Uploaded (8)"
 		And I should see the button "View settings"
@@ -10,19 +10,18 @@ Feature: Sample sap.m/UploadCollectionSortingFiltering
 		And I should see the link "Screenshot.jpg"
 		And I should see the button "Instructions.pdf"
 		And I should see the row "Version: 1"
+		When I press the button "View settings"
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
 		And no errors occurred
 
-	Scenario: sap.m/UploadCollectionSortingFiltering reacts to press the button 'View settings'
-		Given I open the site "sap.m/UploadCollectionSortingFiltering"
-		When I press the button "View settings"
-		Then no errors occurred
-
-	Scenario: sap.m/UploadCollectionSortingFiltering reacts to press the link 'Screenshot.jpg'
+	Scenario: sap.m/UploadCollectionSortingFiltering: press the link 'Screenshot.jpg'
 		Given I open the site "sap.m/UploadCollectionSortingFiltering"
 		When I press the link "Screenshot.jpg"
 		Then no errors occurred
 
-	Scenario: sap.m/UploadCollectionSortingFiltering reacts to press the 1. row
+	Scenario: sap.m/UploadCollectionSortingFiltering: press the 1. row
 		Given I open the site "sap.m/UploadCollectionSortingFiltering"
 		When I press the 1. row
 		Then no errors occurred

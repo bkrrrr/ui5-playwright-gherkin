@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.uxap/ObjectPageResponsiveAvatar
 
-	Scenario: sap.uxap/ObjectPageResponsiveAvatar opens and shows its controls
+	Scenario: sap.uxap/ObjectPageResponsiveAvatar shows its controls and reacts
 		Given I open the site "sap.uxap/ObjectPageResponsiveAvatar"
 		Then I should see the link "Home 1 of 3" at the "page header"
 		And I should see the title "Denise Smith" at the "page header"
@@ -11,19 +11,16 @@ Feature: Sample sap.uxap/ObjectPageResponsiveAvatar
 		And I should see the button "Collapse Header" at the "page header"
 		And I should see the tab "About"
 		And I should see the tab "Implementation"
-		And no errors occurred
-
-	Scenario: sap.uxap/ObjectPageResponsiveAvatar reacts to press the link 'Home 1 of 3' at the 'page header'
-		Given I open the site "sap.uxap/ObjectPageResponsiveAvatar"
 		When I press the link "Home 1 of 3" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageResponsiveAvatar reacts to press the button 'edit' at the 'page header'
+	Scenario: sap.uxap/ObjectPageResponsiveAvatar: press the button 'edit' at the 'page header'
 		Given I open the site "sap.uxap/ObjectPageResponsiveAvatar"
 		When I press the button "edit" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageResponsiveAvatar reacts to press the tab 'About'
+	Scenario: sap.uxap/ObjectPageResponsiveAvatar: press the tab 'Implementation'
 		Given I open the site "sap.uxap/ObjectPageResponsiveAvatar"
-		When I press the tab "About"
-		Then no errors occurred
+		When I press the tab "Implementation"
+		Then I expect that the tab "Implementation" is "selected"
+		And no errors occurred

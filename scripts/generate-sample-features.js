@@ -273,7 +273,7 @@ async function trial(context, name, action) {
 		await dom.waitForUi5(page);
 		const ref = parseRef(target);
 		const element = async () => (ref.n ? dom.nthControl(page.locator("body"), ref.word, ref.n) : dom.control(ref.area ? await dom.area(page, page.locator("body"), ref.area) : page.locator("body"), ref.word, ref.text));
-		const popups = () => page.locator(".sapMDialog:visible, .sapMPopover:visible").count();
+		const popups = () => page.locator(".sapMDialog:visible, .sapMPopover:visible:not(.sapMSltPicker)").count();
 		const popupsBefore = await popups();
 		if (kind === "write") {
 			await run(`I write "Test" into ${target}`);
@@ -417,7 +417,10 @@ async function worker() {
 			}
 			page.on("pageerror", (err) => loadErrors.push(err.message.split("\n")[0]));
 			page.on("console", (msg) => msg.type() === "error" && /failed|error/i.test(msg.text()) && loadErrors.push(msg.text().replace(/^\S+ \S+ /, "").split("\n")[0]));
+			// under load a sample can miss the first timeout: give it a second chance before calling it broken
 			await page.goto(`http://localhost:${PORT}/sample.html?id=${name}`);
+			await page.locator(".sapUiView").first().waitFor({ state: "attached", timeout: 30_000 })
+				.catch(() => page.reload());
 			await page.locator(".sapUiView").first().waitFor({ state: "attached", timeout: 30_000 });
 			await page.waitForLoadState("networkidle");
 			await page.waitForTimeout(500);

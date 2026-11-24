@@ -2,25 +2,21 @@
 @smoke
 Feature: Sample sap.m/ObjectMarker
 
-	Scenario: sap.m/ObjectMarker opens and shows its controls
+	Scenario: sap.m/ObjectMarker shows its controls and reacts
 		Given I open the site "sap.m/ObjectMarker"
 		Then I should see the link "Status (active) Locked"
 		And I should see the button "Status (active) Favorite"
 		And I should see the button "Status (active) Flagged"
 		And I should see the row "Power Projector 4713"
-		And no errors occurred
-
-	Scenario: sap.m/ObjectMarker reacts to press the link 'Status (active) Locked'
-		Given I open the site "sap.m/ObjectMarker"
 		When I press the link "Status (active) Locked"
 		Then no errors occurred
 
-	Scenario: sap.m/ObjectMarker reacts to press the button 'Status (active) Favorite'
+	Scenario: sap.m/ObjectMarker: press the button 'Status (active) Favorite'
 		Given I open the site "sap.m/ObjectMarker"
 		When I press the button "Status (active) Favorite"
 		Then no errors occurred
 
-	Scenario: sap.m/ObjectMarker reacts to press the 1. row
+	Scenario: sap.m/ObjectMarker: press the 1. row
 		Given I open the site "sap.m/ObjectMarker"
 		When I press the 1. row
 		Then no errors occurred

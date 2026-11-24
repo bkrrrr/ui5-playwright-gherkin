@@ -2,11 +2,7 @@
 @smoke
 Feature: Sample sap.m/Slider
 
-	Scenario: sap.m/Slider opens and shows its controls
-		Given I open the site "sap.m/Slider"
-		Then no errors occurred
-
-	Scenario: sap.m/Slider reacts to press the 1. slider
+	Scenario: sap.m/Slider shows its controls and reacts
 		Given I open the site "sap.m/Slider"
 		When I press the 1. slider
 		And I press "ArrowRight" key

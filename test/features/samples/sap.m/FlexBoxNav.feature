@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/FlexBoxNav
 
-	Scenario: sap.m/FlexBoxNav opens and shows its controls
+	Scenario: sap.m/FlexBoxNav shows its controls
 		Given I open the site "sap.m/FlexBoxNav"
 		Then I should see the title "Variable width"
 		And no errors occurred

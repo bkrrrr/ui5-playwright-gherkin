@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.m/IllustratedMessageInCardNoActivities
 
-	Scenario: sap.m/IllustratedMessageInCardNoActivities opens and shows its controls
+	Scenario: sap.m/IllustratedMessageInCardNoActivities shows its controls and reacts
 		Given I open the site "sap.m/IllustratedMessageInCardNoActivities"
 		Then I should see the title "Upcoming Avtivities"
 		And I should see the button "Add Activity"
-		And no errors occurred
-
-	Scenario: sap.m/IllustratedMessageInCardNoActivities reacts to press the button 'Add Activity'
-		Given I open the site "sap.m/IllustratedMessageInCardNoActivities"
 		When I press the button "Add Activity"
 		Then no errors occurred

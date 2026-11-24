@@ -2,15 +2,11 @@
 @smoke
 Feature: Sample sap.f/ShellBarWithSearch
 
-	Scenario: sap.f/ShellBarWithSearch opens and shows its controls
+	Scenario: sap.f/ShellBarWithSearch shows its controls and reacts
 		Given I open the site "sap.f/ShellBarWithSearch"
 		Then I should see the button "Logo" at the "page header"
 		And I should see the button "Application Title " at the "page header"
 		And I should see the title "Short description" at the "page header"
 		And I should see the button "Search" at the "page header"
-		And no errors occurred
-
-	Scenario: sap.f/ShellBarWithSearch reacts to press the button 'Logo' at the 'page header'
-		Given I open the site "sap.f/ShellBarWithSearch"
 		When I press the button "Logo" at the "page header"
 		Then no errors occurred

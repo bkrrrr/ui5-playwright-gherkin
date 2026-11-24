@@ -2,16 +2,12 @@
 @smoke
 Feature: Sample sap.ui.layout/GridGap
 
-	Scenario: sap.ui.layout/GridGap opens and shows its controls
+	Scenario: sap.ui.layout/GridGap shows its controls and reacts
 		Given I open the site "sap.ui.layout/GridGap"
 		Then I should see the slider "Slider Handle"
 		And I should see the title "Property gridGap example"
 		And I should see the input "gridGap"
 		And I should see the input "gridRowGap"
-		And no errors occurred
-
-	Scenario: sap.ui.layout/GridGap reacts to press the 1. slider
-		Given I open the site "sap.ui.layout/GridGap"
-		When I press the 1. slider
+		When I press the slider "Slider Handle"
 		And I press "ArrowRight" key
 		Then no errors occurred

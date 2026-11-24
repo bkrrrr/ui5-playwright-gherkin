@@ -2,17 +2,13 @@
 @smoke
 Feature: Sample sap.m/HeaderContainerVM
 
-	Scenario: sap.m/HeaderContainerVM opens and shows its controls
+	Scenario: sap.m/HeaderContainerVM shows its controls and reacts
 		Given I open the site "sap.m/HeaderContainerVM"
 		Then I should see the row "M"
-		And no errors occurred
-
-	Scenario: sap.m/HeaderContainerVM reacts to press the 1. row
-		Given I open the site "sap.m/HeaderContainerVM"
 		When I press the 1. row
 		Then no errors occurred
 
-	Scenario: sap.m/HeaderContainerVM reacts to press the 1. button
+	Scenario: sap.m/HeaderContainerVM: press the 1. button
 		Given I open the site "sap.m/HeaderContainerVM"
 		When I press the 1. button
 		Then no errors occurred

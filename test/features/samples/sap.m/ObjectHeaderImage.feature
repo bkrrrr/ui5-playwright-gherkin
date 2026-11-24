@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/ObjectHeaderImage
 
-	Scenario: sap.m/ObjectHeaderImage opens and shows its controls
+	Scenario: sap.m/ObjectHeaderImage shows its controls
 		Given I open the site "sap.m/ObjectHeaderImage"
 		Then I should see the title "Notebook Professional 15"
 		And no errors occurred

@@ -2,13 +2,10 @@
 @smoke
 Feature: Sample sap.ui.core/RoutingMasterDetail
 
-	Scenario: sap.ui.core/RoutingMasterDetail opens and shows its controls
+	Scenario: sap.ui.core/RoutingMasterDetail shows its controls and reacts
 		Given I open the site "sap.ui.core/RoutingMasterDetail"
 		Then I should see the title "Orders List" at the "page header"
 		And I should see the row "Order 1"
-		And no errors occurred
-
-	Scenario: sap.ui.core/RoutingMasterDetail reacts to press the 1. row
-		Given I open the site "sap.ui.core/RoutingMasterDetail"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

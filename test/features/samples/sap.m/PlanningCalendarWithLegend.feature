@@ -2,27 +2,24 @@
 @smoke
 Feature: Sample sap.m/PlanningCalendarWithLegend
 
-	Scenario: sap.m/PlanningCalendarWithLegend opens and shows its controls
+	Scenario: sap.m/PlanningCalendarWithLegend shows its controls and reacts
 		Given I open the site "sap.m/PlanningCalendarWithLegend"
 		Then I should see the input "View:"
 		And I should see the button "legend"
 		And I should see the button "Navigate backward"
 		And I should see the button "Navigate to the current day Today"
 		And I should see the row "John Miller"
+		When I select "Days" in the input "View:"
+		Then the value of the input "View:" is "Days"
 		And no errors occurred
 
-	Scenario: sap.m/PlanningCalendarWithLegend reacts to press the button 'legend'
+	Scenario: sap.m/PlanningCalendarWithLegend: press the button 'legend'
 		Given I open the site "sap.m/PlanningCalendarWithLegend"
 		When I press the button "legend"
 		Then no errors occurred
 
-	Scenario: sap.m/PlanningCalendarWithLegend reacts to press the 1. row
+	Scenario: sap.m/PlanningCalendarWithLegend: press the 1. row
 		Given I open the site "sap.m/PlanningCalendarWithLegend"
 		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.m/PlanningCalendarWithLegend reacts to press the 1. combobox
-		Given I open the site "sap.m/PlanningCalendarWithLegend"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

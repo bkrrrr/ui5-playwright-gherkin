@@ -2,25 +2,22 @@
 @smoke
 Feature: Sample sap.m/TabContainer
 
-	Scenario: sap.m/TabContainer opens and shows its controls
+	Scenario: sap.m/TabContainer shows its controls and reacts
 		Given I open the site "sap.m/TabContainer"
 		Then I should see the tab "Jean Doe"
 		And I should see the tab "John Smith"
 		And I should see the button "Add New Tab"
+		When I press the tab "John Smith"
+		Then I expect that the tab "John Smith" is "selected"
 		And no errors occurred
 
-	Scenario: sap.m/TabContainer reacts to press the tab 'Jean Doe'
-		Given I open the site "sap.m/TabContainer"
-		When I press the tab "Jean Doe"
-		Then no errors occurred
-
-	Scenario: sap.m/TabContainer reacts to press the button 'Add New Tab'
+	Scenario: sap.m/TabContainer: press the button 'Add New Tab'
 		Given I open the site "sap.m/TabContainer"
 		When I press the button "Add New Tab"
 		Then no errors occurred
 
-	Scenario: sap.m/TabContainer reacts to press the 1. textbox
+	Scenario: sap.m/TabContainer: write 'Test' into the 1. textbox
 		Given I open the site "sap.m/TabContainer"
-		When I press the 1. textbox
-		And I write "Test"
-		Then no errors occurred
+		When I write "Test" into the 1. textbox
+		Then the value of the 1. textbox is "Test"
+		And no errors occurred

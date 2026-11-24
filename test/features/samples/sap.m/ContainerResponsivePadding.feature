@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.m/ContainerResponsivePadding
 
-	Scenario: sap.m/ContainerResponsivePadding opens and shows its controls
+	Scenario: sap.m/ContainerResponsivePadding shows its controls and reacts
 		Given I open the site "sap.m/ContainerResponsivePadding"
 		Then I should see the button "Settings"
 		And I should see the button "drop-down-list"
-		And no errors occurred
-
-	Scenario: sap.m/ContainerResponsivePadding reacts to press the button 'Settings'
-		Given I open the site "sap.m/ContainerResponsivePadding"
 		When I press the button "Settings"
 		Then no errors occurred

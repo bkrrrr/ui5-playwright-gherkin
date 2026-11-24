@@ -2,15 +2,11 @@
 @smoke
 Feature: Sample sap.m/PDFViewerEmbedded
 
-	Scenario: sap.m/PDFViewerEmbedded opens and shows its controls
+	Scenario: sap.m/PDFViewerEmbedded shows its controls and reacts
 		Given I open the site "sap.m/PDFViewerEmbedded"
 		Then I should see the button "Correctly Displayed"
 		And I should see the button "Loading Error"
 		And I should see the title "My Custom Title"
 		And I should see the button "Download"
-		And no errors occurred
-
-	Scenario: sap.m/PDFViewerEmbedded reacts to press the button 'Correctly Displayed'
-		Given I open the site "sap.m/PDFViewerEmbedded"
 		When I press the button "Correctly Displayed"
 		Then no errors occurred

@@ -2,26 +2,24 @@
 @smoke
 Feature: Sample sap.m/ToolbarEnabled
 
-	Scenario: sap.m/ToolbarEnabled opens and shows its controls
+	Scenario: sap.m/ToolbarEnabled shows its controls and reacts
 		Given I open the site "sap.m/ToolbarEnabled"
 		Then I should see the checkbox "Enabled"
 		And I should see the button "Accept"
 		And I should see the input "Label text"
 		And I should see the radio "RadioButton"
 		And I should see the button "Reject"
+		When I press the checkbox "Enabled"
+		Then I expect that the checkbox "Enabled" is "unchecked"
 		And no errors occurred
 
-	Scenario: sap.m/ToolbarEnabled reacts to press the button 'Accept'
+	Scenario: sap.m/ToolbarEnabled: press the button 'Accept'
 		Given I open the site "sap.m/ToolbarEnabled"
 		When I press the button "Accept"
 		Then no errors occurred
 
-	Scenario: sap.m/ToolbarEnabled reacts to write 'Test' into 'Label text'
+	Scenario: sap.m/ToolbarEnabled: write 'Test' into the input 'Label text'
 		Given I open the site "sap.m/ToolbarEnabled"
-		When I write "Test" into "Label text"
-		Then no errors occurred
-
-	Scenario: sap.m/ToolbarEnabled reacts to press the 1. checkbox
-		Given I open the site "sap.m/ToolbarEnabled"
-		When I press the 1. checkbox
-		Then no errors occurred
+		When I write "Test" into the input "Label text"
+		Then the value of the input "Label text" is "Test"
+		And no errors occurred

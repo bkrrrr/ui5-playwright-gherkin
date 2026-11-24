@@ -2,12 +2,7 @@
 @smoke
 Feature: Sample sap.m/ComboBoxDefaultFiltering
 
-	Scenario: sap.m/ComboBoxDefaultFiltering opens and shows its controls
+	Scenario: sap.m/ComboBoxDefaultFiltering shows its controls and reacts
 		Given I open the site "sap.m/ComboBoxDefaultFiltering"
-		Then no errors occurred
-
-	Scenario: sap.m/ComboBoxDefaultFiltering reacts to press the 1. combobox
-		Given I open the site "sap.m/ComboBoxDefaultFiltering"
-		When I press the 1. combobox
-		And I press "Escape" key
+		When I select "Algeria DZ Object Status" in the 1. combobox
 		Then no errors occurred

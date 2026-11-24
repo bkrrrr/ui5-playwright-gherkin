@@ -2,14 +2,13 @@
 @smoke
 Feature: Sample sap.m/PopoverWithinArea
 
-	Scenario: sap.m/PopoverWithinArea opens and shows its controls
+	Scenario: sap.m/PopoverWithinArea shows its controls and reacts
 		Given I open the site "sap.m/PopoverWithinArea"
 		Then I should see the button "Show Popover With Image"
 		And I should see the button "Show Inside Popover"
 		And I should see the button "Show Popover with List"
-		And no errors occurred
-
-	Scenario: sap.m/PopoverWithinArea reacts to press the button 'Show Popover With Image'
-		Given I open the site "sap.m/PopoverWithinArea"
 		When I press the button "Show Popover With Image"
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

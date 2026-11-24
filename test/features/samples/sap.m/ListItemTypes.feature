@@ -2,20 +2,16 @@
 @smoke
 Feature: Sample sap.m/ListItemTypes
 
-	Scenario: sap.m/ListItemTypes opens and shows its controls
+	Scenario: sap.m/ListItemTypes shows its controls and reacts
 		Given I open the site "sap.m/ListItemTypes"
 		Then I should see the title "Products"
 		And I should see the input "List Item type:"
 		And I should see the row "Notebook Basic 15"
+		When I select "Active" in the input "List Item type:"
+		Then the value of the input "List Item type:" is "Active"
 		And no errors occurred
 
-	Scenario: sap.m/ListItemTypes reacts to press the 1. row
+	Scenario: sap.m/ListItemTypes: press the 1. row
 		Given I open the site "sap.m/ListItemTypes"
 		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.m/ListItemTypes reacts to press the 1. combobox
-		Given I open the site "sap.m/ListItemTypes"
-		When I press the 1. combobox
-		And I press "Escape" key
 		Then no errors occurred

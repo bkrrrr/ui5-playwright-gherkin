@@ -2,17 +2,20 @@
 @smoke
 Feature: Sample sap.m/PDFViewerPopup
 
-	Scenario: sap.m/PDFViewerPopup opens and shows its controls
+	Scenario: sap.m/PDFViewerPopup shows its controls and reacts
 		Given I open the site "sap.m/PDFViewerPopup"
 		Then I should see the button "Example Picture 1"
+		When I press the button "Example Picture 1"
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
 		And no errors occurred
 
-	Scenario: sap.m/PDFViewerPopup reacts to press the button 'Example Picture 1'
-		Given I open the site "sap.m/PDFViewerPopup"
-		When I press the button "Example Picture 1"
-		Then no errors occurred
-
-	Scenario: sap.m/PDFViewerPopup reacts to press the 1. row
+	Scenario: sap.m/PDFViewerPopup: press the 1. row
 		Given I open the site "sap.m/PDFViewerPopup"
 		When I press the 1. row
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And I expect that the 1. row is "selected"
+		And no errors occurred

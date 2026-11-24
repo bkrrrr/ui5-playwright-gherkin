@@ -2,19 +2,15 @@
 @smoke
 Feature: Sample sap.m/FeedListItem
 
-	Scenario: sap.m/FeedListItem opens and shows its controls
+	Scenario: sap.m/FeedListItem shows its controls and reacts
 		Given I open the site "sap.m/FeedListItem"
 		Then I should see the title "Feed Entries"
 		And I should see the link "sed diam voluptua"
 		And I should see the row "Alexandrina Victoria:"
-		And no errors occurred
-
-	Scenario: sap.m/FeedListItem reacts to press the 1. row
-		Given I open the site "sap.m/FeedListItem"
 		When I press the 1. row
 		Then no errors occurred
 
-	Scenario: sap.m/FeedListItem reacts to press the 1. button
+	Scenario: sap.m/FeedListItem: press the 1. button
 		Given I open the site "sap.m/FeedListItem"
 		When I press the 1. button
 		Then no errors occurred

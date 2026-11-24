@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.m/SelectGrouping
 
-	Scenario: sap.m/SelectGrouping opens and shows its controls
+	Scenario: sap.m/SelectGrouping shows its controls and reacts
 		Given I open the site "sap.m/SelectGrouping"
-		Then no errors occurred
-
-	Scenario: sap.m/SelectGrouping reacts to press the 1. combobox
-		Given I open the site "sap.m/SelectGrouping"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
+		When I select "Albania" in the 1. combobox
+		Then the value of the 1. combobox is "Albania"
+		And no errors occurred

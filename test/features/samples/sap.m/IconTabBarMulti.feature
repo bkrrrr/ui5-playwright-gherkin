@@ -2,11 +2,7 @@
 @smoke
 Feature: Sample sap.m/IconTabBarMulti
 
-	Scenario: sap.m/IconTabBarMulti opens and shows its controls
-		Given I open the site "sap.m/IconTabBarMulti"
-		Then no errors occurred
-
-	Scenario: sap.m/IconTabBarMulti reacts to press the 1. tab
+	Scenario: sap.m/IconTabBarMulti shows its controls and reacts
 		Given I open the site "sap.m/IconTabBarMulti"
 		When I press the 1. tab
 		Then no errors occurred

@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/ObjectHeaderCondensed
 
-	Scenario: sap.m/ObjectHeaderCondensed opens and shows its controls
+	Scenario: sap.m/ObjectHeaderCondensed shows its controls
 		Given I open the site "sap.m/ObjectHeaderCondensed"
 		Then I should see the title "Notebook Basic 15"
 		And no errors occurred

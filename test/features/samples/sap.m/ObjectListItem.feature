@@ -2,13 +2,10 @@
 @smoke
 Feature: Sample sap.m/ObjectListItem
 
-	Scenario: sap.m/ObjectListItem opens and shows its controls
+	Scenario: sap.m/ObjectListItem shows its controls and reacts
 		Given I open the site "sap.m/ObjectListItem"
 		Then I should see the title "Products"
 		And I should see the row "EUR"
-		And no errors occurred
-
-	Scenario: sap.m/ObjectListItem reacts to press the 1. row
-		Given I open the site "sap.m/ObjectListItem"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

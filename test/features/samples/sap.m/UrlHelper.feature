@@ -2,13 +2,10 @@
 @smoke
 Feature: Sample sap.m/UrlHelper
 
-	Scenario: sap.m/UrlHelper opens and shows its controls
+	Scenario: sap.m/UrlHelper shows its controls and reacts
 		Given I open the site "sap.m/UrlHelper"
 		Then I should see the title "Red Point Stores"
 		And I should see the row "Telephone"
-		And no errors occurred
-
-	Scenario: sap.m/UrlHelper reacts to press the 1. row
-		Given I open the site "sap.m/UrlHelper"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

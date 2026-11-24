@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.m/BreadcrumbsWithCurrentPageLink
 
-	Scenario: sap.m/BreadcrumbsWithCurrentPageLink opens and shows its controls
+	Scenario: sap.m/BreadcrumbsWithCurrentPageLink shows its controls and reacts
 		Given I open the site "sap.m/BreadcrumbsWithCurrentPageLink"
 		Then I should see the title "Breadcrumbs with current page aggregation set"
 		And I should see the link "Home 1 of 7"
-		And no errors occurred
-
-	Scenario: sap.m/BreadcrumbsWithCurrentPageLink reacts to press the link 'Home 1 of 7'
-		Given I open the site "sap.m/BreadcrumbsWithCurrentPageLink"
 		When I press the link "Home 1 of 7"
 		Then no errors occurred

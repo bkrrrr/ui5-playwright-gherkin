@@ -2,20 +2,17 @@
 @smoke
 Feature: Sample sap.m/IconTabBar
 
-	Scenario: sap.m/IconTabBar opens and shows its controls
+	Scenario: sap.m/IconTabBar shows its controls and reacts
 		Given I open the site "sap.m/IconTabBar"
 		Then I should see the tab "123 Products"
 		And I should see the tab "53 Ok  Positive"
 		And I should see the title "Products"
 		And I should see the row "HT-2001"
+		When I press the tab "53 Ok  Positive"
+		Then I expect that the tab "53 Ok  Positive" is "selected"
 		And no errors occurred
 
-	Scenario: sap.m/IconTabBar reacts to press the tab '123 Products'
-		Given I open the site "sap.m/IconTabBar"
-		When I press the tab "123 Products"
-		Then no errors occurred
-
-	Scenario: sap.m/IconTabBar reacts to press the 1. row
+	Scenario: sap.m/IconTabBar: press the 1. row
 		Given I open the site "sap.m/IconTabBar"
 		When I press the 1. row
 		Then no errors occurred

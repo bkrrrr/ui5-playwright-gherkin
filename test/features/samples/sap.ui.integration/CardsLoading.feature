@@ -2,18 +2,14 @@
 @smoke
 Feature: Sample sap.ui.integration/CardsLoading
 
-	Scenario: sap.ui.integration/CardsLoading opens and shows its controls
+	Scenario: sap.ui.integration/CardsLoading shows its controls and reacts
 		Given I open the site "sap.ui.integration/CardsLoading"
 		Then I should see the input "Loading time"
 		And I should see the button "Loading time Start loading"
-		And no errors occurred
-
-	Scenario: sap.ui.integration/CardsLoading reacts to press the button 'Loading time Start loading'
-		Given I open the site "sap.ui.integration/CardsLoading"
 		When I press the button "Loading time Start loading"
 		Then no errors occurred
 
-	Scenario: sap.ui.integration/CardsLoading reacts to press the 1. row
+	Scenario: sap.ui.integration/CardsLoading: press the 1. row
 		Given I open the site "sap.ui.integration/CardsLoading"
 		When I press the 1. row
 		Then no errors occurred

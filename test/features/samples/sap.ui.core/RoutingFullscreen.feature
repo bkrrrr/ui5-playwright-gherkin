@@ -2,19 +2,15 @@
 @smoke
 Feature: Sample sap.ui.core/RoutingFullscreen
 
-	Scenario: sap.ui.core/RoutingFullscreen opens and shows its controls
+	Scenario: sap.ui.core/RoutingFullscreen shows its controls and reacts
 		Given I open the site "sap.ui.core/RoutingFullscreen"
 		Then I should see the title "First Page" at the "page header"
 		And I should see the button "To the second Page"
 		And I should see the link "A link to the second Page"
-		And no errors occurred
-
-	Scenario: sap.ui.core/RoutingFullscreen reacts to press the button 'To the second Page'
-		Given I open the site "sap.ui.core/RoutingFullscreen"
 		When I press the button "To the second Page"
 		Then no errors occurred
 
-	Scenario: sap.ui.core/RoutingFullscreen reacts to press the link 'A link to the second Page'
+	Scenario: sap.ui.core/RoutingFullscreen: press the link 'A link to the second Page'
 		Given I open the site "sap.ui.core/RoutingFullscreen"
 		When I press the link "A link to the second Page"
 		Then no errors occurred

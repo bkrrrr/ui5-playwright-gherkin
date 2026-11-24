@@ -2,24 +2,20 @@
 @smoke
 Feature: Sample sap.m/TreeExpandTo
 
-	Scenario: sap.m/TreeExpandTo opens and shows its controls
+	Scenario: sap.m/TreeExpandTo shows its controls and reacts
 		Given I open the site "sap.m/TreeExpandTo"
 		Then I should see the button "collapse all nodes"
 		And I should see the row "Node1"
-		And no errors occurred
-
-	Scenario: sap.m/TreeExpandTo reacts to press the button 'collapse all nodes'
-		Given I open the site "sap.m/TreeExpandTo"
 		When I press the button "collapse all nodes"
 		Then no errors occurred
 
-	Scenario: sap.m/TreeExpandTo reacts to press the 1. row
+	Scenario: sap.m/TreeExpandTo: press the 1. row
 		Given I open the site "sap.m/TreeExpandTo"
 		When I press the 1. row
 		Then no errors occurred
 
-	Scenario: sap.m/TreeExpandTo reacts to press the 1. combobox
+	Scenario: sap.m/TreeExpandTo: select '0' in the 1. combobox
 		Given I open the site "sap.m/TreeExpandTo"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
+		When I select "0" in the 1. combobox
+		Then the value of the 1. combobox is "0"
+		And no errors occurred

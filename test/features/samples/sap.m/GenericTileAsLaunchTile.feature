@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/GenericTileAsLaunchTile
 
-	Scenario: sap.m/GenericTileAsLaunchTile opens and shows its controls
+	Scenario: sap.m/GenericTileAsLaunchTile shows its controls
 		Given I open the site "sap.m/GenericTileAsLaunchTile"
 		Then I should see the input "Loading time"
 		And I should see the button "Loading time Start loading"

@@ -2,18 +2,15 @@
 @smoke
 Feature: Sample sap.m/StandardListItemInfoStateInverted
 
-	Scenario: sap.m/StandardListItemInfoStateInverted opens and shows its controls
+	Scenario: sap.m/StandardListItemInfoStateInverted shows its controls and reacts
 		Given I open the site "sap.m/StandardListItemInfoStateInverted"
 		Then I should see the title "Inverted Info State"
 		And I should see the row "Title text"
-		And no errors occurred
-
-	Scenario: sap.m/StandardListItemInfoStateInverted reacts to press the 1. row
-		Given I open the site "sap.m/StandardListItemInfoStateInverted"
 		When I press the 1. row
 		Then no errors occurred
 
-	Scenario: sap.m/StandardListItemInfoStateInverted reacts to press the 1. checkbox
+	Scenario: sap.m/StandardListItemInfoStateInverted: press the 1. checkbox
 		Given I open the site "sap.m/StandardListItemInfoStateInverted"
 		When I press the 1. checkbox
-		Then no errors occurred
+		Then I expect that the 1. checkbox is "checked"
+		And no errors occurred

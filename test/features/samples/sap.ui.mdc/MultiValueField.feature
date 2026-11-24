@@ -2,15 +2,11 @@
 @smoke
 Feature: Sample sap.ui.mdc/MultiValueField
 
-	Scenario: sap.ui.mdc/MultiValueField opens and shows its controls
+	Scenario: sap.ui.mdc/MultiValueField shows its controls and reacts
 		Given I open the site "sap.ui.mdc/MultiValueField"
 		Then I should see the title "MultiValueFields"
 		And I should see the button "Edit"
 		And I should see the input "MultiValueField with ValueHelp"
 		And I should see the input "date Field"
-		And no errors occurred
-
-	Scenario: sap.ui.mdc/MultiValueField reacts to press the button 'Edit'
-		Given I open the site "sap.ui.mdc/MultiValueField"
 		When I press the button "Edit"
 		Then no errors occurred

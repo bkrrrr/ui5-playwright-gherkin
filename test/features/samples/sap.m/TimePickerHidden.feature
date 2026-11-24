@@ -2,18 +2,20 @@
 @smoke
 Feature: Sample sap.m/TimePickerHidden
 
-	Scenario: sap.m/TimePickerHidden opens and shows its controls
+	Scenario: sap.m/TimePickerHidden shows its controls and reacts
 		Given I open the site "sap.m/TimePickerHidden"
 		Then I should see the title "Open Time Picker by Another Control"
 		And I should see the link "Open Time Picker"
+		When I press the link "Open Time Picker"
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
 		And no errors occurred
 
-	Scenario: sap.m/TimePickerHidden reacts to press the link 'Open Time Picker'
-		Given I open the site "sap.m/TimePickerHidden"
-		When I press the link "Open Time Picker"
-		Then no errors occurred
-
-	Scenario: sap.m/TimePickerHidden reacts to press the 1. button
+	Scenario: sap.m/TimePickerHidden: press the 1. button
 		Given I open the site "sap.m/TimePickerHidden"
 		When I press the 1. button
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

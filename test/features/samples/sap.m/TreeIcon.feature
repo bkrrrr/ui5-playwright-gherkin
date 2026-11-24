@@ -2,19 +2,15 @@
 @smoke
 Feature: Sample sap.m/TreeIcon
 
-	Scenario: sap.m/TreeIcon opens and shows its controls
+	Scenario: sap.m/TreeIcon shows its controls and reacts
 		Given I open the site "sap.m/TreeIcon"
 		Then I should see the title "Tree"
 		And I should see the button "Enable / Disable Custom Context Menu"
 		And I should see the row "Node1"
-		And no errors occurred
-
-	Scenario: sap.m/TreeIcon reacts to press the button 'Enable / Disable Custom Context Menu'
-		Given I open the site "sap.m/TreeIcon"
 		When I press the button "Enable / Disable Custom Context Menu"
 		Then no errors occurred
 
-	Scenario: sap.m/TreeIcon reacts to press the 1. row
+	Scenario: sap.m/TreeIcon: press the 1. row
 		Given I open the site "sap.m/TreeIcon"
 		When I press the 1. row
 		Then no errors occurred

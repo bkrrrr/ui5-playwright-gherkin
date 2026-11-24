@@ -2,20 +2,16 @@
 @smoke
 Feature: Sample sap.m/TitleLink
 
-	Scenario: sap.m/TitleLink opens and shows its controls
+	Scenario: sap.m/TitleLink shows its controls and reacts
 		Given I open the site "sap.m/TitleLink"
 		Then I should see the title "Page Header Title" at the "page header"
 		And I should see the link "Products Link"
 		And I should see the button "Settings"
 		And I should see the row "Notebook Basic 15"
-		And no errors occurred
-
-	Scenario: sap.m/TitleLink reacts to press the button 'Settings'
-		Given I open the site "sap.m/TitleLink"
 		When I press the button "Settings"
 		Then no errors occurred
 
-	Scenario: sap.m/TitleLink reacts to press the 1. row
+	Scenario: sap.m/TitleLink: press the 1. row
 		Given I open the site "sap.m/TitleLink"
 		When I press the 1. row
 		Then no errors occurred

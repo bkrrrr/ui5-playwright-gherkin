@@ -2,12 +2,7 @@
 @smoke
 Feature: Sample sap.m/MultiComboBoxCustomFiltering
 
-	Scenario: sap.m/MultiComboBoxCustomFiltering opens and shows its controls
+	Scenario: sap.m/MultiComboBoxCustomFiltering shows its controls and reacts
 		Given I open the site "sap.m/MultiComboBoxCustomFiltering"
-		Then no errors occurred
-
-	Scenario: sap.m/MultiComboBoxCustomFiltering reacts to press the 1. combobox
-		Given I open the site "sap.m/MultiComboBoxCustomFiltering"
-		When I press the 1. combobox
-		And I press "Escape" key
+		When I select "Astro Laptop 1516" in the 1. combobox
 		Then no errors occurred

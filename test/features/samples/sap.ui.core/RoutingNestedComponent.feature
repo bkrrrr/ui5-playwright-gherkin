@@ -2,13 +2,10 @@
 @smoke
 Feature: Sample sap.ui.core/RoutingNestedComponent
 
-	Scenario: sap.ui.core/RoutingNestedComponent opens and shows its controls
+	Scenario: sap.ui.core/RoutingNestedComponent shows its controls and reacts
 		Given I open the site "sap.ui.core/RoutingNestedComponent"
 		Then I should see the title "Home" at the "page header"
 		And I should see the row "Home"
-		And no errors occurred
-
-	Scenario: sap.ui.core/RoutingNestedComponent reacts to press the 1. row
-		Given I open the site "sap.ui.core/RoutingNestedComponent"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

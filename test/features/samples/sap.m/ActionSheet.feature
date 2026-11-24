@@ -2,12 +2,11 @@
 @smoke
 Feature: Sample sap.m/ActionSheet
 
-	Scenario: sap.m/ActionSheet opens and shows its controls
+	Scenario: sap.m/ActionSheet shows its controls and reacts
 		Given I open the site "sap.m/ActionSheet"
 		Then I should see the button "Open Action Sheet"
-		And no errors occurred
-
-	Scenario: sap.m/ActionSheet reacts to press the button 'Open Action Sheet'
-		Given I open the site "sap.m/ActionSheet"
 		When I press the button "Open Action Sheet"
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

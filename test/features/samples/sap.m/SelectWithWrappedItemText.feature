@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.m/SelectWithWrappedItemText
 
-	Scenario: sap.m/SelectWithWrappedItemText opens and shows its controls
+	Scenario: sap.m/SelectWithWrappedItemText shows its controls and reacts
 		Given I open the site "sap.m/SelectWithWrappedItemText"
-		Then no errors occurred
-
-	Scenario: sap.m/SelectWithWrappedItemText reacts to press the 1. combobox
-		Given I open the site "sap.m/SelectWithWrappedItemText"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
+		When I select "Select option 1" in the 1. combobox
+		Then the value of the 1. combobox is "Select option 1"
+		And no errors occurred

@@ -2,22 +2,18 @@
 @smoke
 Feature: Sample sap.m/Page
 
-	Scenario: sap.m/Page opens and shows its controls
+	Scenario: sap.m/Page shows its controls and reacts
 		Given I open the site "sap.m/Page"
 		Then I should see the button "Back" at the "page header"
 		And I should see the title "Title" at the "page header"
 		And I should see the button "Share" at the "page header"
 		And I should see the input "Search" at the "page header"
 		And I should see the button "Accept" at the "page footer"
+		When I write "Test" into the input "Search" at the "page header"
+		Then the value of the input "Search" at the "page header" is "Test"
 		And no errors occurred
 
-	Scenario: sap.m/Page reacts to press the button 'Accept' at the 'page footer'
+	Scenario: sap.m/Page: press the button 'Accept' at the 'page footer'
 		Given I open the site "sap.m/Page"
 		When I press the button "Accept" at the "page footer"
-		Then no errors occurred
-
-	Scenario: sap.m/Page reacts to press the 1. searchbox
-		Given I open the site "sap.m/Page"
-		When I press the 1. searchbox
-		And I write "Test"
 		Then no errors occurred

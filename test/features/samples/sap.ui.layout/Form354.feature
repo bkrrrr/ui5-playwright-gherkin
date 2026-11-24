@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.ui.layout/Form354
 
-	Scenario: sap.ui.layout/Form354 opens and shows its controls
+	Scenario: sap.ui.layout/Form354 shows its controls and reacts
 		Given I open the site "sap.ui.layout/Form354"
 		Then I should see the button "Edit" at the "page header"
 		And I should see the title "Address"
-		And no errors occurred
-
-	Scenario: sap.ui.layout/Form354 reacts to press the button 'Edit' at the 'page header'
-		Given I open the site "sap.ui.layout/Form354"
 		When I press the button "Edit" at the "page header"
 		Then no errors occurred

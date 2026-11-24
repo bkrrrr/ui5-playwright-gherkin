@@ -2,25 +2,23 @@
 @smoke
 Feature: Sample sap.m/IconTabBarBackgroundDesign
 
-	Scenario: sap.m/IconTabBarBackgroundDesign opens and shows its controls
+	Scenario: sap.m/IconTabBarBackgroundDesign shows its controls and reacts
 		Given I open the site "sap.m/IconTabBarBackgroundDesign"
 		Then I should see the tab "123 Products"
 		And I should see the tab "53 Ok  Positive"
 		And I should see the title "Products"
 		And I should see the row "HT-2001"
+		When I press the tab "53 Ok  Positive"
+		Then I expect that the tab "53 Ok  Positive" is "selected"
 		And no errors occurred
 
-	Scenario: sap.m/IconTabBarBackgroundDesign reacts to press the tab '123 Products'
-		Given I open the site "sap.m/IconTabBarBackgroundDesign"
-		When I press the tab "123 Products"
-		Then no errors occurred
-
-	Scenario: sap.m/IconTabBarBackgroundDesign reacts to press the 1. row
+	Scenario: sap.m/IconTabBarBackgroundDesign: press the 1. row
 		Given I open the site "sap.m/IconTabBarBackgroundDesign"
 		When I press the 1. row
 		Then no errors occurred
 
-	Scenario: sap.m/IconTabBarBackgroundDesign reacts to press the 1. radio
+	Scenario: sap.m/IconTabBarBackgroundDesign: press the 1. radio
 		Given I open the site "sap.m/IconTabBarBackgroundDesign"
 		When I press the 1. radio
-		Then no errors occurred
+		Then I expect that the 1. radio is "selected"
+		And no errors occurred

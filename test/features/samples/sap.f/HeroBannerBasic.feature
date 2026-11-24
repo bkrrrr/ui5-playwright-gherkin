@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.f/HeroBannerBasic
 
-	Scenario: sap.f/HeroBannerBasic opens and shows its controls
+	Scenario: sap.f/HeroBannerBasic shows its controls
 		Given I open the site "sap.f/HeroBannerBasic"
 		Then I should see the title "Good Morning, Anna" at the "page header"
 		And no errors occurred

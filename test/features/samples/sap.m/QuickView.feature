@@ -2,14 +2,13 @@
 @smoke
 Feature: Sample sap.m/QuickView
 
-	Scenario: sap.m/QuickView opens and shows its controls
+	Scenario: sap.m/QuickView shows its controls and reacts
 		Given I open the site "sap.m/QuickView"
 		Then I should see the button "Employee QuickView"
 		And I should see the button "Company QuickView"
 		And I should see the button "Generic QuickView"
-		And no errors occurred
-
-	Scenario: sap.m/QuickView reacts to press the button 'Employee QuickView'
-		Given I open the site "sap.m/QuickView"
 		When I press the button "Employee QuickView"
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

@@ -2,18 +2,15 @@
 @smoke
 Feature: Sample sap.tnt/SideNavigationWrapping
 
-	Scenario: sap.tnt/SideNavigationWrapping opens and shows its controls
+	Scenario: sap.tnt/SideNavigationWrapping shows its controls and reacts
 		Given I open the site "sap.tnt/SideNavigationWrapping"
 		Then I should see the button "Toggle Collapse/Expand"
 		And I should see the row "Home"
-		And no errors occurred
-
-	Scenario: sap.tnt/SideNavigationWrapping reacts to press the button 'Toggle Collapse/Expand'
-		Given I open the site "sap.tnt/SideNavigationWrapping"
 		When I press the button "Toggle Collapse/Expand"
 		Then no errors occurred
 
-	Scenario: sap.tnt/SideNavigationWrapping reacts to press the 1. row
+	Scenario: sap.tnt/SideNavigationWrapping: press the 1. row
 		Given I open the site "sap.tnt/SideNavigationWrapping"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

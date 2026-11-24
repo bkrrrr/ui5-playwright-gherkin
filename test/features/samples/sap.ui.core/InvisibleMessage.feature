@@ -2,14 +2,10 @@
 @smoke
 Feature: Sample sap.ui.core/InvisibleMessage
 
-	Scenario: sap.ui.core/InvisibleMessage opens and shows its controls
+	Scenario: sap.ui.core/InvisibleMessage shows its controls and reacts
 		Given I open the site "sap.ui.core/InvisibleMessage"
 		Then I should see the button "Infromation"
 		And I should see the button "Success"
 		And I should see the button "Error"
-		And no errors occurred
-
-	Scenario: sap.ui.core/InvisibleMessage reacts to press the button 'Infromation'
-		Given I open the site "sap.ui.core/InvisibleMessage"
 		When I press the button "Infromation"
 		Then no errors occurred

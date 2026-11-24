@@ -2,26 +2,16 @@
 @smoke
 Feature: Sample sap.f/GridListKeyboardArrowsNavigation
 
-	Scenario: sap.f/GridListKeyboardArrowsNavigation opens and shows its controls
+	Scenario: sap.f/GridListKeyboardArrowsNavigation shows its controls and reacts
 		Given I open the site "sap.f/GridListKeyboardArrowsNavigation"
 		Then I should see the button "Reveal Grids"
 		And I should see the slider "Slider Handle"
 		And I should see the title "GridList 1"
 		And I should see the row "Item 1"
-		And no errors occurred
-
-	Scenario: sap.f/GridListKeyboardArrowsNavigation reacts to press the button 'Reveal Grids'
-		Given I open the site "sap.f/GridListKeyboardArrowsNavigation"
 		When I press the button "Reveal Grids"
 		Then no errors occurred
 
-	Scenario: sap.f/GridListKeyboardArrowsNavigation reacts to press the 1. row
+	Scenario: sap.f/GridListKeyboardArrowsNavigation: press the 1. row
 		Given I open the site "sap.f/GridListKeyboardArrowsNavigation"
 		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.f/GridListKeyboardArrowsNavigation reacts to press the 1. slider
-		Given I open the site "sap.f/GridListKeyboardArrowsNavigation"
-		When I press the 1. slider
-		And I press "ArrowRight" key
 		Then no errors occurred

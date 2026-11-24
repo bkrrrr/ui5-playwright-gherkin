@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.m/TableIColumnHeaderMenu
 
-	Scenario: sap.m/TableIColumnHeaderMenu opens and shows its controls
+	Scenario: sap.m/TableIColumnHeaderMenu shows its controls and reacts
 		Given I open the site "sap.m/TableIColumnHeaderMenu"
 		Then I should see the title "Products"
 		And I should see the row "Notebook Basic 15"
-		And no errors occurred
-
-	Scenario: sap.m/TableIColumnHeaderMenu reacts to press the 1. row
-		Given I open the site "sap.m/TableIColumnHeaderMenu"
 		When I press the 1. row
 		Then no errors occurred

@@ -2,27 +2,27 @@
 @smoke
 Feature: Sample sap.f/FlexibleColumnLayoutWithOneColumnStart
 
-	Scenario: sap.f/FlexibleColumnLayoutWithOneColumnStart opens and shows its controls
+	Scenario: sap.f/FlexibleColumnLayoutWithOneColumnStart shows its controls and reacts
 		Given I open the site "sap.f/FlexibleColumnLayoutWithOneColumnStart"
 		Then I should see the title "Products (123)" at the "page header"
 		And I should see the input "Search"
 		And I should see the button "Add"
 		And I should see the button "Sort"
 		And I should see the row "HT-2001"
+		When I write "Test" into the input "Search"
+		Then the value of the input "Search" is "Test"
 		And no errors occurred
 
-	Scenario: sap.f/FlexibleColumnLayoutWithOneColumnStart reacts to press the button 'Add'
+	Scenario: sap.f/FlexibleColumnLayoutWithOneColumnStart: press the button 'Add'
 		Given I open the site "sap.f/FlexibleColumnLayoutWithOneColumnStart"
 		When I press the button "Add"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred
 
-	Scenario: sap.f/FlexibleColumnLayoutWithOneColumnStart reacts to press the 1. row
+	Scenario: sap.f/FlexibleColumnLayoutWithOneColumnStart: press the 1. row
 		Given I open the site "sap.f/FlexibleColumnLayoutWithOneColumnStart"
 		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.f/FlexibleColumnLayoutWithOneColumnStart reacts to press the 1. searchbox
-		Given I open the site "sap.f/FlexibleColumnLayoutWithOneColumnStart"
-		When I press the 1. searchbox
-		And I write "Test"
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

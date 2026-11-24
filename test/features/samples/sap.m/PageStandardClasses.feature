@@ -2,19 +2,16 @@
 @smoke
 Feature: Sample sap.m/PageStandardClasses
 
-	Scenario: sap.m/PageStandardClasses opens and shows its controls
+	Scenario: sap.m/PageStandardClasses shows its controls and reacts
 		Given I open the site "sap.m/PageStandardClasses"
 		Then I should see the title "Product XY" at the "page header"
 		And I should see the tab "Info"
 		And I should see the tab "Attachments"
+		When I press the tab "Attachments"
+		Then I expect that the tab "Attachments" is "selected"
 		And no errors occurred
 
-	Scenario: sap.m/PageStandardClasses reacts to press the tab 'Info'
-		Given I open the site "sap.m/PageStandardClasses"
-		When I press the tab "Info"
-		Then no errors occurred
-
-	Scenario: sap.m/PageStandardClasses reacts to press the 1. row
+	Scenario: sap.m/PageStandardClasses: press the 1. row
 		Given I open the site "sap.m/PageStandardClasses"
 		When I press the 1. row
 		Then no errors occurred

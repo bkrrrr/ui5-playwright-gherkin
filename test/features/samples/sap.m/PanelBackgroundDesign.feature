@@ -2,19 +2,15 @@
 @smoke
 Feature: Sample sap.m/PanelBackgroundDesign
 
-	Scenario: sap.m/PanelBackgroundDesign opens and shows its controls
+	Scenario: sap.m/PanelBackgroundDesign shows its controls and reacts
 		Given I open the site "sap.m/PanelBackgroundDesign"
 		Then I should see the title "Panel Header"
 		And I should see the button "Panel Header"
-		And no errors occurred
-
-	Scenario: sap.m/PanelBackgroundDesign reacts to press the button 'Panel Header'
-		Given I open the site "sap.m/PanelBackgroundDesign"
 		When I press the button "Panel Header"
 		Then no errors occurred
 
-	Scenario: sap.m/PanelBackgroundDesign reacts to press the 1. combobox
+	Scenario: sap.m/PanelBackgroundDesign: select 'Translucent' in the 1. combobox
 		Given I open the site "sap.m/PanelBackgroundDesign"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
+		When I select "Translucent" in the 1. combobox
+		Then the value of the 1. combobox is "Translucent"
+		And no errors occurred

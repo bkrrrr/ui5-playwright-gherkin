@@ -2,26 +2,23 @@
 @smoke
 Feature: Sample sap.ui.layout/GridResponsiveness
 
-	Scenario: sap.ui.layout/GridResponsiveness opens and shows its controls
+	Scenario: sap.ui.layout/GridResponsiveness shows its controls and reacts
 		Given I open the site "sap.ui.layout/GridResponsiveness"
 		Then I should see the button "Reveal Grid"
 		And I should see the slider "Slider Handle"
 		And I should see the title "GridResponsiveness example"
 		And I should see the row "true"
-		And no errors occurred
-
-	Scenario: sap.ui.layout/GridResponsiveness reacts to press the button 'Reveal Grid'
-		Given I open the site "sap.ui.layout/GridResponsiveness"
 		When I press the button "Reveal Grid"
 		Then no errors occurred
 
-	Scenario: sap.ui.layout/GridResponsiveness reacts to press the 1. row
+	Scenario: sap.ui.layout/GridResponsiveness: press the slider 'Slider Handle'
 		Given I open the site "sap.ui.layout/GridResponsiveness"
-		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.ui.layout/GridResponsiveness reacts to press the 1. slider
-		Given I open the site "sap.ui.layout/GridResponsiveness"
-		When I press the 1. slider
+		When I press the slider "Slider Handle"
 		And I press "ArrowRight" key
 		Then no errors occurred
+
+	Scenario: sap.ui.layout/GridResponsiveness: press the 1. row
+		Given I open the site "sap.ui.layout/GridResponsiveness"
+		When I press the 1. row
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

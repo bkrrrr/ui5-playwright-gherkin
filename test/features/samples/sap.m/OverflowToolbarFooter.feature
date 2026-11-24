@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/OverflowToolbarFooter
 
-	Scenario: sap.m/OverflowToolbarFooter opens and shows its controls
+	Scenario: sap.m/OverflowToolbarFooter shows its controls and reacts
 		Given I open the site "sap.m/OverflowToolbarFooter"
 		Then I should see the slider "Slider Handle"
 		And I should see the input "Label text"
@@ -10,20 +10,17 @@ Feature: Sample sap.m/OverflowToolbarFooter
 		And I should see the button "Sort"
 		And I should see the button "Group"
 		And I should see the row "Notebook Basic 15"
+		When I press the slider "Slider Handle"
+		And I press "ArrowRight" key
+		Then no errors occurred
+
+	Scenario: sap.m/OverflowToolbarFooter: write 'Test' into the input 'Label text'
+		Given I open the site "sap.m/OverflowToolbarFooter"
+		When I write "Test" into the input "Label text"
+		Then the value of the input "Label text" is "Test"
 		And no errors occurred
 
-	Scenario: sap.m/OverflowToolbarFooter reacts to press the button 'Reset'
+	Scenario: sap.m/OverflowToolbarFooter: press the button 'Reset'
 		Given I open the site "sap.m/OverflowToolbarFooter"
 		When I press the button "Reset"
-		Then no errors occurred
-
-	Scenario: sap.m/OverflowToolbarFooter reacts to press the 1. row
-		Given I open the site "sap.m/OverflowToolbarFooter"
-		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.m/OverflowToolbarFooter reacts to press the 1. searchbox
-		Given I open the site "sap.m/OverflowToolbarFooter"
-		When I press the 1. searchbox
-		And I write "Test"
 		Then no errors occurred

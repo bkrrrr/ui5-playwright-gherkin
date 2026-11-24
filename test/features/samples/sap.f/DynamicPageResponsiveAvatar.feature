@@ -2,21 +2,17 @@
 @smoke
 Feature: Sample sap.f/DynamicPageResponsiveAvatar
 
-	Scenario: sap.f/DynamicPageResponsiveAvatar opens and shows its controls
+	Scenario: sap.f/DynamicPageResponsiveAvatar shows its controls and reacts
 		Given I open the site "sap.f/DynamicPageResponsiveAvatar"
 		Then I should see the link "Home 1 of 3" at the "page header"
 		And I should see the title "Denise Smith" at the "page header"
 		And I should see the button "Edit" at the "page header"
 		And I should see the button "Toggle Footer" at the "page header"
 		And I should see the button "Avatar" at the "page header"
-		And no errors occurred
-
-	Scenario: sap.f/DynamicPageResponsiveAvatar reacts to press the link 'Home 1 of 3' at the 'page header'
-		Given I open the site "sap.f/DynamicPageResponsiveAvatar"
 		When I press the link "Home 1 of 3" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.f/DynamicPageResponsiveAvatar reacts to press the button 'Edit' at the 'page header'
+	Scenario: sap.f/DynamicPageResponsiveAvatar: press the button 'Edit' at the 'page header'
 		Given I open the site "sap.f/DynamicPageResponsiveAvatar"
 		When I press the button "Edit" at the "page header"
 		Then no errors occurred

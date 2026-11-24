@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/SinglePlanningCalendarSnappingHeader
 
-	Scenario: sap.m/SinglePlanningCalendarSnappingHeader opens and shows its controls
+	Scenario: sap.m/SinglePlanningCalendarSnappingHeader shows its controls and reacts
 		Given I open the site "sap.m/SinglePlanningCalendarSnappingHeader"
 		Then I should see the input "Select sticky mode"
 		And I should see the title "My Calendar"
@@ -10,20 +10,17 @@ Feature: Sample sap.m/SinglePlanningCalendarSnappingHeader
 		And I should see the button "Navigate to the current day Today"
 		And I should see the button "Navigate forward"
 		And I should see the row "Day"
+		When I select "All" in the input "Select sticky mode"
+		Then the value of the input "Select sticky mode" is "All"
 		And no errors occurred
 
-	Scenario: sap.m/SinglePlanningCalendarSnappingHeader reacts to press the button 'Navigate to the current day Today'
+	Scenario: sap.m/SinglePlanningCalendarSnappingHeader: press the button 'Navigate to the current day Today'
 		Given I open the site "sap.m/SinglePlanningCalendarSnappingHeader"
 		When I press the button "Navigate to the current day Today"
 		Then no errors occurred
 
-	Scenario: sap.m/SinglePlanningCalendarSnappingHeader reacts to press the 1. row
+	Scenario: sap.m/SinglePlanningCalendarSnappingHeader: press the 1. row
 		Given I open the site "sap.m/SinglePlanningCalendarSnappingHeader"
 		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.m/SinglePlanningCalendarSnappingHeader reacts to press the 1. combobox
-		Given I open the site "sap.m/SinglePlanningCalendarSnappingHeader"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

@@ -2,13 +2,10 @@
 @smoke
 Feature: Sample sap.m/TextAreaGrowing
 
-	Scenario: sap.m/TextAreaGrowing opens and shows its controls
+	Scenario: sap.m/TextAreaGrowing shows its controls and reacts
 		Given I open the site "sap.m/TextAreaGrowing"
 		Then I should see the input "Enter Text"
 		And I should see the input "Comment"
+		When I write "Test" into the input "Enter Text"
+		Then the value of the input "Enter Text" is "Test"
 		And no errors occurred
-
-	Scenario: sap.m/TextAreaGrowing reacts to write 'Test' into 'Enter Text'
-		Given I open the site "sap.m/TextAreaGrowing"
-		When I write "Test" into "Enter Text"
-		Then no errors occurred

@@ -2,20 +2,16 @@
 @smoke
 Feature: Sample sap.f/HeroBannerIntegrationCard
 
-	Scenario: sap.f/HeroBannerIntegrationCard opens and shows its controls
+	Scenario: sap.f/HeroBannerIntegrationCard shows its controls and reacts
 		Given I open the site "sap.f/HeroBannerIntegrationCard"
 		Then I should see the title "Good Morning, John" at the "page header"
 		And I should see the button "Explore"
 		And I should see the button "Settings"
 		And I should see the row "Expense Report Q2"
-		And no errors occurred
-
-	Scenario: sap.f/HeroBannerIntegrationCard reacts to press the button 'Explore'
-		Given I open the site "sap.f/HeroBannerIntegrationCard"
 		When I press the button "Explore"
 		Then no errors occurred
 
-	Scenario: sap.f/HeroBannerIntegrationCard reacts to press the 1. row
+	Scenario: sap.f/HeroBannerIntegrationCard: press the 1. row
 		Given I open the site "sap.f/HeroBannerIntegrationCard"
 		When I press the 1. row
 		Then no errors occurred

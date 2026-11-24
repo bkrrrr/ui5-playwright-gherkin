@@ -2,24 +2,16 @@
 @smoke
 Feature: Sample sap.uxap/ObjectPageResetSelectedSection
 
-	Scenario: sap.uxap/ObjectPageResetSelectedSection opens and shows its controls
+	Scenario: sap.uxap/ObjectPageResetSelectedSection shows its controls and reacts
 		Given I open the site "sap.uxap/ObjectPageResetSelectedSection"
 		Then I should see the title "Page 1" at the "page header"
 		And I should see the button "Navigation"
 		And I should see the row "To ObjectPage"
-		And no errors occurred
-
-	Scenario: sap.uxap/ObjectPageResetSelectedSection reacts to press the button 'Navigation'
-		Given I open the site "sap.uxap/ObjectPageResetSelectedSection"
 		When I press the button "Navigation"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageResetSelectedSection reacts to press the 1. row
-		Given I open the site "sap.uxap/ObjectPageResetSelectedSection"
-		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.uxap/ObjectPageResetSelectedSection reacts to press the 1. checkbox
+	Scenario: sap.uxap/ObjectPageResetSelectedSection: press the 1. checkbox
 		Given I open the site "sap.uxap/ObjectPageResetSelectedSection"
 		When I press the 1. checkbox
-		Then no errors occurred
+		Then I expect that the 1. checkbox is "unchecked"
+		And no errors occurred

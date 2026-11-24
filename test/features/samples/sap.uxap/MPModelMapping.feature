@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.uxap/MPModelMapping
 
-	Scenario: sap.uxap/MPModelMapping opens and shows its controls
+	Scenario: sap.uxap/MPModelMapping shows its controls
 		Given I open the site "sap.uxap/MPModelMapping"
 		Then I should see the title "My name"
 		And no errors occurred

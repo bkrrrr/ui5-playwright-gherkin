@@ -2,19 +2,16 @@
 @smoke
 Feature: Sample sap.uxap/ObjectPageSubSectionWithActions
 
-	Scenario: sap.uxap/ObjectPageSubSectionWithActions opens and shows its controls
+	Scenario: sap.uxap/ObjectPageSubSectionWithActions shows its controls and reacts
 		Given I open the site "sap.uxap/ObjectPageSubSectionWithActions"
 		Then I should see the title "Action buttons sample" at the "page header"
 		And I should see the tab "examples"
 		And I should see the tab "Single subsection with action buttons"
+		When I press the tab "Single subsection with action buttons"
+		Then I expect that the tab "Single subsection with action buttons" is "selected"
 		And no errors occurred
 
-	Scenario: sap.uxap/ObjectPageSubSectionWithActions reacts to press the tab 'examples'
-		Given I open the site "sap.uxap/ObjectPageSubSectionWithActions"
-		When I press the tab "examples"
-		Then no errors occurred
-
-	Scenario: sap.uxap/ObjectPageSubSectionWithActions reacts to press the 1. button
+	Scenario: sap.uxap/ObjectPageSubSectionWithActions: press the 1. button
 		Given I open the site "sap.uxap/ObjectPageSubSectionWithActions"
 		When I press the 1. button
 		Then no errors occurred

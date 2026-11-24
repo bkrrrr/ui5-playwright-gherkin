@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.m/ListUnread
 
-	Scenario: sap.m/ListUnread opens and shows its controls
+	Scenario: sap.m/ListUnread shows its controls and reacts
 		Given I open the site "sap.m/ListUnread"
 		Then I should see the title "Products"
 		And I should see the row "Notebook Basic 15"
-		And no errors occurred
-
-	Scenario: sap.m/ListUnread reacts to press the 1. row
-		Given I open the site "sap.m/ListUnread"
 		When I press the 1. row
 		Then no errors occurred

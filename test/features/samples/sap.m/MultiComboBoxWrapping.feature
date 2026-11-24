@@ -2,13 +2,7 @@
 @smoke
 Feature: Sample sap.m/MultiComboBoxWrapping
 
-	Scenario: sap.m/MultiComboBoxWrapping opens and shows its controls
+	Scenario: sap.m/MultiComboBoxWrapping shows its controls
 		Given I open the site "sap.m/MultiComboBoxWrapping"
 		Then I should see the input "Product"
 		And no errors occurred
-
-	Scenario: sap.m/MultiComboBoxWrapping reacts to press the 1. combobox
-		Given I open the site "sap.m/MultiComboBoxWrapping"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred

@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.m/SearchField
 
-	Scenario: sap.m/SearchField opens and shows its controls
+	Scenario: sap.m/SearchField shows its controls and reacts
 		Given I open the site "sap.m/SearchField"
-		Then no errors occurred
-
-	Scenario: sap.m/SearchField reacts to press the 1. searchbox
-		Given I open the site "sap.m/SearchField"
-		When I press the 1. searchbox
-		And I write "Test"
-		Then no errors occurred
+		When I write "Test" into the 1. searchbox
+		Then the value of the 1. searchbox is "Test"
+		And no errors occurred

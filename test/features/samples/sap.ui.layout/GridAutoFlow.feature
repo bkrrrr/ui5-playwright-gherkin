@@ -2,19 +2,16 @@
 @smoke
 Feature: Sample sap.ui.layout/GridAutoFlow
 
-	Scenario: sap.ui.layout/GridAutoFlow opens and shows its controls
+	Scenario: sap.ui.layout/GridAutoFlow shows its controls and reacts
 		Given I open the site "sap.ui.layout/GridAutoFlow"
 		Then I should see the button "Reveal Grid"
 		And I should see the title "gridAutoFlow property example"
 		And I should see the radio "Column - Vertical placement in columns"
-		And no errors occurred
-
-	Scenario: sap.ui.layout/GridAutoFlow reacts to press the button 'Reveal Grid'
-		Given I open the site "sap.ui.layout/GridAutoFlow"
 		When I press the button "Reveal Grid"
 		Then no errors occurred
 
-	Scenario: sap.ui.layout/GridAutoFlow reacts to press the 1. radio
+	Scenario: sap.ui.layout/GridAutoFlow: press the radio 'Column - Vertical placement in columns'
 		Given I open the site "sap.ui.layout/GridAutoFlow"
-		When I press the 1. radio
-		Then no errors occurred
+		When I press the radio "Column - Vertical placement in columns"
+		Then I expect that the radio "Column - Vertical placement in columns" is "selected"
+		And no errors occurred

@@ -2,13 +2,10 @@
 @smoke
 Feature: Sample sap.m/InputGrouping
 
-	Scenario: sap.m/InputGrouping opens and shows its controls
+	Scenario: sap.m/InputGrouping shows its controls and reacts
 		Given I open the site "sap.m/InputGrouping"
 		Then I should see the input "Input with grouped suggestions"
 		And I should see the input "Input with grouped tabular suggestions"
+		When I write "Test" into the input "Input with grouped suggestions"
+		Then the value of the input "Input with grouped suggestions" is "Test"
 		And no errors occurred
-
-	Scenario: sap.m/InputGrouping reacts to write 'Test' into 'Input with grouped suggestions'
-		Given I open the site "sap.m/InputGrouping"
-		When I write "Test" into "Input with grouped suggestions"
-		Then no errors occurred

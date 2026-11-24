@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.uxap/ObjectPageSubSectionMultiView
 
-	Scenario: sap.uxap/ObjectPageSubSectionMultiView opens and shows its controls
+	Scenario: sap.uxap/ObjectPageSubSectionMultiView shows its controls
 		Given I open the site "sap.uxap/ObjectPageSubSectionMultiView"
 		Then I should see the title "Automatic layout of blocks" at the "page header"
 		And no errors occurred

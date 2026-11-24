@@ -2,19 +2,18 @@
 @smoke
 Feature: Sample sap.m/HeaderContainerLazyLoading
 
-	Scenario: sap.m/HeaderContainerLazyLoading opens and shows its controls
+	Scenario: sap.m/HeaderContainerLazyLoading shows its controls and reacts
 		Given I open the site "sap.m/HeaderContainerLazyLoading"
 		Then I should see the title "Notebook Basic 15FlaggedFavorite"
 		And I should see the button "Next"
 		And I should see the row "M"
-		And no errors occurred
-
-	Scenario: sap.m/HeaderContainerLazyLoading reacts to press the button 'Next'
-		Given I open the site "sap.m/HeaderContainerLazyLoading"
 		When I press the button "Next"
 		Then no errors occurred
 
-	Scenario: sap.m/HeaderContainerLazyLoading reacts to press the 1. row
+	Scenario: sap.m/HeaderContainerLazyLoading: press the 1. row
 		Given I open the site "sap.m/HeaderContainerLazyLoading"
 		When I press the 1. row
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

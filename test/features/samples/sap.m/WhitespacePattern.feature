@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/WhitespacePattern
 
-	Scenario: sap.m/WhitespacePattern opens and shows its controls
+	Scenario: sap.m/WhitespacePattern shows its controls and reacts
 		Given I open the site "sap.m/WhitespacePattern"
 		Then I should see the link "Whitespaces concept"
 		And I should see the input "sap.m.Input"
@@ -11,19 +11,16 @@ Feature: Sample sap.m/WhitespacePattern
 		And I should see the input "sap.m.MultiComboBox"
 		And I should see the title "Text with 10 whitespaces"
 		And I should see the row "Text with          10 whitespaces"
-		And no errors occurred
-
-	Scenario: sap.m/WhitespacePattern reacts to press the link 'Whitespaces concept'
-		Given I open the site "sap.m/WhitespacePattern"
 		When I press the link "Whitespaces concept"
 		Then no errors occurred
 
-	Scenario: sap.m/WhitespacePattern reacts to write 'Test' into 'sap.m.Input'
+	Scenario: sap.m/WhitespacePattern: write 'Test' into the input 'sap.m.Input'
 		Given I open the site "sap.m/WhitespacePattern"
-		When I write "Test" into "sap.m.Input"
-		Then no errors occurred
+		When I write "Test" into the input "sap.m.Input"
+		Then the value of the input "sap.m.Input" is "Test"
+		And no errors occurred
 
-	Scenario: sap.m/WhitespacePattern reacts to press the button 'Show Value Help'
+	Scenario: sap.m/WhitespacePattern: press the button 'Show Value Help'
 		Given I open the site "sap.m/WhitespacePattern"
 		When I press the button "Show Value Help"
 		Then no errors occurred

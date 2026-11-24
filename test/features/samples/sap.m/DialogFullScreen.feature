@@ -2,14 +2,13 @@
 @smoke
 Feature: Sample sap.m/DialogFullScreen
 
-	Scenario: sap.m/DialogFullScreen opens and shows its controls
+	Scenario: sap.m/DialogFullScreen shows its controls and reacts
 		Given I open the site "sap.m/DialogFullScreen"
 		Then I should see the button "Dialog with Fullscreen Toggle"
 		And I should see the button "Dialog (Resizable) with Fullscreen Toggle"
 		And I should see the button "Dialog (Draggable and Resizable) with Fullscreen Toggle"
-		And no errors occurred
-
-	Scenario: sap.m/DialogFullScreen reacts to press the 1. button
-		Given I open the site "sap.m/DialogFullScreen"
 		When I press the 1. button
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

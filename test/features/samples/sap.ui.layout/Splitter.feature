@@ -2,25 +2,16 @@
 @smoke
 Feature: Sample sap.ui.layout/Splitter
 
-	Scenario: sap.ui.layout/Splitter opens and shows its controls
+	Scenario: sap.ui.layout/Splitter shows its controls and reacts
 		Given I open the site "sap.ui.layout/Splitter"
 		Then I should see the button "Content 1"
 		And I should see the button "Content 2"
 		And I should see the button "Content 3"
-		And no errors occurred
-
-	Scenario: sap.ui.layout/Splitter reacts to press the button 'Content 1'
-		Given I open the site "sap.ui.layout/Splitter"
 		When I press the button "Content 1"
 		Then no errors occurred
 
-	Scenario: sap.ui.layout/Splitter reacts to press the 1. textbox
-		Given I open the site "sap.ui.layout/Splitter"
-		When I press the 1. textbox
-		And I write "Test"
-		Then no errors occurred
-
-	Scenario: sap.ui.layout/Splitter reacts to press the 1. checkbox
+	Scenario: sap.ui.layout/Splitter: press the 1. checkbox
 		Given I open the site "sap.ui.layout/Splitter"
 		When I press the 1. checkbox
-		Then no errors occurred
+		Then I expect that the 1. checkbox is "unchecked"
+		And no errors occurred

@@ -2,14 +2,13 @@
 @smoke
 Feature: Sample sap.m/ViewSettingsDialogCustomFilterDetails
 
-	Scenario: sap.m/ViewSettingsDialogCustomFilterDetails opens and shows its controls
+	Scenario: sap.m/ViewSettingsDialogCustomFilterDetails shows its controls and reacts
 		Given I open the site "sap.m/ViewSettingsDialogCustomFilterDetails"
 		Then I should see the button "Search Contains"
 		And I should see the button "Search Any Word Starts With"
 		And I should see the button "Search Case Sensitive Contains"
-		And no errors occurred
-
-	Scenario: sap.m/ViewSettingsDialogCustomFilterDetails reacts to press the button 'Search Contains'
-		Given I open the site "sap.m/ViewSettingsDialogCustomFilterDetails"
 		When I press the button "Search Contains"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

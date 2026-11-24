@@ -2,12 +2,9 @@
 @smoke
 Feature: Sample sap.m/MultiInputMaxTokens
 
-	Scenario: sap.m/MultiInputMaxTokens opens and shows its controls
+	Scenario: sap.m/MultiInputMaxTokens shows its controls and reacts
 		Given I open the site "sap.m/MultiInputMaxTokens"
 		Then I should see the input "No more than 2 products can be added"
+		When I write "Test" into the input "No more than 2 products can be added"
+		Then the value of the input "No more than 2 products can be added" is "Test"
 		And no errors occurred
-
-	Scenario: sap.m/MultiInputMaxTokens reacts to write 'Test' into 'No more than 2 products can be added'
-		Given I open the site "sap.m/MultiInputMaxTokens"
-		When I write "Test" into "No more than 2 products can be added"
-		Then no errors occurred

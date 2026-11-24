@@ -2,25 +2,21 @@
 @smoke
 Feature: Sample sap.ui.core/Commands
 
-	Scenario: sap.ui.core/Commands opens and shows its controls
+	Scenario: sap.ui.core/Commands shows its controls and reacts
 		Given I open the site "sap.ui.core/Commands"
 		Then I should see the title "Commands" at the "page header"
 		And I should see the button "Save"
-		And no errors occurred
-
-	Scenario: sap.ui.core/Commands reacts to press the button 'Save'
-		Given I open the site "sap.ui.core/Commands"
 		When I press the button "Save"
 		Then no errors occurred
 
-	Scenario: sap.ui.core/Commands reacts to press the 1. textbox
+	Scenario: sap.ui.core/Commands: write 'Test' into the 1. textbox
 		Given I open the site "sap.ui.core/Commands"
-		When I press the 1. textbox
-		And I write "Test"
-		Then no errors occurred
+		When I write "Test" into the 1. textbox
+		Then the value of the 1. textbox is "Test"
+		And no errors occurred
 
-	Scenario: sap.ui.core/Commands reacts to press the 1. combobox
+	Scenario: sap.ui.core/Commands: select 'Argentina' in the 1. combobox
 		Given I open the site "sap.ui.core/Commands"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
+		When I select "Argentina" in the 1. combobox
+		Then the value of the 1. combobox is "Argentina"
+		And no errors occurred

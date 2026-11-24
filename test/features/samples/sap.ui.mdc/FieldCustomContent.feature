@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.ui.mdc/FieldCustomContent
 
-	Scenario: sap.ui.mdc/FieldCustomContent opens and shows its controls
+	Scenario: sap.ui.mdc/FieldCustomContent shows its controls and reacts
 		Given I open the site "sap.ui.mdc/FieldCustomContent"
 		Then I should see the title "Fields"
 		And I should see the button "Edit"
@@ -10,19 +10,16 @@ Feature: Sample sap.ui.mdc/FieldCustomContent
 		And I should see the slider "Slider in edit mode Slider Handle"
 		And I should see the input "ObjectStatus in display mode"
 		And I should see the checkbox "CheckBox in edit and display mode"
-		And no errors occurred
-
-	Scenario: sap.ui.mdc/FieldCustomContent reacts to press the button 'Edit'
-		Given I open the site "sap.ui.mdc/FieldCustomContent"
 		When I press the button "Edit"
 		Then no errors occurred
 
-	Scenario: sap.ui.mdc/FieldCustomContent reacts to write 'Test' into 'MaskedInput in edit mode'
+	Scenario: sap.ui.mdc/FieldCustomContent: write 'Test' into the input 'MaskedInput in edit mode'
 		Given I open the site "sap.ui.mdc/FieldCustomContent"
-		When I write "Test" into "MaskedInput in edit mode"
+		When I write "Test" into the input "MaskedInput in edit mode"
 		Then no errors occurred
 
-	Scenario: sap.ui.mdc/FieldCustomContent reacts to press the 1. checkbox
+	Scenario: sap.ui.mdc/FieldCustomContent: press the slider 'Slider in edit mode Slider Handle'
 		Given I open the site "sap.ui.mdc/FieldCustomContent"
-		When I press the 1. checkbox
+		When I press the slider "Slider in edit mode Slider Handle"
+		And I press "ArrowRight" key
 		Then no errors occurred

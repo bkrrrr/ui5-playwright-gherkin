@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/TableMultiSelectMode
 
-	Scenario: sap.m/TableMultiSelectMode opens and shows its controls
+	Scenario: sap.m/TableMultiSelectMode shows its controls and reacts
 		Given I open the site "sap.m/TableMultiSelectMode"
 		Then I should see the title "Products"
 		And I should see the input "Search products..."
@@ -11,20 +11,18 @@ Feature: Sample sap.m/TableMultiSelectMode
 		And I should see the button "Add randomized product"
 		And I should see the checkbox "Select All"
 		And I should see the row "HT-2001"
+		When I write "Test" into the input "Search products..."
+		Then the value of the input "Search products..." is "Test"
 		And no errors occurred
 
-	Scenario: sap.m/TableMultiSelectMode reacts to press the button 'Add randomized product'
+	Scenario: sap.m/TableMultiSelectMode: press the switch 'Extended view'
 		Given I open the site "sap.m/TableMultiSelectMode"
-		When I press the button "Add randomized product"
-		Then no errors occurred
+		When I press the switch "Extended view"
+		Then I expect that the switch "Extended view" is "on"
+		And no errors occurred
 
-	Scenario: sap.m/TableMultiSelectMode reacts to press the 1. row
+	Scenario: sap.m/TableMultiSelectMode: select 'ClearAll' in the input 'Multi selection modes'
 		Given I open the site "sap.m/TableMultiSelectMode"
-		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.m/TableMultiSelectMode reacts to press the 1. searchbox
-		Given I open the site "sap.m/TableMultiSelectMode"
-		When I press the 1. searchbox
-		And I write "Test"
-		Then no errors occurred
+		When I select "ClearAll" in the input "Multi selection modes"
+		Then the value of the input "Multi selection modes" is "ClearAll"
+		And no errors occurred

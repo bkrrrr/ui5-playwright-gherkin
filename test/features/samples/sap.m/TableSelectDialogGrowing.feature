@@ -2,13 +2,12 @@
 @smoke
 Feature: Sample sap.m/TableSelectDialogGrowing
 
-	Scenario: sap.m/TableSelectDialogGrowing opens and shows its controls
+	Scenario: sap.m/TableSelectDialogGrowing shows its controls and reacts
 		Given I open the site "sap.m/TableSelectDialogGrowing"
 		Then I should see the button "Show Table Select Dialog (Growing: True)"
 		And I should see the button "Show Table Select Dialog (Growing: False)"
-		And no errors occurred
-
-	Scenario: sap.m/TableSelectDialogGrowing reacts to press the button 'Show Table Select Dialog (Growing: True)'
-		Given I open the site "sap.m/TableSelectDialogGrowing"
 		When I press the button "Show Table Select Dialog (Growing: True)"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

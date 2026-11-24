@@ -2,26 +2,17 @@
 @smoke
 Feature: Sample sap.f/GridListResponsiveColumnLayout
 
-	Scenario: sap.f/GridListResponsiveColumnLayout opens and shows its controls
+	Scenario: sap.f/GridListResponsiveColumnLayout shows its controls and reacts
 		Given I open the site "sap.f/GridListResponsiveColumnLayout"
 		Then I should see the button "Reveal Grid"
 		And I should see the slider "Slider Handle"
 		And I should see the title "GridList with ResponsiveColumnLayout"
 		And I should see the row "Subtitle"
-		And no errors occurred
-
-	Scenario: sap.f/GridListResponsiveColumnLayout reacts to press the button 'Reveal Grid'
-		Given I open the site "sap.f/GridListResponsiveColumnLayout"
-		When I press the button "Reveal Grid"
+		When I press the slider "Slider Handle"
+		And I press "ArrowRight" key
 		Then no errors occurred
 
-	Scenario: sap.f/GridListResponsiveColumnLayout reacts to press the 1. row
+	Scenario: sap.f/GridListResponsiveColumnLayout: press the 1. row
 		Given I open the site "sap.f/GridListResponsiveColumnLayout"
 		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.f/GridListResponsiveColumnLayout reacts to press the 1. slider
-		Given I open the site "sap.f/GridListResponsiveColumnLayout"
-		When I press the 1. slider
-		And I press "ArrowRight" key
 		Then no errors occurred

@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.tnt/SideNavigationActions
 
-	Scenario: sap.tnt/SideNavigationActions opens and shows its controls
+	Scenario: sap.tnt/SideNavigationActions shows its controls and reacts
 		Given I open the site "sap.tnt/SideNavigationActions"
 		Then I should see the button "Toggle Collapse/Expand"
-		And no errors occurred
-
-	Scenario: sap.tnt/SideNavigationActions reacts to press the button 'Toggle Collapse/Expand'
-		Given I open the site "sap.tnt/SideNavigationActions"
 		When I press the button "Toggle Collapse/Expand"
 		Then no errors occurred

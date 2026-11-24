@@ -2,18 +2,14 @@
 @smoke
 Feature: Sample sap.m/TableContextualWidthDynamic
 
-	Scenario: sap.m/TableContextualWidthDynamic opens and shows its controls
+	Scenario: sap.m/TableContextualWidthDynamic shows its controls and reacts
 		Given I open the site "sap.m/TableContextualWidthDynamic"
 		Then I should see the button "Success Message Strip Close"
 		And I should see the row "Notebook Basic 15"
-		And no errors occurred
-
-	Scenario: sap.m/TableContextualWidthDynamic reacts to press the 1. row
-		Given I open the site "sap.m/TableContextualWidthDynamic"
 		When I press the 1. row
 		Then no errors occurred
 
-	Scenario: sap.m/TableContextualWidthDynamic reacts to press the 1. button
+	Scenario: sap.m/TableContextualWidthDynamic: press the 1. button
 		Given I open the site "sap.m/TableContextualWidthDynamic"
 		When I press the 1. button
 		Then no errors occurred

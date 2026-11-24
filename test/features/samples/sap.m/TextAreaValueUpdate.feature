@@ -2,18 +2,16 @@
 @smoke
 Feature: Sample sap.m/TextAreaValueUpdate
 
-	Scenario: sap.m/TextAreaValueUpdate opens and shows its controls
+	Scenario: sap.m/TextAreaValueUpdate shows its controls and reacts
 		Given I open the site "sap.m/TextAreaValueUpdate"
 		Then I should see the switch "ValueLiveUpdate"
 		And I should see the input "Type here"
+		When I press the switch "ValueLiveUpdate"
+		Then I expect that the switch "ValueLiveUpdate" is "on"
 		And no errors occurred
 
-	Scenario: sap.m/TextAreaValueUpdate reacts to write 'Test' into 'Type here'
+	Scenario: sap.m/TextAreaValueUpdate: write 'Test' into the input 'Type here'
 		Given I open the site "sap.m/TextAreaValueUpdate"
-		When I write "Test" into "Type here"
-		Then no errors occurred
-
-	Scenario: sap.m/TextAreaValueUpdate reacts to press the 1. switch
-		Given I open the site "sap.m/TextAreaValueUpdate"
-		When I press the 1. switch
-		Then no errors occurred
+		When I write "Test" into the input "Type here"
+		Then the value of the input "Type here" is "Test"
+		And no errors occurred

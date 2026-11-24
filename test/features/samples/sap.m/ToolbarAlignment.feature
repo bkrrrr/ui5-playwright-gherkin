@@ -2,27 +2,24 @@
 @smoke
 Feature: Sample sap.m/ToolbarAlignment
 
-	Scenario: sap.m/ToolbarAlignment opens and shows its controls
+	Scenario: sap.m/ToolbarAlignment shows its controls and reacts
 		Given I open the site "sap.m/ToolbarAlignment"
 		Then I should see the button "Centered content"
 		And I should see the button "Right aligned content"
 		And I should see the checkbox "CheckBox"
 		And I should see the button "Dropdown"
 		And I should see the radio "RadioButton"
-		And no errors occurred
-
-	Scenario: sap.m/ToolbarAlignment reacts to press the button 'Centered content'
-		Given I open the site "sap.m/ToolbarAlignment"
 		When I press the button "Centered content"
 		Then no errors occurred
 
-	Scenario: sap.m/ToolbarAlignment reacts to press the 1. textbox
+	Scenario: sap.m/ToolbarAlignment: press the checkbox 'CheckBox'
 		Given I open the site "sap.m/ToolbarAlignment"
-		When I press the 1. textbox
-		And I write "Test"
-		Then no errors occurred
+		When I press the checkbox "CheckBox"
+		Then I expect that the checkbox "CheckBox" is "checked"
+		And no errors occurred
 
-	Scenario: sap.m/ToolbarAlignment reacts to press the 1. checkbox
+	Scenario: sap.m/ToolbarAlignment: press the radio 'RadioButton'
 		Given I open the site "sap.m/ToolbarAlignment"
-		When I press the 1. checkbox
-		Then no errors occurred
+		When I press the radio "RadioButton"
+		Then I expect that the radio "RadioButton" is "selected"
+		And no errors occurred

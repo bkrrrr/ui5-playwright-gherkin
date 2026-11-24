@@ -2,14 +2,10 @@
 @smoke
 Feature: Sample sap.ui.layout/SimpleForm_Column_threeGroups346
 
-	Scenario: sap.ui.layout/SimpleForm_Column_threeGroups346 opens and shows its controls
+	Scenario: sap.ui.layout/SimpleForm_Column_threeGroups346 shows its controls and reacts
 		Given I open the site "sap.ui.layout/SimpleForm_Column_threeGroups346"
 		Then I should see the button "Edit" at the "page header"
 		And I should see the title "Supplier"
 		And I should see the link "Web: Url"
-		And no errors occurred
-
-	Scenario: sap.ui.layout/SimpleForm_Column_threeGroups346 reacts to press the button 'Edit' at the 'page header'
-		Given I open the site "sap.ui.layout/SimpleForm_Column_threeGroups346"
 		When I press the button "Edit" at the "page header"
 		Then no errors occurred

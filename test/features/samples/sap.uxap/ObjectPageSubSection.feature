@@ -2,14 +2,10 @@
 @smoke
 Feature: Sample sap.uxap/ObjectPageSubSection
 
-	Scenario: sap.uxap/ObjectPageSubSection opens and shows its controls
+	Scenario: sap.uxap/ObjectPageSubSection shows its controls and reacts
 		Given I open the site "sap.uxap/ObjectPageSubSection"
 		Then I should see the title "Expand/Collapse sample" at the "page header"
 		And I should see the button "Show More"
 		And I should see the button "Show Less"
-		And no errors occurred
-
-	Scenario: sap.uxap/ObjectPageSubSection reacts to press the button 'Show More'
-		Given I open the site "sap.uxap/ObjectPageSubSection"
 		When I press the button "Show More"
 		Then no errors occurred

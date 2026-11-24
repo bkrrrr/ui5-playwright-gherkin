@@ -2,21 +2,21 @@
 @smoke
 Feature: Sample sap.m/SinglePlanningCalendarCreateApp
 
-	Scenario: sap.m/SinglePlanningCalendarCreateApp opens and shows its controls
+	Scenario: sap.m/SinglePlanningCalendarCreateApp shows its controls and reacts
 		Given I open the site "sap.m/SinglePlanningCalendarCreateApp"
 		Then I should see the title "My Calendar"
 		And I should see the button "Create"
 		And I should see the button "Navigate backward"
 		And I should see the button "Navigate to the current day Today"
 		And I should see the row "Day"
+		When I press the button "Create"
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
 		And no errors occurred
 
-	Scenario: sap.m/SinglePlanningCalendarCreateApp reacts to press the button 'Create'
-		Given I open the site "sap.m/SinglePlanningCalendarCreateApp"
-		When I press the button "Create"
-		Then no errors occurred
-
-	Scenario: sap.m/SinglePlanningCalendarCreateApp reacts to press the 1. row
+	Scenario: sap.m/SinglePlanningCalendarCreateApp: press the 1. row
 		Given I open the site "sap.m/SinglePlanningCalendarCreateApp"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

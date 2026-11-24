@@ -2,18 +2,15 @@
 @smoke
 Feature: Sample sap.tnt/SideNavigationPressEvent
 
-	Scenario: sap.tnt/SideNavigationPressEvent opens and shows its controls
+	Scenario: sap.tnt/SideNavigationPressEvent shows its controls and reacts
 		Given I open the site "sap.tnt/SideNavigationPressEvent"
 		Then I should see the button "Toggle Collapse/Expand"
 		And I should see the checkbox "Press event - PreventDefault"
-		And no errors occurred
-
-	Scenario: sap.tnt/SideNavigationPressEvent reacts to press the button 'Toggle Collapse/Expand'
-		Given I open the site "sap.tnt/SideNavigationPressEvent"
 		When I press the button "Toggle Collapse/Expand"
 		Then no errors occurred
 
-	Scenario: sap.tnt/SideNavigationPressEvent reacts to press the 1. checkbox
+	Scenario: sap.tnt/SideNavigationPressEvent: press the checkbox 'Press event - PreventDefault'
 		Given I open the site "sap.tnt/SideNavigationPressEvent"
-		When I press the 1. checkbox
-		Then no errors occurred
+		When I press the checkbox "Press event - PreventDefault"
+		Then I expect that the checkbox "Press event - PreventDefault" is "checked"
+		And no errors occurred

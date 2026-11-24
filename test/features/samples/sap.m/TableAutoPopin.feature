@@ -2,28 +2,23 @@
 @smoke
 Feature: Sample sap.m/TableAutoPopin
 
-	Scenario: sap.m/TableAutoPopin opens and shows its controls
+	Scenario: sap.m/TableAutoPopin shows its controls and reacts
 		Given I open the site "sap.m/TableAutoPopin"
 		Then I should see the button "Success Message Strip Close"
 		And I should see the slider "Slider Handle"
 		And I should see the title "Products"
 		And I should see the input "Hide columns with importance"
 		And I should see the row "HT-2001"
-		And no errors occurred
+		When I press the slider "Slider Handle"
+		And I press "ArrowRight" key
+		Then no errors occurred
 
-	Scenario: sap.m/TableAutoPopin reacts to press the 1. row
+	Scenario: sap.m/TableAutoPopin: select 'None' in the input 'Hide columns with importance'
+		Given I open the site "sap.m/TableAutoPopin"
+		When I select "None" in the input "Hide columns with importance"
+		Then no errors occurred
+
+	Scenario: sap.m/TableAutoPopin: press the 1. row
 		Given I open the site "sap.m/TableAutoPopin"
 		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.m/TableAutoPopin reacts to press the 1. combobox
-		Given I open the site "sap.m/TableAutoPopin"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
-
-	Scenario: sap.m/TableAutoPopin reacts to press the 1. slider
-		Given I open the site "sap.m/TableAutoPopin"
-		When I press the 1. slider
-		And I press "ArrowRight" key
 		Then no errors occurred

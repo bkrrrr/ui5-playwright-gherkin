@@ -2,13 +2,12 @@
 @smoke
 Feature: Sample sap.m/ObjectHeaderTitleActive
 
-	Scenario: sap.m/ObjectHeaderTitleActive opens and shows its controls
+	Scenario: sap.m/ObjectHeaderTitleActive shows its controls and reacts
 		Given I open the site "sap.m/ObjectHeaderTitleActive"
 		Then I should see the link "Notebook Basic 15"
 		And I should see the title "Notebook Basic 15"
-		And no errors occurred
-
-	Scenario: sap.m/ObjectHeaderTitleActive reacts to press the link 'Notebook Basic 15'
-		Given I open the site "sap.m/ObjectHeaderTitleActive"
 		When I press the link "Notebook Basic 15"
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

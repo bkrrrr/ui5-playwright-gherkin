@@ -2,14 +2,10 @@
 @smoke
 Feature: Sample sap.ui.unified/CalendarDateIntervalBasic
 
-	Scenario: sap.ui.unified/CalendarDateIntervalBasic opens and shows its controls
+	Scenario: sap.ui.unified/CalendarDateIntervalBasic shows its controls and reacts
 		Given I open the site "sap.ui.unified/CalendarDateIntervalBasic"
 		Then I should see the button "Previous Month"
 		And I should see the button "Year 2026"
 		And I should see the button "Next Month"
-		And no errors occurred
-
-	Scenario: sap.ui.unified/CalendarDateIntervalBasic reacts to press the button 'Previous Month'
-		Given I open the site "sap.ui.unified/CalendarDateIntervalBasic"
 		When I press the button "Previous Month"
 		Then no errors occurred

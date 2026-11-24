@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/PlanningCalendarSingle
 
-	Scenario: sap.m/PlanningCalendarSingle opens and shows its controls
+	Scenario: sap.m/PlanningCalendarSingle shows its controls and reacts
 		Given I open the site "sap.m/PlanningCalendarSingle"
 		Then I should see the title "Title"
 		And I should see the input "View:"
@@ -10,20 +10,16 @@ Feature: Sample sap.m/PlanningCalendarSingle
 		And I should see the button "Navigate backward"
 		And I should see the button "Navigate to the current day Today"
 		And I should see the row "National holiday"
+		When I select "Hours" in the input "View:"
+		Then the value of the input "View:" is "Hours"
 		And no errors occurred
 
-	Scenario: sap.m/PlanningCalendarSingle reacts to press the button 'Toggle Day Names Line'
+	Scenario: sap.m/PlanningCalendarSingle: press the button 'Toggle Day Names Line'
 		Given I open the site "sap.m/PlanningCalendarSingle"
 		When I press the button "Toggle Day Names Line"
 		Then no errors occurred
 
-	Scenario: sap.m/PlanningCalendarSingle reacts to press the 1. row
+	Scenario: sap.m/PlanningCalendarSingle: press the 1. row
 		Given I open the site "sap.m/PlanningCalendarSingle"
 		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.m/PlanningCalendarSingle reacts to press the 1. combobox
-		Given I open the site "sap.m/PlanningCalendarSingle"
-		When I press the 1. combobox
-		And I press "Escape" key
 		Then no errors occurred

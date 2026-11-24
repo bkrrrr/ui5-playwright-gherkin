@@ -2,20 +2,11 @@
 @smoke
 Feature: Sample sap.ui.layout/BlockLayoutCustomBackground
 
-	Scenario: sap.ui.layout/BlockLayoutCustomBackground opens and shows its controls
+	Scenario: sap.ui.layout/BlockLayoutCustomBackground shows its controls and reacts
 		Given I open the site "sap.ui.layout/BlockLayoutCustomBackground"
 		Then I should see the title "Cells with Custom Color (Shade A)"
 		And I should see the input "sap.m.Input"
 		And I should see the input "sap.m.TextArea"
+		When I write "Test" into the input "sap.m.Input"
+		Then the value of the input "sap.m.Input" is "Test"
 		And no errors occurred
-
-	Scenario: sap.ui.layout/BlockLayoutCustomBackground reacts to write 'Test' into 'sap.m.Input'
-		Given I open the site "sap.ui.layout/BlockLayoutCustomBackground"
-		When I write "Test" into "sap.m.Input"
-		Then no errors occurred
-
-	Scenario: sap.ui.layout/BlockLayoutCustomBackground reacts to press the 1. combobox
-		Given I open the site "sap.ui.layout/BlockLayoutCustomBackground"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred

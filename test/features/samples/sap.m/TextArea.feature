@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.m/TextArea
 
-	Scenario: sap.m/TextArea opens and shows its controls
+	Scenario: sap.m/TextArea shows its controls and reacts
 		Given I open the site "sap.m/TextArea"
-		Then no errors occurred
-
-	Scenario: sap.m/TextArea reacts to press the 1. textbox
-		Given I open the site "sap.m/TextArea"
-		When I press the 1. textbox
-		And I write "Test"
-		Then no errors occurred
+		When I write "Test" into the 1. textbox
+		Then the value of the 1. textbox is "Test"
+		And no errors occurred

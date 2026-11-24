@@ -2,20 +2,16 @@
 @smoke
 Feature: Sample sap.m/ObjectStatus
 
-	Scenario: sap.m/ObjectStatus opens and shows its controls
+	Scenario: sap.m/ObjectStatus shows its controls and reacts
 		Given I open the site "sap.m/ObjectStatus"
 		Then I should see the button "Product status: Damaged Invalid entry"
 		And I should see the button "Test: Invalid entry"
 		And I should see the button "Currently closed (click) Informative entry"
 		And I should see the row "Product status"
-		And no errors occurred
-
-	Scenario: sap.m/ObjectStatus reacts to press the button 'Product status: Damaged Invalid entry'
-		Given I open the site "sap.m/ObjectStatus"
 		When I press the button "Product status: Damaged Invalid entry"
 		Then no errors occurred
 
-	Scenario: sap.m/ObjectStatus reacts to press the 1. row
+	Scenario: sap.m/ObjectStatus: press the 1. row
 		Given I open the site "sap.m/ObjectStatus"
 		When I press the 1. row
 		Then no errors occurred

@@ -2,13 +2,10 @@
 @smoke
 Feature: Sample sap.m/StandardListItemNavigated
 
-	Scenario: sap.m/StandardListItemNavigated opens and shows its controls
+	Scenario: sap.m/StandardListItemNavigated shows its controls and reacts
 		Given I open the site "sap.m/StandardListItemNavigated"
 		Then I should see the title "Products (Click on an item to set as navigated)"
 		And I should see the row "Astro Laptop 1516"
-		And no errors occurred
-
-	Scenario: sap.m/StandardListItemNavigated reacts to press the 1. row
-		Given I open the site "sap.m/StandardListItemNavigated"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

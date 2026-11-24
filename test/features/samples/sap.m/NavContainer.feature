@@ -2,21 +2,17 @@
 @smoke
 Feature: Sample sap.m/NavContainer
 
-	Scenario: sap.m/NavContainer opens and shows its controls
+	Scenario: sap.m/NavContainer shows its controls and reacts
 		Given I open the site "sap.m/NavContainer"
 		Then I should see the title "Page 1" at the "page header"
 		And I should see the button "Action 1" at the "page footer"
 		And I should see the button "To 1"
 		And I should see the button "To 2"
-		And no errors occurred
-
-	Scenario: sap.m/NavContainer reacts to press the button 'Action 1' at the 'page footer'
-		Given I open the site "sap.m/NavContainer"
 		When I press the button "Action 1" at the "page footer"
 		Then no errors occurred
 
-	Scenario: sap.m/NavContainer reacts to press the 1. combobox
+	Scenario: sap.m/NavContainer: select 'Base slide animation' in the 1. combobox
 		Given I open the site "sap.m/NavContainer"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
+		When I select "Base slide animation" in the 1. combobox
+		Then the value of the 1. combobox is "Base slide animation"
+		And no errors occurred

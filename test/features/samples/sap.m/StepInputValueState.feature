@@ -2,7 +2,8 @@
 @smoke
 Feature: Sample sap.m/StepInputValueState
 
-	Scenario: sap.m/StepInputValueState opens and shows its controls
+	Scenario: sap.m/StepInputValueState shows its controls and reacts
 		Given I open the site "sap.m/StepInputValueState"
 		Then I should see the input "StepInput with valueState None"
-		And no errors occurred
+		When I write "Test" into the input "StepInput with valueState None"
+		Then no errors occurred

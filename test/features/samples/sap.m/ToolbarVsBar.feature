@@ -2,14 +2,10 @@
 @smoke
 Feature: Sample sap.m/ToolbarVsBar
 
-	Scenario: sap.m/ToolbarVsBar opens and shows its controls
+	Scenario: sap.m/ToolbarVsBar shows its controls and reacts
 		Given I open the site "sap.m/ToolbarVsBar"
 		Then I should see the title "Bar can center a Title." at the "page header"
 		And I should see the button "action" at the "page header"
 		And I should see the button "Edit"
-		And no errors occurred
-
-	Scenario: sap.m/ToolbarVsBar reacts to press the button 'action' at the 'page header'
-		Given I open the site "sap.m/ToolbarVsBar"
 		When I press the button "action" at the "page header"
 		Then no errors occurred

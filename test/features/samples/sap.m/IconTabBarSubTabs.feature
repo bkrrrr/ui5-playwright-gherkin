@@ -2,11 +2,11 @@
 @smoke
 Feature: Sample sap.m/IconTabBarSubTabs
 
-	Scenario: sap.m/IconTabBarSubTabs opens and shows its controls
-		Given I open the site "sap.m/IconTabBarSubTabs"
-		Then no errors occurred
-
-	Scenario: sap.m/IconTabBarSubTabs reacts to press the 1. tab
+	Scenario: sap.m/IconTabBarSubTabs shows its controls and reacts
 		Given I open the site "sap.m/IconTabBarSubTabs"
 		When I press the 1. tab
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And I expect that the 1. tab is "selected"
+		And no errors occurred

@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.ui.unified/MenuItemEventing
 
-	Scenario: sap.ui.unified/MenuItemEventing opens and shows its controls
+	Scenario: sap.ui.unified/MenuItemEventing shows its controls and reacts
 		Given I open the site "sap.ui.unified/MenuItemEventing"
 		Then I should see the button "Open Menu"
-		And no errors occurred
-
-	Scenario: sap.ui.unified/MenuItemEventing reacts to press the button 'Open Menu'
-		Given I open the site "sap.ui.unified/MenuItemEventing"
 		When I press the button "Open Menu"
 		Then no errors occurred

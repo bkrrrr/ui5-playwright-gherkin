@@ -2,18 +2,17 @@
 @smoke
 Feature: Sample sap.f/AvatarGroup
 
-	Scenario: sap.f/AvatarGroup opens and shows its controls
+	Scenario: sap.f/AvatarGroup shows its controls and reacts
 		Given I open the site "sap.f/AvatarGroup"
 		Then I should see the slider "Slider Handle"
-		And no errors occurred
-
-	Scenario: sap.f/AvatarGroup reacts to press the 1. slider
-		Given I open the site "sap.f/AvatarGroup"
-		When I press the 1. slider
+		When I press the slider "Slider Handle"
 		And I press "ArrowRight" key
 		Then no errors occurred
 
-	Scenario: sap.f/AvatarGroup reacts to press the 1. button
+	Scenario: sap.f/AvatarGroup: press the 1. button
 		Given I open the site "sap.f/AvatarGroup"
 		When I press the 1. button
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

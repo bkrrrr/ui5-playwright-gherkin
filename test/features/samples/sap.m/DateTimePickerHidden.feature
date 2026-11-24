@@ -2,18 +2,20 @@
 @smoke
 Feature: Sample sap.m/DateTimePickerHidden
 
-	Scenario: sap.m/DateTimePickerHidden opens and shows its controls
+	Scenario: sap.m/DateTimePickerHidden shows its controls and reacts
 		Given I open the site "sap.m/DateTimePickerHidden"
 		Then I should see the title "Open Date Time Picker by Another Control"
 		And I should see the link "Open Date Time Picker"
+		When I press the link "Open Date Time Picker"
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
 		And no errors occurred
 
-	Scenario: sap.m/DateTimePickerHidden reacts to press the link 'Open Date Time Picker'
-		Given I open the site "sap.m/DateTimePickerHidden"
-		When I press the link "Open Date Time Picker"
-		Then no errors occurred
-
-	Scenario: sap.m/DateTimePickerHidden reacts to press the 1. button
+	Scenario: sap.m/DateTimePickerHidden: press the 1. button
 		Given I open the site "sap.m/DateTimePickerHidden"
 		When I press the 1. button
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

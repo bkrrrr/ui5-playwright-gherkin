@@ -2,23 +2,20 @@
 @smoke
 Feature: Sample sap.m/ExpandableText
 
-	Scenario: sap.m/ExpandableText opens and shows its controls
+	Scenario: sap.m/ExpandableText shows its controls and reacts
 		Given I open the site "sap.m/ExpandableText"
 		Then I should see the checkbox "Select All"
 		And I should see the row "Product 1"
+		When I press the checkbox "Select All"
+		Then I expect that the checkbox "Select All" is "checked"
 		And no errors occurred
 
-	Scenario: sap.m/ExpandableText reacts to press the 1. row
+	Scenario: sap.m/ExpandableText: press the 1. row
 		Given I open the site "sap.m/ExpandableText"
 		When I press the 1. row
 		Then no errors occurred
 
-	Scenario: sap.m/ExpandableText reacts to press the 1. checkbox
-		Given I open the site "sap.m/ExpandableText"
-		When I press the 1. checkbox
-		Then no errors occurred
-
-	Scenario: sap.m/ExpandableText reacts to press the 1. button
+	Scenario: sap.m/ExpandableText: press the 1. button
 		Given I open the site "sap.m/ExpandableText"
 		When I press the 1. button
 		Then no errors occurred

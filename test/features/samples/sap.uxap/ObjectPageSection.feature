@@ -2,14 +2,11 @@
 @smoke
 Feature: Sample sap.uxap/ObjectPageSection
 
-	Scenario: sap.uxap/ObjectPageSection opens and shows its controls
+	Scenario: sap.uxap/ObjectPageSection shows its controls and reacts
 		Given I open the site "sap.uxap/ObjectPageSection"
 		Then I should see the title "Section sample" at the "page header"
 		And I should see the tab "Section 1"
 		And I should see the tab "Section 3"
+		When I press the tab "Section 3"
+		Then I expect that the tab "Section 3" is "selected"
 		And no errors occurred
-
-	Scenario: sap.uxap/ObjectPageSection reacts to press the tab 'Section 1'
-		Given I open the site "sap.uxap/ObjectPageSection"
-		When I press the tab "Section 1"
-		Then no errors occurred

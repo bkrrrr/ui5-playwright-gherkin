@@ -2,19 +2,15 @@
 @smoke
 Feature: Sample sap.ui.table/MultiHeader
 
-	Scenario: sap.ui.table/MultiHeader opens and shows its controls
+	Scenario: sap.ui.table/MultiHeader shows its controls and reacts
 		Given I open the site "sap.ui.table/MultiHeader"
 		Then I should see the title "Contacts"
 		And I should see the row "Titanium"
-		And no errors occurred
-
-	Scenario: sap.ui.table/MultiHeader reacts to press the 1. row
-		Given I open the site "sap.ui.table/MultiHeader"
 		When I press the 1. row
 		Then no errors occurred
 
-	Scenario: sap.ui.table/MultiHeader reacts to press the 1. textbox
+	Scenario: sap.ui.table/MultiHeader: write 'Test' into the 1. textbox
 		Given I open the site "sap.ui.table/MultiHeader"
-		When I press the 1. textbox
-		And I write "Test"
-		Then no errors occurred
+		When I write "Test" into the 1. textbox
+		Then the value of the 1. textbox is "Test"
+		And no errors occurred

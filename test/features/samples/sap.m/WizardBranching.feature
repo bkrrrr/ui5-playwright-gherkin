@@ -2,20 +2,17 @@
 @smoke
 Feature: Sample sap.m/WizardBranching
 
-	Scenario: sap.m/WizardBranching opens and shows its controls
+	Scenario: sap.m/WizardBranching shows its controls and reacts
 		Given I open the site "sap.m/WizardBranching"
 		Then I should see the title "Shopping cart contents"
 		And I should see the button "Step 2"
 		And I should see the button "Cancel" at the "page footer"
 		And I should see the row "Shopping cart contents"
-		And no errors occurred
-
-	Scenario: sap.m/WizardBranching reacts to press the button 'Step 2'
-		Given I open the site "sap.m/WizardBranching"
 		When I press the button "Step 2"
 		Then no errors occurred
 
-	Scenario: sap.m/WizardBranching reacts to press the 1. row
+	Scenario: sap.m/WizardBranching: press the 1. row
 		Given I open the site "sap.m/WizardBranching"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

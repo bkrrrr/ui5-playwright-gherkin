@@ -2,13 +2,10 @@
 @smoke
 Feature: Sample sap.m/IconTabBarInlineMode
 
-	Scenario: sap.m/IconTabBarInlineMode opens and shows its controls
+	Scenario: sap.m/IconTabBarInlineMode shows its controls and reacts
 		Given I open the site "sap.m/IconTabBarInlineMode"
 		Then I should see the tab "Info (3)"
 		And I should see the tab "Attachments (4321)"
+		When I press the tab "Attachments (4321)"
+		Then I expect that the tab "Attachments (4321)" is "selected"
 		And no errors occurred
-
-	Scenario: sap.m/IconTabBarInlineMode reacts to press the tab 'Info (3)'
-		Given I open the site "sap.m/IconTabBarInlineMode"
-		When I press the tab "Info (3)"
-		Then no errors occurred

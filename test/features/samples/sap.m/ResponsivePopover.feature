@@ -2,13 +2,12 @@
 @smoke
 Feature: Sample sap.m/ResponsivePopover
 
-	Scenario: sap.m/ResponsivePopover opens and shows its controls
+	Scenario: sap.m/ResponsivePopover shows its controls and reacts
 		Given I open the site "sap.m/ResponsivePopover"
 		Then I should see the button "Show Dialog (phone) or Popover (Other)"
 		And I should see the button "Popover with Custom Footer"
-		And no errors occurred
-
-	Scenario: sap.m/ResponsivePopover reacts to press the button 'Show Dialog (phone) or Popover (Other)'
-		Given I open the site "sap.m/ResponsivePopover"
 		When I press the button "Show Dialog (phone) or Popover (Other)"
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

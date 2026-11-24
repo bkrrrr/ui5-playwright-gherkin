@@ -2,21 +2,18 @@
 @smoke
 Feature: Sample sap.uxap/ObjectPageSubSectionSized
 
-	Scenario: sap.uxap/ObjectPageSubSectionSized opens and shows its controls
+	Scenario: sap.uxap/ObjectPageSubSectionSized shows its controls and reacts
 		Given I open the site "sap.uxap/ObjectPageSubSectionSized"
 		Then I should see the title "Subsection with blocks using column layout" at the "page header"
 		And I should see the button "Use Title on the Left" at the "page header"
 		And I should see the button "Use Two Columns Mode" at the "page header"
 		And I should see the tab "2 blocks"
 		And I should see the tab "3 blocks"
-		And no errors occurred
-
-	Scenario: sap.uxap/ObjectPageSubSectionSized reacts to press the button 'Use Title on the Left' at the 'page header'
-		Given I open the site "sap.uxap/ObjectPageSubSectionSized"
 		When I press the button "Use Title on the Left" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageSubSectionSized reacts to press the tab '2 blocks'
+	Scenario: sap.uxap/ObjectPageSubSectionSized: press the tab '3 blocks'
 		Given I open the site "sap.uxap/ObjectPageSubSectionSized"
-		When I press the tab "2 blocks"
-		Then no errors occurred
+		When I press the tab "3 blocks"
+		Then I expect that the tab "3 blocks" is "selected"
+		And no errors occurred

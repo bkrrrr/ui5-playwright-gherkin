@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.ui.layout/ProductHomeLayout
 
-	Scenario: sap.ui.layout/ProductHomeLayout opens and shows its controls
+	Scenario: sap.ui.layout/ProductHomeLayout shows its controls and reacts
 		Given I open the site "sap.ui.layout/ProductHomeLayout"
 		Then I should see the button "Search" at the "page header"
 		And I should see the button "bell" at the "page header"
@@ -10,19 +10,15 @@ Feature: Sample sap.ui.layout/ProductHomeLayout
 		And I should see the title "Recently Used"
 		And I should see the link "Create Application"
 		And I should see the row "Applications"
-		And no errors occurred
-
-	Scenario: sap.ui.layout/ProductHomeLayout reacts to press the button 'Search' at the 'page header'
-		Given I open the site "sap.ui.layout/ProductHomeLayout"
 		When I press the button "Search" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.ui.layout/ProductHomeLayout reacts to press the link 'Create Application'
+	Scenario: sap.ui.layout/ProductHomeLayout: press the link 'Create Application'
 		Given I open the site "sap.ui.layout/ProductHomeLayout"
 		When I press the link "Create Application"
 		Then no errors occurred
 
-	Scenario: sap.ui.layout/ProductHomeLayout reacts to press the 1. row
+	Scenario: sap.ui.layout/ProductHomeLayout: press the 1. row
 		Given I open the site "sap.ui.layout/ProductHomeLayout"
 		When I press the 1. row
 		Then no errors occurred

@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.ui.layout/GridData
 
-	Scenario: sap.ui.layout/GridData opens and shows its controls
+	Scenario: sap.ui.layout/GridData shows its controls and reacts
 		Given I open the site "sap.ui.layout/GridData"
 		Then I should see the title "Individual span sizing"
-		And no errors occurred
-
-	Scenario: sap.ui.layout/GridData reacts to press the 1. slider
-		Given I open the site "sap.ui.layout/GridData"
 		When I press the 1. slider
 		And I press "ArrowRight" key
 		Then no errors occurred

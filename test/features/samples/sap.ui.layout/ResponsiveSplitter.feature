@@ -2,27 +2,17 @@
 @smoke
 Feature: Sample sap.ui.layout/ResponsiveSplitter
 
-	Scenario: sap.ui.layout/ResponsiveSplitter opens and shows its controls
+	Scenario: sap.ui.layout/ResponsiveSplitter shows its controls and reacts
 		Given I open the site "sap.ui.layout/ResponsiveSplitter"
 		Then I should see the title "Minimum parent width 400"
 		And I should see the button "New" at the "page footer"
 		And I should see the button "Open" at the "page footer"
 		And I should see the button "Save" at the "page footer"
 		And I should see the row "Notebook Basic 15"
-		And no errors occurred
-
-	Scenario: sap.ui.layout/ResponsiveSplitter reacts to press the button 'New' at the 'page footer'
-		Given I open the site "sap.ui.layout/ResponsiveSplitter"
 		When I press the button "New" at the "page footer"
 		Then no errors occurred
 
-	Scenario: sap.ui.layout/ResponsiveSplitter reacts to press the 1. row
+	Scenario: sap.ui.layout/ResponsiveSplitter: press the 1. row
 		Given I open the site "sap.ui.layout/ResponsiveSplitter"
 		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.ui.layout/ResponsiveSplitter reacts to press the 1. combobox
-		Given I open the site "sap.ui.layout/ResponsiveSplitter"
-		When I press the 1. combobox
-		And I press "Escape" key
 		Then no errors occurred

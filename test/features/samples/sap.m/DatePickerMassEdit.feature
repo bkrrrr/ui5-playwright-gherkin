@@ -2,26 +2,23 @@
 @smoke
 Feature: Sample sap.m/DatePickerMassEdit
 
-	Scenario: sap.m/DatePickerMassEdit opens and shows its controls
+	Scenario: sap.m/DatePickerMassEdit shows its controls and reacts
 		Given I open the site "sap.m/DatePickerMassEdit"
 		Then I should see the title "Products"
 		And I expect that the button "Change Dates" is "disabled"
 		And I should see the checkbox "Select All"
 		And I should see the row "Notebook Basic 15"
+		When I press the checkbox "Select All"
+		Then I expect that the checkbox "Select All" is "checked"
 		And no errors occurred
 
-	Scenario: sap.m/DatePickerMassEdit reacts to press the 1. row
+	Scenario: sap.m/DatePickerMassEdit: press the 1. row
 		Given I open the site "sap.m/DatePickerMassEdit"
 		When I press the 1. row
 		Then no errors occurred
 
-	Scenario: sap.m/DatePickerMassEdit reacts to press the 1. textbox
+	Scenario: sap.m/DatePickerMassEdit: write 'Test' into the 1. textbox
 		Given I open the site "sap.m/DatePickerMassEdit"
-		When I press the 1. textbox
-		And I write "Test"
-		Then no errors occurred
-
-	Scenario: sap.m/DatePickerMassEdit reacts to press the 1. checkbox
-		Given I open the site "sap.m/DatePickerMassEdit"
-		When I press the 1. checkbox
-		Then no errors occurred
+		When I write "Test" into the 1. textbox
+		Then the value of the 1. textbox is "Test"
+		And no errors occurred

@@ -2,26 +2,22 @@
 @smoke
 Feature: Sample sap.m/ToolbarShrinkable
 
-	Scenario: sap.m/ToolbarShrinkable opens and shows its controls
+	Scenario: sap.m/ToolbarShrinkable shows its controls and reacts
 		Given I open the site "sap.m/ToolbarShrinkable"
 		Then I should see the slider "Slider Handle"
 		And I should see the button "Non-shrinkable button"
 		And I should see the input "My width is 100%, so I should shrink."
-		And no errors occurred
+		When I press the slider "Slider Handle"
+		And I press "ArrowRight" key
+		Then no errors occurred
 
-	Scenario: sap.m/ToolbarShrinkable reacts to press the button 'Non-shrinkable button'
+	Scenario: sap.m/ToolbarShrinkable: press the button 'Non-shrinkable button'
 		Given I open the site "sap.m/ToolbarShrinkable"
 		When I press the button "Non-shrinkable button"
 		Then no errors occurred
 
-	Scenario: sap.m/ToolbarShrinkable reacts to press the 1. searchbox
+	Scenario: sap.m/ToolbarShrinkable: write 'Test' into the input 'My width is 100%, so I should shrink.'
 		Given I open the site "sap.m/ToolbarShrinkable"
-		When I press the 1. searchbox
-		And I write "Test"
-		Then no errors occurred
-
-	Scenario: sap.m/ToolbarShrinkable reacts to press the 1. slider
-		Given I open the site "sap.m/ToolbarShrinkable"
-		When I press the 1. slider
-		And I press "ArrowRight" key
-		Then no errors occurred
+		When I write "Test" into the input "My width is 100%, so I should shrink."
+		Then the value of the input "My width is 100%, so I should shrink." is "Test"
+		And no errors occurred

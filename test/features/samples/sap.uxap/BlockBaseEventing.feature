@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.uxap/BlockBaseEventing
 
-	Scenario: sap.uxap/BlockBaseEventing opens and shows its controls
+	Scenario: sap.uxap/BlockBaseEventing shows its controls and reacts
 		Given I open the site "sap.uxap/BlockBaseEventing"
 		Then I should see the title "Eventing Blocks" at the "page header"
 		And I should see the button "press me to fire an event"
-		And no errors occurred
-
-	Scenario: sap.uxap/BlockBaseEventing reacts to press the button 'press me to fire an event'
-		Given I open the site "sap.uxap/BlockBaseEventing"
 		When I press the button "press me to fire an event"
 		Then no errors occurred

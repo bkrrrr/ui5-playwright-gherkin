@@ -2,14 +2,10 @@
 @smoke
 Feature: Sample sap.m/MenuButton
 
-	Scenario: sap.m/MenuButton opens and shows its controls
+	Scenario: sap.m/MenuButton shows its controls and reacts
 		Given I open the site "sap.m/MenuButton"
 		Then I should see the button "Accept"
 		And I should see the button "File Menu "
 		And I should see the button "Calculator "
-		And no errors occurred
-
-	Scenario: sap.m/MenuButton reacts to press the button 'Accept'
-		Given I open the site "sap.m/MenuButton"
 		When I press the button "Accept"
 		Then no errors occurred

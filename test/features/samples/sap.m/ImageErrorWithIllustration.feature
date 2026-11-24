@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.m/ImageErrorWithIllustration
 
-	Scenario: sap.m/ImageErrorWithIllustration opens and shows its controls
+	Scenario: sap.m/ImageErrorWithIllustration shows its controls and reacts
 		Given I open the site "sap.m/ImageErrorWithIllustration"
 		Then I should see the button "Set wrong src"
-		And no errors occurred
-
-	Scenario: sap.m/ImageErrorWithIllustration reacts to press the button 'Set wrong src'
-		Given I open the site "sap.m/ImageErrorWithIllustration"
 		When I press the button "Set wrong src"
 		Then no errors occurred

@@ -2,14 +2,10 @@
 @smoke
 Feature: Sample sap.m/PDFViewerMultiple
 
-	Scenario: sap.m/PDFViewerMultiple opens and shows its controls
+	Scenario: sap.m/PDFViewerMultiple shows its controls and reacts
 		Given I open the site "sap.m/PDFViewerMultiple"
 		Then I should see the button "Correctly Displayed"
 		And I should see the button "Loading Error"
 		And I should see the title "My Title 1"
-		And no errors occurred
-
-	Scenario: sap.m/PDFViewerMultiple reacts to press the button 'Correctly Displayed'
-		Given I open the site "sap.m/PDFViewerMultiple"
 		When I press the button "Correctly Displayed"
 		Then no errors occurred

@@ -2,19 +2,16 @@
 @smoke
 Feature: Sample sap.ui.unified/CalendarMinMax
 
-	Scenario: sap.ui.unified/CalendarMinMax opens and shows its controls
+	Scenario: sap.ui.unified/CalendarMinMax shows its controls and reacts
 		Given I open the site "sap.ui.unified/CalendarMinMax"
 		Then I should see the button "Previous Month"
 		And I should see the button "Year 2026"
 		And I should see the button "Next Month"
-		And no errors occurred
-
-	Scenario: sap.ui.unified/CalendarMinMax reacts to press the button 'Previous Month'
-		Given I open the site "sap.ui.unified/CalendarMinMax"
 		When I press the button "Previous Month"
 		Then no errors occurred
 
-	Scenario: sap.ui.unified/CalendarMinMax reacts to press the 1. switch
+	Scenario: sap.ui.unified/CalendarMinMax: press the 1. switch
 		Given I open the site "sap.ui.unified/CalendarMinMax"
 		When I press the 1. switch
-		Then no errors occurred
+		Then I expect that the 1. switch is "off"
+		And no errors occurred

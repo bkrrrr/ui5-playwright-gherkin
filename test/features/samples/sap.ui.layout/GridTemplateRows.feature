@@ -2,21 +2,17 @@
 @smoke
 Feature: Sample sap.ui.layout/GridTemplateRows
 
-	Scenario: sap.ui.layout/GridTemplateRows opens and shows its controls
+	Scenario: sap.ui.layout/GridTemplateRows shows its controls and reacts
 		Given I open the site "sap.ui.layout/GridTemplateRows"
 		Then I should see the slider "Slider Handle"
 		And I should see the title "Properties gridTemplateRows and gridTemplateColumns example"
 		And I should see the input "Change the value of Rows Template"
-		And no errors occurred
-
-	Scenario: sap.ui.layout/GridTemplateRows reacts to press the 1. combobox
-		Given I open the site "sap.ui.layout/GridTemplateRows"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
-
-	Scenario: sap.ui.layout/GridTemplateRows reacts to press the 1. slider
-		Given I open the site "sap.ui.layout/GridTemplateRows"
-		When I press the 1. slider
+		When I press the slider "Slider Handle"
 		And I press "ArrowRight" key
 		Then no errors occurred
+
+	Scenario: sap.ui.layout/GridTemplateRows: select '1fr 3fr 1fr' in the input 'Change the value of Rows Template'
+		Given I open the site "sap.ui.layout/GridTemplateRows"
+		When I select "1fr 3fr 1fr" in the input "Change the value of Rows Template"
+		Then the value of the input "Change the value of Rows Template" is "1fr 3fr 1fr"
+		And no errors occurred

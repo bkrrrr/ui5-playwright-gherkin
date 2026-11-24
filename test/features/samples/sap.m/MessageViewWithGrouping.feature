@@ -2,12 +2,11 @@
 @smoke
 Feature: Sample sap.m/MessageViewWithGrouping
 
-	Scenario: sap.m/MessageViewWithGrouping opens and shows its controls
+	Scenario: sap.m/MessageViewWithGrouping shows its controls and reacts
 		Given I open the site "sap.m/MessageViewWithGrouping"
 		Then I should see the button "5" at the "page footer"
-		And no errors occurred
-
-	Scenario: sap.m/MessageViewWithGrouping reacts to press the button '5' at the 'page footer'
-		Given I open the site "sap.m/MessageViewWithGrouping"
 		When I press the button "5" at the "page footer"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

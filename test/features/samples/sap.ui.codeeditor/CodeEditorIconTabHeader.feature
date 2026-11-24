@@ -2,19 +2,17 @@
 @smoke
 Feature: Sample sap.ui.codeeditor/CodeEditorIconTabHeader
 
-	Scenario: sap.ui.codeeditor/CodeEditorIconTabHeader opens and shows its controls
+	Scenario: sap.ui.codeeditor/CodeEditorIconTabHeader shows its controls and reacts
 		Given I open the site "sap.ui.codeeditor/CodeEditorIconTabHeader"
 		Then I should see the tab "A"
 		And I should see the tab "B"
 		And I should see the input "Cursor at row 1"
+		When I press the tab "A"
+		Then I expect that the tab "A" is "selected"
 		And no errors occurred
 
-	Scenario: sap.ui.codeeditor/CodeEditorIconTabHeader reacts to press the tab 'A'
+	Scenario: sap.ui.codeeditor/CodeEditorIconTabHeader: write 'Test' into the input 'Cursor at row 1'
 		Given I open the site "sap.ui.codeeditor/CodeEditorIconTabHeader"
-		When I press the tab "A"
-		Then no errors occurred
-
-	Scenario: sap.ui.codeeditor/CodeEditorIconTabHeader reacts to write 'Test' into 'Cursor at row 1'
-		Given I open the site "sap.ui.codeeditor/CodeEditorIconTabHeader"
-		When I write "Test" into "Cursor at row 1"
-		Then no errors occurred
+		When I write "Test" into the input "Cursor at row 1"
+		Then the value of the input "Cursor at row 1" is "Test"
+		And no errors occurred

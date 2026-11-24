@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.ui.layout/GridXL
 
-	Scenario: sap.ui.layout/GridXL opens and shows its controls
+	Scenario: sap.ui.layout/GridXL shows its controls
 		Given I open the site "sap.ui.layout/GridXL"
 		Then I should see the title "Demo App"
 		And no errors occurred

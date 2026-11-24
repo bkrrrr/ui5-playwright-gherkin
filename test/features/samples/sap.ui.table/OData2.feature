@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.ui.table/OData2
 
-	Scenario: sap.ui.table/OData2 opens and shows its controls
+	Scenario: sap.ui.table/OData2 shows its controls and reacts
 		Given I open the site "sap.ui.table/OData2"
 		Then I should see the title "Products"
-		And no errors occurred
-
-	Scenario: sap.ui.table/OData2 reacts to press the 1. row
-		Given I open the site "sap.ui.table/OData2"
 		When I press the 1. row
 		Then no errors occurred

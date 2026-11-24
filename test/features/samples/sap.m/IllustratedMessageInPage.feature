@@ -2,27 +2,24 @@
 @smoke
 Feature: Sample sap.m/IllustratedMessageInPage
 
-	Scenario: sap.m/IllustratedMessageInPage opens and shows its controls
+	Scenario: sap.m/IllustratedMessageInPage shows its controls and reacts
 		Given I open the site "sap.m/IllustratedMessageInPage"
 		Then I should see the switch "Enable Vertical Responsiveness"
 		And I should see the input "Illustration Size"
 		And I should see the title "Great job!"
 		And I should see the button "Action (optional)"
 		And I should see the button "File "
+		When I press the switch "Enable Vertical Responsiveness"
+		Then I expect that the switch "Enable Vertical Responsiveness" is "on"
 		And no errors occurred
 
-	Scenario: sap.m/IllustratedMessageInPage reacts to press the button 'Action (optional)'
+	Scenario: sap.m/IllustratedMessageInPage: select 'Base' in the input 'Illustration Size'
+		Given I open the site "sap.m/IllustratedMessageInPage"
+		When I select "Base" in the input "Illustration Size"
+		Then the value of the input "Illustration Size" is "Base"
+		And no errors occurred
+
+	Scenario: sap.m/IllustratedMessageInPage: press the button 'Action (optional)'
 		Given I open the site "sap.m/IllustratedMessageInPage"
 		When I press the button "Action (optional)"
-		Then no errors occurred
-
-	Scenario: sap.m/IllustratedMessageInPage reacts to press the 1. combobox
-		Given I open the site "sap.m/IllustratedMessageInPage"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
-
-	Scenario: sap.m/IllustratedMessageInPage reacts to press the 1. switch
-		Given I open the site "sap.m/IllustratedMessageInPage"
-		When I press the 1. switch
 		Then no errors occurred

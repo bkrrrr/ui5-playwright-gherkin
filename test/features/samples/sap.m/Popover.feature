@@ -2,13 +2,12 @@
 @smoke
 Feature: Sample sap.m/Popover
 
-	Scenario: sap.m/Popover opens and shows its controls
+	Scenario: sap.m/Popover shows its controls and reacts
 		Given I open the site "sap.m/Popover"
 		Then I should see the button "Show Popover"
 		And I should see the button "Show Resizable Popover"
-		And no errors occurred
-
-	Scenario: sap.m/Popover reacts to press the button 'Show Popover'
-		Given I open the site "sap.m/Popover"
 		When I press the button "Show Popover"
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

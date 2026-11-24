@@ -2,14 +2,10 @@
 @smoke
 Feature: Sample sap.m/AvatarValueState
 
-	Scenario: sap.m/AvatarValueState opens and shows its controls
+	Scenario: sap.m/AvatarValueState shows its controls and reacts
 		Given I open the site "sap.m/AvatarValueState"
 		Then I should see the button "Avatar Sabine Mayer"
 		And I should see the button "Avatar Julie Armstrong"
 		And I should see the button "Avatar Camera JD"
-		And no errors occurred
-
-	Scenario: sap.m/AvatarValueState reacts to press the button 'Avatar Sabine Mayer'
-		Given I open the site "sap.m/AvatarValueState"
 		When I press the button "Avatar Sabine Mayer"
 		Then no errors occurred

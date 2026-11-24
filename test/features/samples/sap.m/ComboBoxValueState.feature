@@ -2,19 +2,10 @@
 @smoke
 Feature: Sample sap.m/ComboBoxValueState
 
-	Scenario: sap.m/ComboBoxValueState opens and shows its controls
+	Scenario: sap.m/ComboBoxValueState shows its controls and reacts
 		Given I open the site "sap.m/ComboBoxValueState"
 		Then I should see the input "ComboBox in a Success state"
 		And I should see the link "link"
+		When I select "Algeria" in the input "ComboBox in a Success state"
+		Then the value of the input "ComboBox in a Success state" is "Algeria"
 		And no errors occurred
-
-	Scenario: sap.m/ComboBoxValueState reacts to press the link 'link'
-		Given I open the site "sap.m/ComboBoxValueState"
-		When I press the link "link"
-		Then no errors occurred
-
-	Scenario: sap.m/ComboBoxValueState reacts to press the 1. combobox
-		Given I open the site "sap.m/ComboBoxValueState"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred

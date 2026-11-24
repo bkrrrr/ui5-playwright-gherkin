@@ -2,20 +2,17 @@
 @smoke
 Feature: Sample sap.m/IconTabBarProcess
 
-	Scenario: sap.m/IconTabBarProcess opens and shows its controls
+	Scenario: sap.m/IconTabBarProcess shows its controls and reacts
 		Given I open the site "sap.m/IconTabBarProcess"
 		Then I should see the tab "53 of 123 Confirm Ok  Positive"
 		And I should see the tab "51 of 123 Check Heavys  Critical"
 		And I should see the title "Products"
 		And I should see the row "HT-2001"
+		When I press the tab "51 of 123 Check Heavys  Critical"
+		Then I expect that the tab "51 of 123 Check Heavys  Critical" is "selected"
 		And no errors occurred
 
-	Scenario: sap.m/IconTabBarProcess reacts to press the tab '53 of 123 Confirm Ok  Positive'
-		Given I open the site "sap.m/IconTabBarProcess"
-		When I press the tab "53 of 123 Confirm Ok  Positive"
-		Then no errors occurred
-
-	Scenario: sap.m/IconTabBarProcess reacts to press the 1. row
+	Scenario: sap.m/IconTabBarProcess: press the 1. row
 		Given I open the site "sap.m/IconTabBarProcess"
 		When I press the 1. row
 		Then no errors occurred

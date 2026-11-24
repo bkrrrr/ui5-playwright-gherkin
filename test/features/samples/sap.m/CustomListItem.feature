@@ -2,24 +2,23 @@
 @smoke
 Feature: Sample sap.m/CustomListItem
 
-	Scenario: sap.m/CustomListItem opens and shows its controls
+	Scenario: sap.m/CustomListItem shows its controls and reacts
 		Given I open the site "sap.m/CustomListItem"
 		Then I should see the title "Custom Content"
 		And I should see the link "Notebook Basic 15"
 		And I should see the row "Notebook Basic 15"
+		When I press the link "Notebook Basic 15"
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
 		And no errors occurred
 
-	Scenario: sap.m/CustomListItem reacts to press the link 'Notebook Basic 15'
-		Given I open the site "sap.m/CustomListItem"
-		When I press the link "Notebook Basic 15"
-		Then no errors occurred
-
-	Scenario: sap.m/CustomListItem reacts to press the 1. row
+	Scenario: sap.m/CustomListItem: press the 1. row
 		Given I open the site "sap.m/CustomListItem"
 		When I press the 1. row
 		Then no errors occurred
 
-	Scenario: sap.m/CustomListItem reacts to press the 1. button
+	Scenario: sap.m/CustomListItem: press the 1. button
 		Given I open the site "sap.m/CustomListItem"
 		When I press the 1. button
 		Then no errors occurred

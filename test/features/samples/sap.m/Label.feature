@@ -2,13 +2,10 @@
 @smoke
 Feature: Sample sap.m/Label
 
-	Scenario: sap.m/Label opens and shows its controls
+	Scenario: sap.m/Label shows its controls and reacts
 		Given I open the site "sap.m/Label"
 		Then I should see the input "Label A (required)"
 		And I should see the input "Label B (bold)"
+		When I write "Test" into the input "Label A (required)"
+		Then the value of the input "Label A (required)" is "Test"
 		And no errors occurred
-
-	Scenario: sap.m/Label reacts to write 'Test' into 'Label A (required)'
-		Given I open the site "sap.m/Label"
-		When I write "Test" into "Label A (required)"
-		Then no errors occurred

@@ -2,20 +2,16 @@
 @smoke
 Feature: Sample sap.f/GridListBasic
 
-	Scenario: sap.f/GridListBasic opens and shows its controls
+	Scenario: sap.f/GridListBasic shows its controls and reacts
 		Given I open the site "sap.f/GridListBasic"
 		Then I should see the slider "Slider Handle"
 		And I should see the title "GridList with default grid layout"
 		And I should see the row "Grid item title 1"
-		And no errors occurred
-
-	Scenario: sap.f/GridListBasic reacts to press the 1. row
-		Given I open the site "sap.f/GridListBasic"
-		When I press the 1. row
+		When I press the slider "Slider Handle"
+		And I press "ArrowRight" key
 		Then no errors occurred
 
-	Scenario: sap.f/GridListBasic reacts to press the 1. slider
+	Scenario: sap.f/GridListBasic: press the 1. row
 		Given I open the site "sap.f/GridListBasic"
-		When I press the 1. slider
-		And I press "ArrowRight" key
+		When I press the 1. row
 		Then no errors occurred

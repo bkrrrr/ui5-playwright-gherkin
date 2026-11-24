@@ -2,19 +2,15 @@
 @smoke
 Feature: Sample sap.f/GridContainersNavigation
 
-	Scenario: sap.f/GridContainersNavigation opens and shows its controls
+	Scenario: sap.f/GridContainersNavigation shows its controls and reacts
 		Given I open the site "sap.f/GridContainersNavigation"
 		Then I should see the button "Reveal Grids"
 		And I should see the title "Group 1"
 		And I should see the row "Cumulative Totals"
-		And no errors occurred
-
-	Scenario: sap.f/GridContainersNavigation reacts to press the button 'Reveal Grids'
-		Given I open the site "sap.f/GridContainersNavigation"
 		When I press the button "Reveal Grids"
 		Then no errors occurred
 
-	Scenario: sap.f/GridContainersNavigation reacts to press the 1. row
+	Scenario: sap.f/GridContainersNavigation: press the 1. row
 		Given I open the site "sap.f/GridContainersNavigation"
 		When I press the 1. row
 		Then no errors occurred

@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.ui.table/Aggregations
 
-	Scenario: sap.ui.table/Aggregations opens and shows its controls
+	Scenario: sap.ui.table/Aggregations shows its controls and reacts
 		Given I open the site "sap.ui.table/Aggregations"
 		Then I should see the title "Shopping Portal"
 		And I should see the input "Filter"
@@ -10,20 +10,19 @@ Feature: Sample sap.ui.table/Aggregations
 		And I should see the button "SupplierName"
 		And I should see the button "Reset Filter"
 		And I should see the row "Notebook Basic 15"
+		When I write "Test" into the input "Filter"
+		Then the value of the input "Filter" is "Test"
 		And no errors occurred
 
-	Scenario: sap.ui.table/Aggregations reacts to press the button 'Category'
+	Scenario: sap.ui.table/Aggregations: press the button 'Category'
 		Given I open the site "sap.ui.table/Aggregations"
 		When I press the button "Category"
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred
 
-	Scenario: sap.ui.table/Aggregations reacts to press the 1. row
+	Scenario: sap.ui.table/Aggregations: press the 1. row
 		Given I open the site "sap.ui.table/Aggregations"
 		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.ui.table/Aggregations reacts to press the 1. searchbox
-		Given I open the site "sap.ui.table/Aggregations"
-		When I press the 1. searchbox
-		And I write "Test"
 		Then no errors occurred

@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.m/ObjectHeader
 
-	Scenario: sap.m/ObjectHeader opens and shows its controls
+	Scenario: sap.m/ObjectHeader shows its controls and reacts
 		Given I open the site "sap.m/ObjectHeader"
 		Then I should see the title "Notebook Basic 15"
 		And I should see the link "www.sap.com"
-		And no errors occurred
-
-	Scenario: sap.m/ObjectHeader reacts to press the link 'www.sap.com'
-		Given I open the site "sap.m/ObjectHeader"
 		When I press the link "www.sap.com"
 		Then no errors occurred

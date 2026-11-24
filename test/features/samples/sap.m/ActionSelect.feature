@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.m/ActionSelect
 
-	Scenario: sap.m/ActionSelect opens and shows its controls
+	Scenario: sap.m/ActionSelect shows its controls and reacts
 		Given I open the site "sap.m/ActionSelect"
-		Then no errors occurred
-
-	Scenario: sap.m/ActionSelect reacts to press the 1. combobox
-		Given I open the site "sap.m/ActionSelect"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
+		When I select "ITelO Vault" in the 1. combobox
+		Then the value of the 1. combobox is "ITelO Vault"
+		And no errors occurred

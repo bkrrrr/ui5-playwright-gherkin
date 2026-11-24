@@ -2,18 +2,14 @@
 @smoke
 Feature: Sample sap.f/FlexibleColumnLayoutSimple
 
-	Scenario: sap.f/FlexibleColumnLayoutSimple opens and shows its controls
+	Scenario: sap.f/FlexibleColumnLayoutSimple shows its controls and reacts
 		Given I open the site "sap.f/FlexibleColumnLayoutSimple"
 		Then I should see the title "List page" at the "page header"
 		And I should see the row "Open mid column"
-		And no errors occurred
-
-	Scenario: sap.f/FlexibleColumnLayoutSimple reacts to press the 1. row
-		Given I open the site "sap.f/FlexibleColumnLayoutSimple"
 		When I press the 1. row
 		Then no errors occurred
 
-	Scenario: sap.f/FlexibleColumnLayoutSimple reacts to press the 1. button
+	Scenario: sap.f/FlexibleColumnLayoutSimple: press the 1. button
 		Given I open the site "sap.f/FlexibleColumnLayoutSimple"
 		When I press the 1. button
 		Then no errors occurred

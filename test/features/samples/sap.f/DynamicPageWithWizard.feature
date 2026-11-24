@@ -2,19 +2,16 @@
 @smoke
 Feature: Sample sap.f/DynamicPageWithWizard
 
-	Scenario: sap.f/DynamicPageWithWizard opens and shows its controls
+	Scenario: sap.f/DynamicPageWithWizard shows its controls and reacts
 		Given I open the site "sap.f/DynamicPageWithWizard"
 		Then I should see the title "Header Title" at the "page header"
 		And I should see the button "Step 2"
 		And I should see the row "Shopping cart contents"
-		And no errors occurred
-
-	Scenario: sap.f/DynamicPageWithWizard reacts to press the button 'Step 2'
-		Given I open the site "sap.f/DynamicPageWithWizard"
 		When I press the button "Step 2"
 		Then no errors occurred
 
-	Scenario: sap.f/DynamicPageWithWizard reacts to press the 1. row
+	Scenario: sap.f/DynamicPageWithWizard: press the 1. row
 		Given I open the site "sap.f/DynamicPageWithWizard"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

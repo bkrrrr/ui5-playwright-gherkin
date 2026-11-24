@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.uxap/AnchorBarNoPopover
 
-	Scenario: sap.uxap/AnchorBarNoPopover opens and shows its controls
+	Scenario: sap.uxap/AnchorBarNoPopover shows its controls and reacts
 		Given I open the site "sap.uxap/AnchorBarNoPopover"
 		Then I should see the title "Navigation to sections" at the "page header"
 		And I should see the button "Edit" at the "page header"
@@ -10,14 +10,11 @@ Feature: Sample sap.uxap/AnchorBarNoPopover
 		And I should see the button "Copy" at the "page header"
 		And I should see the tab "Section 1"
 		And I should see the tab "Section 2"
-		And no errors occurred
-
-	Scenario: sap.uxap/AnchorBarNoPopover reacts to press the button 'Edit' at the 'page header'
-		Given I open the site "sap.uxap/AnchorBarNoPopover"
 		When I press the button "Edit" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/AnchorBarNoPopover reacts to press the tab 'Section 1'
+	Scenario: sap.uxap/AnchorBarNoPopover: press the tab 'Section 2'
 		Given I open the site "sap.uxap/AnchorBarNoPopover"
-		When I press the tab "Section 1"
-		Then no errors occurred
+		When I press the tab "Section 2"
+		Then I expect that the tab "Section 2" is "selected"
+		And no errors occurred

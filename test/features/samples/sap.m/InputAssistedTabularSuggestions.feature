@@ -2,13 +2,10 @@
 @smoke
 Feature: Sample sap.m/InputAssistedTabularSuggestions
 
-	Scenario: sap.m/InputAssistedTabularSuggestions opens and shows its controls
+	Scenario: sap.m/InputAssistedTabularSuggestions shows its controls and reacts
 		Given I open the site "sap.m/InputAssistedTabularSuggestions"
 		Then I should see the input "Tabular suggestions with default configuration."
 		And I should see the input "Tabular suggestions with custom column popin configuration"
+		When I write "Test" into the input "Tabular suggestions with default configuration."
+		Then the value of the input "Tabular suggestions with default configuration." is "Test"
 		And no errors occurred
-
-	Scenario: sap.m/InputAssistedTabularSuggestions reacts to write 'Test' into 'Tabular suggestions with default configuration.'
-		Given I open the site "sap.m/InputAssistedTabularSuggestions"
-		When I write "Test" into "Tabular suggestions with default configuration."
-		Then no errors occurred

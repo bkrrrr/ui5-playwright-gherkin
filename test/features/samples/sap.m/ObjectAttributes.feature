@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/ObjectAttributes
 
-	Scenario: sap.m/ObjectAttributes opens and shows its controls
+	Scenario: sap.m/ObjectAttributes shows its controls
 		Given I open the site "sap.m/ObjectAttributes"
 		Then I should see the link "Click to Provide feedback"
 		And no errors occurred

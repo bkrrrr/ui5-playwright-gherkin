@@ -2,13 +2,10 @@
 @smoke
 Feature: Sample sap.ui.core/TypeDateAsDate
 
-	Scenario: sap.ui.core/TypeDateAsDate opens and shows its controls
+	Scenario: sap.ui.core/TypeDateAsDate shows its controls and reacts
 		Given I open the site "sap.ui.core/TypeDateAsDate"
 		Then I should see the title "Date Input"
 		And I should see the input "Date"
+		When I write "Test" into the input "Date"
+		Then the value of the input "Date" is "Test"
 		And no errors occurred
-
-	Scenario: sap.ui.core/TypeDateAsDate reacts to write 'Test' into 'Date'
-		Given I open the site "sap.ui.core/TypeDateAsDate"
-		When I write "Test" into "Date"
-		Then no errors occurred

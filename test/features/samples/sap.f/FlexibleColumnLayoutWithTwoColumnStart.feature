@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.f/FlexibleColumnLayoutWithTwoColumnStart
 
-	Scenario: sap.f/FlexibleColumnLayoutWithTwoColumnStart opens and shows its controls
+	Scenario: sap.f/FlexibleColumnLayoutWithTwoColumnStart shows its controls and reacts
 		Given I open the site "sap.f/FlexibleColumnLayoutWithTwoColumnStart"
 		Then I should see the title "Products (123)" at the "page header"
 		And I should see the input "Search"
@@ -12,19 +12,20 @@ Feature: Sample sap.f/FlexibleColumnLayoutWithTwoColumnStart
 		And I should see the tab "General Information"
 		And I should see the tab "Suppliers"
 		And I should see the row "HT-2001"
+		When I write "Test" into the input "Search"
+		Then the value of the input "Search" is "Test"
 		And no errors occurred
 
-	Scenario: sap.f/FlexibleColumnLayoutWithTwoColumnStart reacts to press the button 'Add'
+	Scenario: sap.f/FlexibleColumnLayoutWithTwoColumnStart: press the button 'Add'
 		Given I open the site "sap.f/FlexibleColumnLayoutWithTwoColumnStart"
 		When I press the button "Add"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred
 
-	Scenario: sap.f/FlexibleColumnLayoutWithTwoColumnStart reacts to press the tab 'General Information'
-		Given I open the site "sap.f/FlexibleColumnLayoutWithTwoColumnStart"
-		When I press the tab "General Information"
-		Then no errors occurred
-
-	Scenario: sap.f/FlexibleColumnLayoutWithTwoColumnStart reacts to press the 1. row
+	Scenario: sap.f/FlexibleColumnLayoutWithTwoColumnStart: press the 1. row
 		Given I open the site "sap.f/FlexibleColumnLayoutWithTwoColumnStart"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

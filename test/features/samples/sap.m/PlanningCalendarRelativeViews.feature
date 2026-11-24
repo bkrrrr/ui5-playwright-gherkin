@@ -2,21 +2,18 @@
 @smoke
 Feature: Sample sap.m/PlanningCalendarRelativeViews
 
-	Scenario: sap.m/PlanningCalendarRelativeViews opens and shows its controls
+	Scenario: sap.m/PlanningCalendarRelativeViews shows its controls and reacts
 		Given I open the site "sap.m/PlanningCalendarRelativeViews"
 		Then I should see the title "RelativeViews"
 		And I expect that the button "Navigate backward" is "disabled"
 		And I should see the button "Navigate to the current day Today"
 		And I should see the button "Navigate forward"
 		And I should see the row "Hours"
-		And no errors occurred
-
-	Scenario: sap.m/PlanningCalendarRelativeViews reacts to press the button 'Navigate to the current day Today'
-		Given I open the site "sap.m/PlanningCalendarRelativeViews"
 		When I press the button "Navigate to the current day Today"
 		Then no errors occurred
 
-	Scenario: sap.m/PlanningCalendarRelativeViews reacts to press the 1. row
+	Scenario: sap.m/PlanningCalendarRelativeViews: press the 1. row
 		Given I open the site "sap.m/PlanningCalendarRelativeViews"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

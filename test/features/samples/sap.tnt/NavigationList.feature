@@ -2,19 +2,16 @@
 @smoke
 Feature: Sample sap.tnt/NavigationList
 
-	Scenario: sap.tnt/NavigationList opens and shows its controls
+	Scenario: sap.tnt/NavigationList shows its controls and reacts
 		Given I open the site "sap.tnt/NavigationList"
 		Then I should see the button "Toggle Collapse/Expand"
 		And I should see the button "Show/Hide SubItem 3"
 		And I should see the row "Item 1"
-		And no errors occurred
-
-	Scenario: sap.tnt/NavigationList reacts to press the button 'Toggle Collapse/Expand'
-		Given I open the site "sap.tnt/NavigationList"
 		When I press the button "Toggle Collapse/Expand"
 		Then no errors occurred
 
-	Scenario: sap.tnt/NavigationList reacts to press the 1. row
+	Scenario: sap.tnt/NavigationList: press the 1. row
 		Given I open the site "sap.tnt/NavigationList"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

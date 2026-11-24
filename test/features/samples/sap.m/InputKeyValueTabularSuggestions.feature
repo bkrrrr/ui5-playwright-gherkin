@@ -2,12 +2,9 @@
 @smoke
 Feature: Sample sap.m/InputKeyValueTabularSuggestions
 
-	Scenario: sap.m/InputKeyValueTabularSuggestions opens and shows its controls
+	Scenario: sap.m/InputKeyValueTabularSuggestions shows its controls and reacts
 		Given I open the site "sap.m/InputKeyValueTabularSuggestions"
 		Then I should see the input "Product"
+		When I write "Test" into the input "Product"
+		Then the value of the input "Product" is "Test"
 		And no errors occurred
-
-	Scenario: sap.m/InputKeyValueTabularSuggestions reacts to write 'Test' into 'Product'
-		Given I open the site "sap.m/InputKeyValueTabularSuggestions"
-		When I write "Test" into "Product"
-		Then no errors occurred

@@ -2,21 +2,17 @@
 @smoke
 Feature: Sample sap.tnt/ToolHeader
 
-	Scenario: sap.tnt/ToolHeader opens and shows its controls
+	Scenario: sap.tnt/ToolHeader shows its controls and reacts
 		Given I open the site "sap.tnt/ToolHeader"
 		Then I should see the button "Menu"
 		And I should see the input "Search"
 		And I should see the button "Joule"
 		And I should see the button "Action 1"
-		And no errors occurred
-
-	Scenario: sap.tnt/ToolHeader reacts to press the button 'Menu'
-		Given I open the site "sap.tnt/ToolHeader"
 		When I press the button "Menu"
 		Then no errors occurred
 
-	Scenario: sap.tnt/ToolHeader reacts to press the 1. searchbox
+	Scenario: sap.tnt/ToolHeader: write 'Test' into the input 'Search'
 		Given I open the site "sap.tnt/ToolHeader"
-		When I press the 1. searchbox
-		And I write "Test"
-		Then no errors occurred
+		When I write "Test" into the input "Search"
+		Then the value of the input "Search" is "Test"
+		And no errors occurred

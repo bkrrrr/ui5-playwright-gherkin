@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.uxap/ObjectPageSubSectionHiddenTitle
 
-	Scenario: sap.uxap/ObjectPageSubSectionHiddenTitle opens and shows its controls
+	Scenario: sap.uxap/ObjectPageSubSectionHiddenTitle shows its controls and reacts
 		Given I open the site "sap.uxap/ObjectPageSubSectionHiddenTitle"
 		Then I should see the title "ObjectPageSubSection with hidden title" at the "page header"
 		And I should see the tab "Sample Forms"
@@ -11,19 +11,18 @@ Feature: Sample sap.uxap/ObjectPageSubSectionHiddenTitle
 		And I should see the checkbox "ColumnHeaders"
 		And I should see the button "Hide/Show InfoToolbar"
 		And I should see the row "Alpha Printers"
+		When I press the tab "Promoted SubSection with Hidden Title"
+		Then I expect that the tab "Promoted SubSection with Hidden Title" is "selected"
 		And no errors occurred
 
-	Scenario: sap.uxap/ObjectPageSubSectionHiddenTitle reacts to press the tab 'Sample Forms'
+	Scenario: sap.uxap/ObjectPageSubSectionHiddenTitle: select 'Block' in the input 'Popin layout options'
 		Given I open the site "sap.uxap/ObjectPageSubSectionHiddenTitle"
-		When I press the tab "Sample Forms"
-		Then no errors occurred
+		When I select "Block" in the input "Popin layout options"
+		Then the value of the input "Popin layout options" is "Block"
+		And no errors occurred
 
-	Scenario: sap.uxap/ObjectPageSubSectionHiddenTitle reacts to press the button 'Hide/Show InfoToolbar'
+	Scenario: sap.uxap/ObjectPageSubSectionHiddenTitle: press the checkbox 'ColumnHeaders'
 		Given I open the site "sap.uxap/ObjectPageSubSectionHiddenTitle"
-		When I press the button "Hide/Show InfoToolbar"
-		Then no errors occurred
-
-	Scenario: sap.uxap/ObjectPageSubSectionHiddenTitle reacts to press the 1. row
-		Given I open the site "sap.uxap/ObjectPageSubSectionHiddenTitle"
-		When I press the 1. row
-		Then no errors occurred
+		When I press the checkbox "ColumnHeaders"
+		Then I expect that the checkbox "ColumnHeaders" is "checked"
+		And no errors occurred

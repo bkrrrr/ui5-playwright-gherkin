@@ -2,12 +2,11 @@
 @smoke
 Feature: Sample sap.m/DialogWithMessagePopover
 
-	Scenario: sap.m/DialogWithMessagePopover opens and shows its controls
+	Scenario: sap.m/DialogWithMessagePopover shows its controls and reacts
 		Given I open the site "sap.m/DialogWithMessagePopover"
 		Then I should see the button "Open Dialog With Message Popover"
-		And no errors occurred
-
-	Scenario: sap.m/DialogWithMessagePopover reacts to press the button 'Open Dialog With Message Popover'
-		Given I open the site "sap.m/DialogWithMessagePopover"
 		When I press the button "Open Dialog With Message Popover"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

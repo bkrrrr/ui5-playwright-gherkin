@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.m/StandardListItem
 
-	Scenario: sap.m/StandardListItem opens and shows its controls
+	Scenario: sap.m/StandardListItem shows its controls and reacts
 		Given I open the site "sap.m/StandardListItem"
 		Then I should see the title "Products"
 		And I should see the row "Astro Laptop 1516"
-		And no errors occurred
-
-	Scenario: sap.m/StandardListItem reacts to press the 1. row
-		Given I open the site "sap.m/StandardListItem"
 		When I press the 1. row
 		Then no errors occurred

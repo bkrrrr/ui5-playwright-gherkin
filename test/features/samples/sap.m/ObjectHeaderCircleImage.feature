@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/ObjectHeaderCircleImage
 
-	Scenario: sap.m/ObjectHeaderCircleImage opens and shows its controls
+	Scenario: sap.m/ObjectHeaderCircleImage shows its controls
 		Given I open the site "sap.m/ObjectHeaderCircleImage"
 		Then I should see the title "Denise Smith"
 		And I should see the link "Email address DeniseSmith@sap.com"

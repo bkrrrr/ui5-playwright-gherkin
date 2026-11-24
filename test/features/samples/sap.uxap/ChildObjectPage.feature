@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.uxap/ChildObjectPage
 
-	Scenario: sap.uxap/ChildObjectPage opens and shows its controls
+	Scenario: sap.uxap/ChildObjectPage shows its controls and reacts
 		Given I open the site "sap.uxap/ChildObjectPage"
 		Then I should see the link "Page 2 long link 1 of 1" at the "page header"
 		And I should see the title "Denise Smith" at the "page header"
@@ -11,19 +11,16 @@ Feature: Sample sap.uxap/ChildObjectPage
 		And I should see the button "edit" at the "page header"
 		And I should see the tab "2014 Goals Plan"
 		And I should see the tab "Personal"
-		And no errors occurred
-
-	Scenario: sap.uxap/ChildObjectPage reacts to press the link 'Page 2 long link 1 of 1' at the 'page header'
-		Given I open the site "sap.uxap/ChildObjectPage"
 		When I press the link "Page 2 long link 1 of 1" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ChildObjectPage reacts to press the button 'action' at the 'page header'
+	Scenario: sap.uxap/ChildObjectPage: press the button 'action' at the 'page header'
 		Given I open the site "sap.uxap/ChildObjectPage"
 		When I press the button "action" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ChildObjectPage reacts to press the tab '2014 Goals Plan'
+	Scenario: sap.uxap/ChildObjectPage: press the tab 'Personal'
 		Given I open the site "sap.uxap/ChildObjectPage"
-		When I press the tab "2014 Goals Plan"
-		Then no errors occurred
+		When I press the tab "Personal"
+		Then I expect that the tab "Personal" is "selected"
+		And no errors occurred

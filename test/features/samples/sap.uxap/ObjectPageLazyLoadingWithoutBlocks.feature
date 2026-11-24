@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.uxap/ObjectPageLazyLoadingWithoutBlocks
 
-	Scenario: sap.uxap/ObjectPageLazyLoadingWithoutBlocks opens and shows its controls
+	Scenario: sap.uxap/ObjectPageLazyLoadingWithoutBlocks shows its controls and reacts
 		Given I open the site "sap.uxap/ObjectPageLazyLoadingWithoutBlocks"
 		Then I should see the title "ObjectPage with LazyLoading without the use of Blocks" at the "page header"
 		And I should see the button "Edit" at the "page header"
@@ -10,14 +10,11 @@ Feature: Sample sap.uxap/ObjectPageLazyLoadingWithoutBlocks
 		And I should see the button "Copy" at the "page header"
 		And I should see the tab "Section 1"
 		And I should see the tab "Section 2"
-		And no errors occurred
-
-	Scenario: sap.uxap/ObjectPageLazyLoadingWithoutBlocks reacts to press the button 'Edit' at the 'page header'
-		Given I open the site "sap.uxap/ObjectPageLazyLoadingWithoutBlocks"
 		When I press the button "Edit" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageLazyLoadingWithoutBlocks reacts to press the tab 'Section 1'
+	Scenario: sap.uxap/ObjectPageLazyLoadingWithoutBlocks: press the tab 'Section 2'
 		Given I open the site "sap.uxap/ObjectPageLazyLoadingWithoutBlocks"
-		When I press the tab "Section 1"
-		Then no errors occurred
+		When I press the tab "Section 2"
+		Then I expect that the tab "Section 2" is "selected"
+		And no errors occurred

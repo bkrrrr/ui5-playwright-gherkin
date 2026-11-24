@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.f/DynamicPageWithStickySubheader
 
-	Scenario: sap.f/DynamicPageWithStickySubheader opens and shows its controls
+	Scenario: sap.f/DynamicPageWithStickySubheader shows its controls and reacts
 		Given I open the site "sap.f/DynamicPageWithStickySubheader"
 		Then I should see the link "Home 1 of 6" at the "page header"
 		And I should see the title "Header Title" at the "page header"
@@ -12,19 +12,19 @@ Feature: Sample sap.f/DynamicPageWithStickySubheader
 		And I should see the tab "Products"
 		And I should see the tab "Attachments"
 		And I should see the row "HT-2001"
-		And no errors occurred
-
-	Scenario: sap.f/DynamicPageWithStickySubheader reacts to press the link 'Home 1 of 6' at the 'page header'
-		Given I open the site "sap.f/DynamicPageWithStickySubheader"
 		When I press the link "Home 1 of 6" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.f/DynamicPageWithStickySubheader reacts to press the button 'SR 2 M Value State Error' at the 'page header'
+	Scenario: sap.f/DynamicPageWithStickySubheader: press the button 'SR 2 M Value State Error' at the 'page header'
 		Given I open the site "sap.f/DynamicPageWithStickySubheader"
 		When I press the button "SR 2 M Value State Error" at the "page header"
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred
 
-	Scenario: sap.f/DynamicPageWithStickySubheader reacts to press the tab 'Products'
+	Scenario: sap.f/DynamicPageWithStickySubheader: press the tab 'Attachments'
 		Given I open the site "sap.f/DynamicPageWithStickySubheader"
-		When I press the tab "Products"
-		Then no errors occurred
+		When I press the tab "Attachments"
+		Then I expect that the tab "Attachments" is "selected"
+		And no errors occurred

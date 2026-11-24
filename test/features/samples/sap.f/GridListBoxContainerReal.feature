@@ -2,19 +2,15 @@
 @smoke
 Feature: Sample sap.f/GridListBoxContainerReal
 
-	Scenario: sap.f/GridListBoxContainerReal opens and shows its controls
+	Scenario: sap.f/GridListBoxContainerReal shows its controls and reacts
 		Given I open the site "sap.f/GridListBoxContainerReal"
 		Then I should see the button "Reveal Grid"
 		And I should see the title "Recommended designs for content, used in the GridList"
 		And I should see the row "Title"
-		And no errors occurred
-
-	Scenario: sap.f/GridListBoxContainerReal reacts to press the button 'Reveal Grid'
-		Given I open the site "sap.f/GridListBoxContainerReal"
 		When I press the button "Reveal Grid"
 		Then no errors occurred
 
-	Scenario: sap.f/GridListBoxContainerReal reacts to press the 1. row
+	Scenario: sap.f/GridListBoxContainerReal: press the 1. row
 		Given I open the site "sap.f/GridListBoxContainerReal"
 		When I press the 1. row
 		Then no errors occurred

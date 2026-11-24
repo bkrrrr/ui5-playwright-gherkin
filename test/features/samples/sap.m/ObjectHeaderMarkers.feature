@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/ObjectHeaderMarkers
 
-	Scenario: sap.m/ObjectHeaderMarkers opens and shows its controls
+	Scenario: sap.m/ObjectHeaderMarkers shows its controls
 		Given I open the site "sap.m/ObjectHeaderMarkers"
 		Then I should see the title "Notebook Basic 15FavoriteFlagged Draft"
 		And no errors occurred

@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/StandardNoMargins
 
-	Scenario: sap.m/StandardNoMargins opens and shows its controls
+	Scenario: sap.m/StandardNoMargins shows its controls
 		Given I open the site "sap.m/StandardNoMargins"
 		Then I should see the title "Notebook Basic 15"
 		And no errors occurred

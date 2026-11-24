@@ -2,14 +2,10 @@
 @smoke
 Feature: Sample sap.m/MaskInput
 
-	Scenario: sap.m/MaskInput opens and shows its controls
+	Scenario: sap.m/MaskInput shows its controls and reacts
 		Given I open the site "sap.m/MaskInput"
 		Then I should see the title "Generic Mask Input"
 		And I should see the input "Unique ID"
 		And I should see the input "Promo code"
-		And no errors occurred
-
-	Scenario: sap.m/MaskInput reacts to write 'Test' into 'Unique ID'
-		Given I open the site "sap.m/MaskInput"
-		When I write "Test" into "Unique ID"
+		When I write "Test" into the input "Unique ID"
 		Then no errors occurred

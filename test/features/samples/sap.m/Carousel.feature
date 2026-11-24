@@ -2,12 +2,9 @@
 @smoke
 Feature: Sample sap.m/Carousel
 
-	Scenario: sap.m/Carousel opens and shows its controls
+	Scenario: sap.m/Carousel shows its controls and reacts
 		Given I open the site "sap.m/Carousel"
 		Then I should see the title "Image Gallery Carousel"
-		And no errors occurred
-
-	Scenario: sap.m/Carousel reacts to press the 1. row
-		Given I open the site "sap.m/Carousel"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

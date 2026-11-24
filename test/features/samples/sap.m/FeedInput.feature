@@ -2,12 +2,11 @@
 @smoke
 Feature: Sample sap.m/FeedInput
 
-	Scenario: sap.m/FeedInput opens and shows its controls
+	Scenario: sap.m/FeedInput shows its controls and reacts
 		Given I open the site "sap.m/FeedInput"
 		Then I should see the input "20 characters remaining"
-		And no errors occurred
-
-	Scenario: sap.m/FeedInput reacts to press the 8. button
-		Given I open the site "sap.m/FeedInput"
 		When I press the 8. button
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

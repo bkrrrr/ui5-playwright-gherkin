@@ -2,12 +2,7 @@
 @smoke
 Feature: Sample sap.m/ComboBoxFilteringContains
 
-	Scenario: sap.m/ComboBoxFilteringContains opens and shows its controls
+	Scenario: sap.m/ComboBoxFilteringContains shows its controls and reacts
 		Given I open the site "sap.m/ComboBoxFilteringContains"
-		Then no errors occurred
-
-	Scenario: sap.m/ComboBoxFilteringContains reacts to press the 1. combobox
-		Given I open the site "sap.m/ComboBoxFilteringContains"
-		When I press the 1. combobox
-		And I press "Escape" key
+		When I select "Algeria DZ Object Status" in the 1. combobox
 		Then no errors occurred

@@ -2,20 +2,19 @@
 @smoke
 Feature: Sample sap.m/InputStates
 
-	Scenario: sap.m/InputStates opens and shows its controls
+	Scenario: sap.m/InputStates shows its controls and reacts
 		Given I open the site "sap.m/InputStates"
 		Then I expect that the input "Product not editable" is "read only"
 		And I expect that the input "Product not enabled" is "disabled"
 		And I should see the button "Show Value Help"
+		When I press the button "Show Value Help"
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
 		And no errors occurred
 
-	Scenario: sap.m/InputStates reacts to press the button 'Show Value Help'
+	Scenario: sap.m/InputStates: write 'Test' into the 3. textbox
 		Given I open the site "sap.m/InputStates"
-		When I press the button "Show Value Help"
-		Then no errors occurred
-
-	Scenario: sap.m/InputStates reacts to press the 3. textbox
-		Given I open the site "sap.m/InputStates"
-		When I press the 3. textbox
-		And I write "Test"
-		Then no errors occurred
+		When I write "Test" into the 3. textbox
+		Then the value of the 3. textbox is "Test"
+		And no errors occurred

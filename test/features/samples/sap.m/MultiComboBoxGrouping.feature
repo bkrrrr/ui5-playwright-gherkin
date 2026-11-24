@@ -2,12 +2,7 @@
 @smoke
 Feature: Sample sap.m/MultiComboBoxGrouping
 
-	Scenario: sap.m/MultiComboBoxGrouping opens and shows its controls
+	Scenario: sap.m/MultiComboBoxGrouping shows its controls and reacts
 		Given I open the site "sap.m/MultiComboBoxGrouping"
-		Then no errors occurred
-
-	Scenario: sap.m/MultiComboBoxGrouping reacts to press the 1. combobox
-		Given I open the site "sap.m/MultiComboBoxGrouping"
-		When I press the 1. combobox
-		And I press "Escape" key
+		When I select "Laser Professional Eco" in the 1. combobox
 		Then no errors occurred

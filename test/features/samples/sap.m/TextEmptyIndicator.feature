@@ -2,12 +2,9 @@
 @smoke
 Feature: Sample sap.m/TextEmptyIndicator
 
-	Scenario: sap.m/TextEmptyIndicator opens and shows its controls
+	Scenario: sap.m/TextEmptyIndicator shows its controls and reacts
 		Given I open the site "sap.m/TextEmptyIndicator"
 		Then I should see the title "emptyIndicatorMode:'On"
-		And no errors occurred
-
-	Scenario: sap.m/TextEmptyIndicator reacts to press the 1. switch
-		Given I open the site "sap.m/TextEmptyIndicator"
 		When I press the 1. switch
-		Then no errors occurred
+		Then I expect that the 1. switch is "on"
+		And no errors occurred

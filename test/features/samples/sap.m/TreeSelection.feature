@@ -2,24 +2,22 @@
 @smoke
 Feature: Sample sap.m/TreeSelection
 
-	Scenario: sap.m/TreeSelection opens and shows its controls
+	Scenario: sap.m/TreeSelection shows its controls and reacts
 		Given I open the site "sap.m/TreeSelection"
 		Then I should see the title "Nodes"
 		And I should see the row "Node1"
+		When I press the 1. row
+		Then I expect that the 1. row is "selected"
 		And no errors occurred
 
-	Scenario: sap.m/TreeSelection reacts to press the 1. row
+	Scenario: sap.m/TreeSelection: select 'No Selection' in the 1. combobox
 		Given I open the site "sap.m/TreeSelection"
-		When I press the 1. row
-		Then no errors occurred
+		When I select "No Selection" in the 1. combobox
+		Then the value of the 1. combobox is "No Selection"
+		And no errors occurred
 
-	Scenario: sap.m/TreeSelection reacts to press the 1. combobox
-		Given I open the site "sap.m/TreeSelection"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
-
-	Scenario: sap.m/TreeSelection reacts to press the 1. checkbox
+	Scenario: sap.m/TreeSelection: press the 1. checkbox
 		Given I open the site "sap.m/TreeSelection"
 		When I press the 1. checkbox
-		Then no errors occurred
+		Then I expect that the 1. checkbox is "checked"
+		And no errors occurred

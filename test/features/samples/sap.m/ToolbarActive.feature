@@ -2,12 +2,9 @@
 @smoke
 Feature: Sample sap.m/ToolbarActive
 
-	Scenario: sap.m/ToolbarActive opens and shows its controls
+	Scenario: sap.m/ToolbarActive shows its controls and reacts
 		Given I open the site "sap.m/ToolbarActive"
 		Then I should see the checkbox "Active"
+		When I press the checkbox "Active"
+		Then I expect that the checkbox "Active" is "unchecked"
 		And no errors occurred
-
-	Scenario: sap.m/ToolbarActive reacts to press the 1. checkbox
-		Given I open the site "sap.m/ToolbarActive"
-		When I press the 1. checkbox
-		Then no errors occurred

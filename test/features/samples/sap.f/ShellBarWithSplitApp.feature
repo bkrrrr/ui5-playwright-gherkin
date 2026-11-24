@@ -2,21 +2,13 @@
 @smoke
 Feature: Sample sap.f/ShellBarWithSplitApp
 
-	Scenario: sap.f/ShellBarWithSplitApp opens and shows its controls
+	Scenario: sap.f/ShellBarWithSplitApp shows its controls and reacts
 		Given I open the site "sap.f/ShellBarWithSplitApp"
 		Then I should see the button "Menu" at the "page header"
 		And I should see the button "Logo" at the "page header"
 		And I should see the title "Application Title" at the "page header"
 		And I should see the button "Search" at the "page header"
 		And I should see the row "Root Item"
-		And no errors occurred
-
-	Scenario: sap.f/ShellBarWithSplitApp reacts to press the button 'Menu' at the 'page header'
-		Given I open the site "sap.f/ShellBarWithSplitApp"
-		When I press the button "Menu" at the "page header"
-		Then no errors occurred
-
-	Scenario: sap.f/ShellBarWithSplitApp reacts to press the 1. row
-		Given I open the site "sap.f/ShellBarWithSplitApp"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

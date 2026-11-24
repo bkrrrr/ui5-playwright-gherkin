@@ -2,18 +2,20 @@
 @smoke
 Feature: Sample sap.m/DateRangeSelectionHidden
 
-	Scenario: sap.m/DateRangeSelectionHidden opens and shows its controls
+	Scenario: sap.m/DateRangeSelectionHidden shows its controls and reacts
 		Given I open the site "sap.m/DateRangeSelectionHidden"
 		Then I should see the title "Open Date Range Selection by Another Control"
 		And I should see the link "Open Date Range Selection"
+		When I press the link "Open Date Range Selection"
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
 		And no errors occurred
 
-	Scenario: sap.m/DateRangeSelectionHidden reacts to press the link 'Open Date Range Selection'
-		Given I open the site "sap.m/DateRangeSelectionHidden"
-		When I press the link "Open Date Range Selection"
-		Then no errors occurred
-
-	Scenario: sap.m/DateRangeSelectionHidden reacts to press the 1. button
+	Scenario: sap.m/DateRangeSelectionHidden: press the 1. button
 		Given I open the site "sap.m/DateRangeSelectionHidden"
 		When I press the 1. button
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

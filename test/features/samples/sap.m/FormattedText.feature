@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.m/FormattedText
 
-	Scenario: sap.m/FormattedText opens and shows its controls
+	Scenario: sap.m/FormattedText shows its controls and reacts
 		Given I open the site "sap.m/FormattedText"
 		Then I should see the title "subheader"
 		And I should see the link "link to sap.com"
-		And no errors occurred
-
-	Scenario: sap.m/FormattedText reacts to press the link 'link to sap.com'
-		Given I open the site "sap.m/FormattedText"
 		When I press the link "link to sap.com"
 		Then no errors occurred

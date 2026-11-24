@@ -2,18 +2,15 @@
 @smoke
 Feature: Sample sap.m/TokenizerMultiLine
 
-	Scenario: sap.m/TokenizerMultiLine opens and shows its controls
+	Scenario: sap.m/TokenizerMultiLine shows its controls and reacts
 		Given I open the site "sap.m/TokenizerMultiLine"
 		Then I should see the button "Clear All"
 		And I should see the row "Andora"
-		And no errors occurred
-
-	Scenario: sap.m/TokenizerMultiLine reacts to press the button 'Clear All'
-		Given I open the site "sap.m/TokenizerMultiLine"
 		When I press the button "Clear All"
 		Then no errors occurred
 
-	Scenario: sap.m/TokenizerMultiLine reacts to press the 1. row
+	Scenario: sap.m/TokenizerMultiLine: press the 1. row
 		Given I open the site "sap.m/TokenizerMultiLine"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

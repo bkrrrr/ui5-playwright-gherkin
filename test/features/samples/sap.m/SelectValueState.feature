@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.m/SelectValueState
 
-	Scenario: sap.m/SelectValueState opens and shows its controls
+	Scenario: sap.m/SelectValueState shows its controls and reacts
 		Given I open the site "sap.m/SelectValueState"
 		Then I should see the input "Error state"
+		When I select "Comfort Easy" in the input "Error state"
+		Then the value of the input "Error state" is "Comfort Easy"
 		And no errors occurred
-
-	Scenario: sap.m/SelectValueState reacts to press the 1. combobox
-		Given I open the site "sap.m/SelectValueState"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred

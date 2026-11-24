@@ -2,12 +2,11 @@
 @smoke
 Feature: Sample sap.f/ProductSwitchItemWithImageSrc
 
-	Scenario: sap.f/ProductSwitchItemWithImageSrc opens and shows its controls
+	Scenario: sap.f/ProductSwitchItemWithImageSrc shows its controls and reacts
 		Given I open the site "sap.f/ProductSwitchItemWithImageSrc"
 		Then I should see the button "Open Product Switch"
-		And no errors occurred
-
-	Scenario: sap.f/ProductSwitchItemWithImageSrc reacts to press the button 'Open Product Switch'
-		Given I open the site "sap.f/ProductSwitchItemWithImageSrc"
 		When I press the button "Open Product Switch"
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

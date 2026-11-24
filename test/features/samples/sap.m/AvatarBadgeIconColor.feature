@@ -2,11 +2,7 @@
 @smoke
 Feature: Sample sap.m/AvatarBadgeIconColor
 
-	Scenario: sap.m/AvatarBadgeIconColor opens and shows its controls
-		Given I open the site "sap.m/AvatarBadgeIconColor"
-		Then no errors occurred
-
-	Scenario: sap.m/AvatarBadgeIconColor reacts to press the 1. button
+	Scenario: sap.m/AvatarBadgeIconColor shows its controls and reacts
 		Given I open the site "sap.m/AvatarBadgeIconColor"
 		When I press the 1. button
 		Then no errors occurred

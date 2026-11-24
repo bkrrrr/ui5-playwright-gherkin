@@ -2,12 +2,9 @@
 @smoke
 Feature: Sample sap.m/CheckBox
 
-	Scenario: sap.m/CheckBox opens and shows its controls
+	Scenario: sap.m/CheckBox shows its controls and reacts
 		Given I open the site "sap.m/CheckBox"
 		Then I should see the checkbox "Option a"
+		When I press the checkbox "Option a"
+		Then I expect that the checkbox "Option a" is "unchecked"
 		And no errors occurred
-
-	Scenario: sap.m/CheckBox reacts to press the 1. checkbox
-		Given I open the site "sap.m/CheckBox"
-		When I press the 1. checkbox
-		Then no errors occurred

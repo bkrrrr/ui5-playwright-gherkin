@@ -2,20 +2,16 @@
 @smoke
 Feature: Sample sap.f/GridListBoxContainer
 
-	Scenario: sap.f/GridListBoxContainer opens and shows its controls
+	Scenario: sap.f/GridListBoxContainer shows its controls and reacts
 		Given I open the site "sap.f/GridListBoxContainer"
 		Then I should see the slider "Slider Handle"
 		And I should see the title "Grid List with GridBoxLayout and minWidth 17rem"
 		And I should see the row "Grid item title 1"
-		And no errors occurred
-
-	Scenario: sap.f/GridListBoxContainer reacts to press the 1. row
-		Given I open the site "sap.f/GridListBoxContainer"
-		When I press the 1. row
+		When I press the slider "Slider Handle"
+		And I press "ArrowRight" key
 		Then no errors occurred
 
-	Scenario: sap.f/GridListBoxContainer reacts to press the 1. slider
+	Scenario: sap.f/GridListBoxContainer: press the 1. row
 		Given I open the site "sap.f/GridListBoxContainer"
-		When I press the 1. slider
-		And I press "ArrowRight" key
+		When I press the 1. row
 		Then no errors occurred

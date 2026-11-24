@@ -2,20 +2,17 @@
 @smoke
 Feature: Sample sap.m/TabContainerIcons
 
-	Scenario: sap.m/TabContainerIcons opens and shows its controls
+	Scenario: sap.m/TabContainerIcons shows its controls and reacts
 		Given I open the site "sap.m/TabContainerIcons"
 		Then I should see the tab "Senior Developer Jean Doe"
 		And I should see the tab "Developer John Smith"
 		And I should see the button "Add New Tab"
 		And I should see the title "Employee"
+		When I press the tab "Developer John Smith"
+		Then I expect that the tab "Developer John Smith" is "selected"
 		And no errors occurred
 
-	Scenario: sap.m/TabContainerIcons reacts to press the tab 'Senior Developer Jean Doe'
-		Given I open the site "sap.m/TabContainerIcons"
-		When I press the tab "Senior Developer Jean Doe"
-		Then no errors occurred
-
-	Scenario: sap.m/TabContainerIcons reacts to press the button 'Add New Tab'
+	Scenario: sap.m/TabContainerIcons: press the button 'Add New Tab'
 		Given I open the site "sap.m/TabContainerIcons"
 		When I press the button "Add New Tab"
 		Then no errors occurred

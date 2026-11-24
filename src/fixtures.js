@@ -19,9 +19,13 @@ export class Ui5World {
 		page.on("pageerror", (error) => this.errors.push(error));
 	}
 
-	/** Where steps look when they name no area: the open dialog/popover, else the focused area, else the page. */
+	/**
+	 * Where steps look when they name no area: the open dialog or popover (not an input's
+	 * picker list), else the area looked at, else the page.
+	 */
 	async scope() {
-		const popup = this.page.locator(".sapMDialog:visible, .sapMPopover:visible, .sapMMsgPopover:visible").last();
+		// a picker (the list of a Select, ComboBox, suggestions) belongs to its input: it does not count
+		const popup = this.page.locator(".sapMDialog:visible, .sapMPopover:visible:not(.sapMSltPicker), .sapMMsgPopover:visible").last();
 		if (await popup.count()) {
 			return popup;
 		}

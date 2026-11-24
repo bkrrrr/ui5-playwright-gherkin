@@ -2,13 +2,10 @@
 @smoke
 Feature: Sample sap.ui.core/TypeFloat
 
-	Scenario: sap.ui.core/TypeFloat opens and shows its controls
+	Scenario: sap.ui.core/TypeFloat shows its controls and reacts
 		Given I open the site "sap.ui.core/TypeFloat"
 		Then I should see the title "Number Input"
 		And I should see the input "Number"
+		When I write "Test" into the input "Number"
+		Then the value of the input "Number" is "Test"
 		And no errors occurred
-
-	Scenario: sap.ui.core/TypeFloat reacts to write 'Test' into 'Number'
-		Given I open the site "sap.ui.core/TypeFloat"
-		When I write "Test" into "Number"
-		Then no errors occurred

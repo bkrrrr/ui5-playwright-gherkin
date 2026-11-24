@@ -2,12 +2,11 @@
 @smoke
 Feature: Sample sap.m/CookieSettingsDialogPattern
 
-	Scenario: sap.m/CookieSettingsDialogPattern opens and shows its controls
+	Scenario: sap.m/CookieSettingsDialogPattern shows its controls and reacts
 		Given I open the site "sap.m/CookieSettingsDialogPattern"
 		Then I should see the button "Open Cookie Settings Dialog"
-		And no errors occurred
-
-	Scenario: sap.m/CookieSettingsDialogPattern reacts to press the button 'Open Cookie Settings Dialog'
-		Given I open the site "sap.m/CookieSettingsDialogPattern"
 		When I press the button "Open Cookie Settings Dialog"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

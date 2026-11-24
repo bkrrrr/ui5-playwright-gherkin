@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.f/ShellBarWithFlexibleColumnLayout
 
-	Scenario: sap.f/ShellBarWithFlexibleColumnLayout opens and shows its controls
+	Scenario: sap.f/ShellBarWithFlexibleColumnLayout shows its controls and reacts
 		Given I open the site "sap.f/ShellBarWithFlexibleColumnLayout"
 		Then I should see the button "Logo" at the "page header"
 		And I should see the button "Application Title " at the "page header"
@@ -10,20 +10,11 @@ Feature: Sample sap.f/ShellBarWithFlexibleColumnLayout
 		And I should see the button "Search" at the "page header"
 		And I should see the input "Search"
 		And I should see the row "HT-2001"
-		And no errors occurred
-
-	Scenario: sap.f/ShellBarWithFlexibleColumnLayout reacts to press the button 'Logo' at the 'page header'
-		Given I open the site "sap.f/ShellBarWithFlexibleColumnLayout"
 		When I press the button "Logo" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.f/ShellBarWithFlexibleColumnLayout reacts to press the 1. row
+	Scenario: sap.f/ShellBarWithFlexibleColumnLayout: press the 1. row
 		Given I open the site "sap.f/ShellBarWithFlexibleColumnLayout"
 		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.f/ShellBarWithFlexibleColumnLayout reacts to press the 1. searchbox
-		Given I open the site "sap.f/ShellBarWithFlexibleColumnLayout"
-		When I press the 1. searchbox
-		And I write "Test"
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

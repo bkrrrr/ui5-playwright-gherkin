@@ -2,26 +2,22 @@
 @smoke
 Feature: Sample sap.ui.table/RowHighlights
 
-	Scenario: sap.ui.table/RowHighlights opens and shows its controls
+	Scenario: sap.ui.table/RowHighlights shows its controls and reacts
 		Given I open the site "sap.ui.table/RowHighlights"
 		Then I should see the title "Products"
 		And I should see the button "Toggle Highlights"
 		And I should see the button "Toggle Alternate Row Colors"
 		And I should see the row "Success"
-		And no errors occurred
-
-	Scenario: sap.ui.table/RowHighlights reacts to press the button 'Toggle Highlights'
-		Given I open the site "sap.ui.table/RowHighlights"
 		When I press the button "Toggle Highlights"
 		Then no errors occurred
 
-	Scenario: sap.ui.table/RowHighlights reacts to press the 1. row
+	Scenario: sap.ui.table/RowHighlights: press the 1. row
 		Given I open the site "sap.ui.table/RowHighlights"
 		When I press the 1. row
 		Then no errors occurred
 
-	Scenario: sap.ui.table/RowHighlights reacts to press the 1. combobox
+	Scenario: sap.ui.table/RowHighlights: select 'Single' in the 1. combobox
 		Given I open the site "sap.ui.table/RowHighlights"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
+		When I select "Single" in the 1. combobox
+		Then the value of the 1. combobox is "Single"
+		And no errors occurred

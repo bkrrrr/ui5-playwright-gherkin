@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.ui.mdc/FilterbarCustomContent
 
-	Scenario: sap.ui.mdc/FilterbarCustomContent opens and shows its controls
+	Scenario: sap.ui.mdc/FilterbarCustomContent shows its controls and reacts
 		Given I open the site "sap.ui.mdc/FilterbarCustomContent"
 		Then I should see the input "Description (multi-value)" at the "page header"
 		And I should see the button "value-help" at the "page header"
@@ -11,19 +11,19 @@ Feature: Sample sap.ui.mdc/FilterbarCustomContent
 		And I should see the title "Conditions"
 		And I expect that the input "Cursor at row 1" is "read only"
 		And I should see the row "Planning"
-		And no errors occurred
-
-	Scenario: sap.ui.mdc/FilterbarCustomContent reacts to write 'Test' into 'Description (multi-value)'
-		Given I open the site "sap.ui.mdc/FilterbarCustomContent"
-		When I write "Test" into "Description (multi-value)"
+		When I write "Test" into the input "Description (multi-value)" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.ui.mdc/FilterbarCustomContent reacts to press the button 'value-help' at the 'page header'
+	Scenario: sap.ui.mdc/FilterbarCustomContent: press the button 'value-help' at the 'page header'
 		Given I open the site "sap.ui.mdc/FilterbarCustomContent"
 		When I press the button "value-help" at the "page header"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred
 
-	Scenario: sap.ui.mdc/FilterbarCustomContent reacts to press the 1. row
+	Scenario: sap.ui.mdc/FilterbarCustomContent: press the 1. row
 		Given I open the site "sap.ui.mdc/FilterbarCustomContent"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.m/MessageToast
 
-	Scenario: sap.m/MessageToast opens and shows its controls
+	Scenario: sap.m/MessageToast shows its controls and reacts
 		Given I open the site "sap.m/MessageToast"
 		Then I should see the button "Show Message Toast"
-		And no errors occurred
-
-	Scenario: sap.m/MessageToast reacts to press the button 'Show Message Toast'
-		Given I open the site "sap.m/MessageToast"
 		When I press the button "Show Message Toast"
 		Then no errors occurred

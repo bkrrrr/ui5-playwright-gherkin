@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.uxap/ObjectPageFormLayout
 
-	Scenario: sap.uxap/ObjectPageFormLayout opens and shows its controls
+	Scenario: sap.uxap/ObjectPageFormLayout shows its controls and reacts
 		Given I open the site "sap.uxap/ObjectPageFormLayout"
 		Then I should see the link "Page 1 a very long link 1 of 2" at the "page header"
 		And I should see the title "Denise Smith" at the "page header"
@@ -13,19 +13,16 @@ Feature: Sample sap.uxap/ObjectPageFormLayout
 		And I should see the tab "Employment"
 		And I should see the input "Job classification"
 		And I should see the input "Pay Grade"
-		And no errors occurred
-
-	Scenario: sap.uxap/ObjectPageFormLayout reacts to press the link 'Page 1 a very long link 1 of 2' at the 'page header'
-		Given I open the site "sap.uxap/ObjectPageFormLayout"
 		When I press the link "Page 1 a very long link 1 of 2" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageFormLayout reacts to press the button 'Edit' at the 'page header'
+	Scenario: sap.uxap/ObjectPageFormLayout: press the button 'Edit' at the 'page header'
 		Given I open the site "sap.uxap/ObjectPageFormLayout"
 		When I press the button "Edit" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageFormLayout reacts to press the tab 'Personal'
+	Scenario: sap.uxap/ObjectPageFormLayout: press the tab 'Employment'
 		Given I open the site "sap.uxap/ObjectPageFormLayout"
-		When I press the tab "Personal"
-		Then no errors occurred
+		When I press the tab "Employment"
+		Then I expect that the tab "Employment" is "selected"
+		And no errors occurred

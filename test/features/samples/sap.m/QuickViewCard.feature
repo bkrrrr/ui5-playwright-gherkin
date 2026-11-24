@@ -2,15 +2,11 @@
 @smoke
 Feature: Sample sap.m/QuickViewCard
 
-	Scenario: sap.m/QuickViewCard opens and shows its controls
+	Scenario: sap.m/QuickViewCard shows its controls and reacts
 		Given I open the site "sap.m/QuickViewCard"
 		Then I expect that the button "Navigate Back" is "disabled"
 		And I should see the button "Avatar"
 		And I should see the link "Adventure Company"
 		And I should see the title "Contact Details"
-		And no errors occurred
-
-	Scenario: sap.m/QuickViewCard reacts to press the button 'Avatar'
-		Given I open the site "sap.m/QuickViewCard"
 		When I press the button "Avatar"
 		Then no errors occurred

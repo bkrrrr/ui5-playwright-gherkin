@@ -2,14 +2,10 @@
 @smoke
 Feature: Sample sap.f/HeroBannerColumnsRatio
 
-	Scenario: sap.f/HeroBannerColumnsRatio opens and shows its controls
+	Scenario: sap.f/HeroBannerColumnsRatio shows its controls and reacts
 		Given I open the site "sap.f/HeroBannerColumnsRatio"
 		Then I should see the title "No columnsRatio (single column)"
 		And I should see the button "Approve Invoices"
 		And I should see the button "Track Deliveries"
-		And no errors occurred
-
-	Scenario: sap.f/HeroBannerColumnsRatio reacts to press the button 'Approve Invoices'
-		Given I open the site "sap.f/HeroBannerColumnsRatio"
 		When I press the button "Approve Invoices"
 		Then no errors occurred

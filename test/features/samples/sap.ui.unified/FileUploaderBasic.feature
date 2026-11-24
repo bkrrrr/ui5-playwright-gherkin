@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.ui.unified/FileUploaderBasic
 
-	Scenario: sap.ui.unified/FileUploaderBasic opens and shows its controls
+	Scenario: sap.ui.unified/FileUploaderBasic shows its controls and reacts
 		Given I open the site "sap.ui.unified/FileUploaderBasic"
 		Then I should see the button "Upload your file to the local server"
 		And I should see the button "Upload File"
-		And no errors occurred
-
-	Scenario: sap.ui.unified/FileUploaderBasic reacts to press the 1. button
-		Given I open the site "sap.ui.unified/FileUploaderBasic"
 		When I press the 1. button
 		Then no errors occurred

@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/SinglePlanningCalendarWithCustomViews
 
-	Scenario: sap.m/SinglePlanningCalendarWithCustomViews opens and shows its controls
+	Scenario: sap.m/SinglePlanningCalendarWithCustomViews shows its controls and reacts
 		Given I open the site "sap.m/SinglePlanningCalendarWithCustomViews"
 		Then I should see the title "My Calendar"
 		And I should see the input "View:"
@@ -10,20 +10,16 @@ Feature: Sample sap.m/SinglePlanningCalendarWithCustomViews
 		And I should see the button "Navigate to the current day Today"
 		And I should see the button "Navigate forward"
 		And I should see the row "Team collaboration"
+		When I select "3 Days" in the input "View:"
+		Then the value of the input "View:" is "3 Days"
 		And no errors occurred
 
-	Scenario: sap.m/SinglePlanningCalendarWithCustomViews reacts to press the button 'Navigate to the current day Today'
+	Scenario: sap.m/SinglePlanningCalendarWithCustomViews: press the button 'Navigate to the current day Today'
 		Given I open the site "sap.m/SinglePlanningCalendarWithCustomViews"
 		When I press the button "Navigate to the current day Today"
 		Then no errors occurred
 
-	Scenario: sap.m/SinglePlanningCalendarWithCustomViews reacts to press the 1. row
+	Scenario: sap.m/SinglePlanningCalendarWithCustomViews: press the 1. row
 		Given I open the site "sap.m/SinglePlanningCalendarWithCustomViews"
 		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.m/SinglePlanningCalendarWithCustomViews reacts to press the 1. combobox
-		Given I open the site "sap.m/SinglePlanningCalendarWithCustomViews"
-		When I press the 1. combobox
-		And I press "Escape" key
 		Then no errors occurred

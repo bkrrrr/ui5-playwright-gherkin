@@ -2,13 +2,8 @@
 @smoke
 Feature: Sample sap.m/ComboBoxSearchBoth
 
-	Scenario: sap.m/ComboBoxSearchBoth opens and shows its controls
+	Scenario: sap.m/ComboBoxSearchBoth shows its controls and reacts
 		Given I open the site "sap.m/ComboBoxSearchBoth"
 		Then I should see the input "Formatted value (text and key):"
-		And no errors occurred
-
-	Scenario: sap.m/ComboBoxSearchBoth reacts to press the 1. combobox
-		Given I open the site "sap.m/ComboBoxSearchBoth"
-		When I press the 1. combobox
-		And I press "Escape" key
+		When I select "Algeria DZ Object Status" in the input "Formatted value (text and key):"
 		Then no errors occurred

@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/PageListReportIconTabBar
 
-	Scenario: sap.m/PageListReportIconTabBar opens and shows its controls
+	Scenario: sap.m/PageListReportIconTabBar shows its controls and reacts
 		Given I open the site "sap.m/PageListReportIconTabBar"
 		Then I should see the title "Title" at the "page header"
 		And I should see the tab "Balances"
@@ -11,19 +11,17 @@ Feature: Sample sap.m/PageListReportIconTabBar
 		And I should see the button "Group"
 		And I should see the button "Settings"
 		And I should see the button "Grouped View" at the "page footer"
+		When I press the tab "Compare"
+		Then I expect that the tab "Compare" is "selected"
 		And no errors occurred
 
-	Scenario: sap.m/PageListReportIconTabBar reacts to press the tab 'Balances'
+	Scenario: sap.m/PageListReportIconTabBar: write 'Test' into the input 'Search'
 		Given I open the site "sap.m/PageListReportIconTabBar"
-		When I press the tab "Balances"
-		Then no errors occurred
+		When I write "Test" into the input "Search"
+		Then the value of the input "Search" is "Test"
+		And no errors occurred
 
-	Scenario: sap.m/PageListReportIconTabBar reacts to press the button 'Group'
+	Scenario: sap.m/PageListReportIconTabBar: press the button 'Group'
 		Given I open the site "sap.m/PageListReportIconTabBar"
 		When I press the button "Group"
-		Then no errors occurred
-
-	Scenario: sap.m/PageListReportIconTabBar reacts to press the 1. row
-		Given I open the site "sap.m/PageListReportIconTabBar"
-		When I press the 1. row
 		Then no errors occurred

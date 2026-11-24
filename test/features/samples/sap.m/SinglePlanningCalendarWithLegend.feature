@@ -2,21 +2,18 @@
 @smoke
 Feature: Sample sap.m/SinglePlanningCalendarWithLegend
 
-	Scenario: sap.m/SinglePlanningCalendarWithLegend opens and shows its controls
+	Scenario: sap.m/SinglePlanningCalendarWithLegend shows its controls and reacts
 		Given I open the site "sap.m/SinglePlanningCalendarWithLegend"
 		Then I should see the title "My Calendar"
 		And I should see the button "Full Day"
 		And I should see the button "legend"
 		And I should see the button "Navigate backward"
 		And I should see the row "Day"
-		And no errors occurred
-
-	Scenario: sap.m/SinglePlanningCalendarWithLegend reacts to press the button 'Full Day'
-		Given I open the site "sap.m/SinglePlanningCalendarWithLegend"
 		When I press the button "Full Day"
 		Then no errors occurred
 
-	Scenario: sap.m/SinglePlanningCalendarWithLegend reacts to press the 1. row
+	Scenario: sap.m/SinglePlanningCalendarWithLegend: press the 1. row
 		Given I open the site "sap.m/SinglePlanningCalendarWithLegend"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

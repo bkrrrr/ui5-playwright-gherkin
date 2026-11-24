@@ -2,13 +2,10 @@
 @smoke
 Feature: Sample sap.m/MultiInputGrouping
 
-	Scenario: sap.m/MultiInputGrouping opens and shows its controls
+	Scenario: sap.m/MultiInputGrouping shows its controls and reacts
 		Given I open the site "sap.m/MultiInputGrouping"
 		Then I should see the input "Multi Input with grouped suggestions"
 		And I should see the input "Multi Input with grouped tabular suggestions"
+		When I write "Test" into the input "Multi Input with grouped suggestions"
+		Then the value of the input "Multi Input with grouped suggestions" is "Test"
 		And no errors occurred
-
-	Scenario: sap.m/MultiInputGrouping reacts to write 'Test' into 'Multi Input with grouped suggestions'
-		Given I open the site "sap.m/MultiInputGrouping"
-		When I write "Test" into "Multi Input with grouped suggestions"
-		Then no errors occurred

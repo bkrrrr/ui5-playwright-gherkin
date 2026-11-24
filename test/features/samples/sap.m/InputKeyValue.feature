@@ -2,18 +2,18 @@
 @smoke
 Feature: Sample sap.m/InputKeyValue
 
-	Scenario: sap.m/InputKeyValue opens and shows its controls
+	Scenario: sap.m/InputKeyValue shows its controls and reacts
 		Given I open the site "sap.m/InputKeyValue"
 		Then I should see the input "Product"
 		And I should see the button "Show Value Help"
+		When I write "Test" into the input "Product"
+		Then the value of the input "Product" is "Test"
 		And no errors occurred
 
-	Scenario: sap.m/InputKeyValue reacts to write 'Test' into 'Product'
-		Given I open the site "sap.m/InputKeyValue"
-		When I write "Test" into "Product"
-		Then no errors occurred
-
-	Scenario: sap.m/InputKeyValue reacts to press the button 'Show Value Help'
+	Scenario: sap.m/InputKeyValue: press the button 'Show Value Help'
 		Given I open the site "sap.m/InputKeyValue"
 		When I press the button "Show Value Help"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

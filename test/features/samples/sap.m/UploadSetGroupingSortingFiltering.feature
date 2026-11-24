@@ -2,26 +2,25 @@
 @smoke
 Feature: Sample sap.m/UploadSetGroupingSortingFiltering
 
-	Scenario: sap.m/UploadSetGroupingSortingFiltering opens and shows its controls
+	Scenario: sap.m/UploadSetGroupingSortingFiltering shows its controls and reacts
 		Given I open the site "sap.m/UploadSetGroupingSortingFiltering"
 		Then I should see the button "Browse or drop a file"
 		And I should see the button "View settings"
 		And I should see the link "Business Plan Agenda.doc"
 		And I should see the button "Uploaded By: Susan Baker"
 		And I should see the row "Uploaded By: Jane Burns"
+		When I press the button "View settings"
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
 		And no errors occurred
 
-	Scenario: sap.m/UploadSetGroupingSortingFiltering reacts to press the button 'View settings'
-		Given I open the site "sap.m/UploadSetGroupingSortingFiltering"
-		When I press the button "View settings"
-		Then no errors occurred
-
-	Scenario: sap.m/UploadSetGroupingSortingFiltering reacts to press the link 'Business Plan Agenda.doc'
+	Scenario: sap.m/UploadSetGroupingSortingFiltering: press the link 'Business Plan Agenda.doc'
 		Given I open the site "sap.m/UploadSetGroupingSortingFiltering"
 		When I press the link "Business Plan Agenda.doc"
 		Then no errors occurred
 
-	Scenario: sap.m/UploadSetGroupingSortingFiltering reacts to press the 1. row
+	Scenario: sap.m/UploadSetGroupingSortingFiltering: press the 1. row
 		Given I open the site "sap.m/UploadSetGroupingSortingFiltering"
 		When I press the 1. row
 		Then no errors occurred

@@ -2,23 +2,24 @@
 @smoke
 Feature: Sample sap.m/MultiInputDatabinding
 
-	Scenario: sap.m/MultiInputDatabinding opens and shows its controls
+	Scenario: sap.m/MultiInputDatabinding shows its controls and reacts
 		Given I open the site "sap.m/MultiInputDatabinding"
 		Then I should see the input "Token data binding"
 		And I should see the row "Astro Laptop 1516"
+		When I write "Test" into the input "Token data binding"
+		Then the value of the input "Token data binding" is "Test"
 		And no errors occurred
 
-	Scenario: sap.m/MultiInputDatabinding reacts to write 'Test' into 'Token data binding'
-		Given I open the site "sap.m/MultiInputDatabinding"
-		When I write "Test" into "Token data binding"
-		Then no errors occurred
-
-	Scenario: sap.m/MultiInputDatabinding reacts to press the 1. row
+	Scenario: sap.m/MultiInputDatabinding: press the 1. row
 		Given I open the site "sap.m/MultiInputDatabinding"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred
 
-	Scenario: sap.m/MultiInputDatabinding reacts to press the 1. button
+	Scenario: sap.m/MultiInputDatabinding: press the 1. button
 		Given I open the site "sap.m/MultiInputDatabinding"
 		When I press the 1. button
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

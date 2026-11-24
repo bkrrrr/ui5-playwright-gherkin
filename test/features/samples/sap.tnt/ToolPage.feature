@@ -2,20 +2,17 @@
 @smoke
 Feature: Sample sap.tnt/ToolPage
 
-	Scenario: sap.tnt/ToolPage opens and shows its controls
+	Scenario: sap.tnt/ToolPage shows its controls and reacts
 		Given I open the site "sap.tnt/ToolPage"
 		Then I should see the button "Small Size Navigation" at the "page header"
 		And I should see the button "File" at the "page header"
 		And I should see the button "Edit" at the "page header"
 		And I should see the row "Root Item 1"
-		And no errors occurred
-
-	Scenario: sap.tnt/ToolPage reacts to press the button 'Small Size Navigation' at the 'page header'
-		Given I open the site "sap.tnt/ToolPage"
 		When I press the button "Small Size Navigation" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.tnt/ToolPage reacts to press the 1. row
+	Scenario: sap.tnt/ToolPage: press the 1. row
 		Given I open the site "sap.tnt/ToolPage"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

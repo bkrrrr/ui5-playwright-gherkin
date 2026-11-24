@@ -2,12 +2,7 @@
 @smoke
 Feature: Sample sap.m/ComboBoxFilteringStartsWith
 
-	Scenario: sap.m/ComboBoxFilteringStartsWith opens and shows its controls
+	Scenario: sap.m/ComboBoxFilteringStartsWith shows its controls and reacts
 		Given I open the site "sap.m/ComboBoxFilteringStartsWith"
-		Then no errors occurred
-
-	Scenario: sap.m/ComboBoxFilteringStartsWith reacts to press the 1. combobox
-		Given I open the site "sap.m/ComboBoxFilteringStartsWith"
-		When I press the 1. combobox
-		And I press "Escape" key
+		When I select "Algeria DZ Object Status" in the 1. combobox
 		Then no errors occurred

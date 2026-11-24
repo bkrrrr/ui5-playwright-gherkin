@@ -2,27 +2,24 @@
 @smoke
 Feature: Sample sap.m/PageListReportToolbar
 
-	Scenario: sap.m/PageListReportToolbar opens and shows its controls
+	Scenario: sap.m/PageListReportToolbar shows its controls and reacts
 		Given I open the site "sap.m/PageListReportToolbar"
 		Then I should see the title "Title" at the "page header"
 		And I should see the input "Search"
 		And I should see the button "Group"
 		And I should see the button "Settings"
 		And I should see the button "Grouped View" at the "page footer"
+		When I write "Test" into the input "Search"
+		Then the value of the input "Search" is "Test"
 		And no errors occurred
 
-	Scenario: sap.m/PageListReportToolbar reacts to press the button 'Group'
+	Scenario: sap.m/PageListReportToolbar: press the button 'Group'
 		Given I open the site "sap.m/PageListReportToolbar"
 		When I press the button "Group"
 		Then no errors occurred
 
-	Scenario: sap.m/PageListReportToolbar reacts to press the 1. row
+	Scenario: sap.m/PageListReportToolbar: press the 1. row
 		Given I open the site "sap.m/PageListReportToolbar"
 		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.m/PageListReportToolbar reacts to press the 1. searchbox
-		Given I open the site "sap.m/PageListReportToolbar"
-		When I press the 1. searchbox
-		And I write "Test"
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

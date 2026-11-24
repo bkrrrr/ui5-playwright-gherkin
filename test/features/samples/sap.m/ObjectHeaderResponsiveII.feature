@@ -2,19 +2,19 @@
 @smoke
 Feature: Sample sap.m/ObjectHeaderResponsiveII
 
-	Scenario: sap.m/ObjectHeaderResponsiveII opens and shows its controls
+	Scenario: sap.m/ObjectHeaderResponsiveII shows its controls and reacts
 		Given I open the site "sap.m/ObjectHeaderResponsiveII"
 		Then I should see the tab "10 Info"
 		And I should see the tab "10 Activities"
 		And I should see the link "Attachment"
+		When I press the tab "10 Info"
+		Then I expect that the tab "10 Info" is "selected"
 		And no errors occurred
 
-	Scenario: sap.m/ObjectHeaderResponsiveII reacts to press the tab '10 Info'
-		Given I open the site "sap.m/ObjectHeaderResponsiveII"
-		When I press the tab "10 Info"
-		Then no errors occurred
-
-	Scenario: sap.m/ObjectHeaderResponsiveII reacts to press the link 'Attachment'
+	Scenario: sap.m/ObjectHeaderResponsiveII: press the link 'Attachment'
 		Given I open the site "sap.m/ObjectHeaderResponsiveII"
 		When I press the link "Attachment"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

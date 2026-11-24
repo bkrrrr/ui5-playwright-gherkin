@@ -2,20 +2,16 @@
 @smoke
 Feature: Sample sap.m/TableEditable
 
-	Scenario: sap.m/TableEditable opens and shows its controls
+	Scenario: sap.m/TableEditable shows its controls and reacts
 		Given I open the site "sap.m/TableEditable"
 		Then I should see the title "Products"
 		And I should see the button "Edit"
 		And I should see the button "Order" at the "page footer"
 		And I should see the row "Notebook Basic 15"
-		And no errors occurred
-
-	Scenario: sap.m/TableEditable reacts to press the button 'Edit'
-		Given I open the site "sap.m/TableEditable"
 		When I press the button "Edit"
 		Then no errors occurred
 
-	Scenario: sap.m/TableEditable reacts to press the 1. row
+	Scenario: sap.m/TableEditable: press the 1. row
 		Given I open the site "sap.m/TableEditable"
 		When I press the 1. row
 		Then no errors occurred

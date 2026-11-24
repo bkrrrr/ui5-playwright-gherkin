@@ -2,14 +2,11 @@
 @smoke
 Feature: Sample sap.ui.layout/BlockLayoutCustomBackgroundPerCell
 
-	Scenario: sap.ui.layout/BlockLayoutCustomBackgroundPerCell opens and shows its controls
+	Scenario: sap.ui.layout/BlockLayoutCustomBackgroundPerCell shows its controls and reacts
 		Given I open the site "sap.ui.layout/BlockLayoutCustomBackgroundPerCell"
 		Then I should see the title "Select Cells' Custom Color"
 		And I should see the input "sap.m.Input"
 		And I should see the input "sap.m.TextArea"
+		When I write "Test" into the input "sap.m.Input"
+		Then the value of the input "sap.m.Input" is "Test"
 		And no errors occurred
-
-	Scenario: sap.ui.layout/BlockLayoutCustomBackgroundPerCell reacts to write 'Test' into 'sap.m.Input'
-		Given I open the site "sap.ui.layout/BlockLayoutCustomBackgroundPerCell"
-		When I write "Test" into "sap.m.Input"
-		Then no errors occurred

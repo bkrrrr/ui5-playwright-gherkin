@@ -2,13 +2,10 @@
 @smoke
 Feature: Sample sap.m/IconTabBarNoIcons
 
-	Scenario: sap.m/IconTabBarNoIcons opens and shows its controls
+	Scenario: sap.m/IconTabBarNoIcons shows its controls and reacts
 		Given I open the site "sap.m/IconTabBarNoIcons"
 		Then I should see the tab "Info"
 		And I should see the tab "Attachments"
+		When I press the tab "Attachments"
+		Then I expect that the tab "Attachments" is "selected"
 		And no errors occurred
-
-	Scenario: sap.m/IconTabBarNoIcons reacts to press the tab 'Info'
-		Given I open the site "sap.m/IconTabBarNoIcons"
-		When I press the tab "Info"
-		Then no errors occurred

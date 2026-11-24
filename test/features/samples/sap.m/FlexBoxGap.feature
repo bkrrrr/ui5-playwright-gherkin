@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.m/FlexBoxGap
 
-	Scenario: sap.m/FlexBoxGap opens and shows its controls
+	Scenario: sap.m/FlexBoxGap shows its controls and reacts
 		Given I open the site "sap.m/FlexBoxGap"
 		Then I should see the title "Gap"
-		And no errors occurred
-
-	Scenario: sap.m/FlexBoxGap reacts to press the 1. button
-		Given I open the site "sap.m/FlexBoxGap"
 		When I press the 1. button
 		Then no errors occurred

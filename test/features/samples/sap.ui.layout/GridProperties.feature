@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.ui.layout/GridProperties
 
-	Scenario: sap.ui.layout/GridProperties opens and shows its controls
+	Scenario: sap.ui.layout/GridProperties shows its controls and reacts
 		Given I open the site "sap.ui.layout/GridProperties"
 		Then I should see the title "Children's size"
-		And no errors occurred
-
-	Scenario: sap.ui.layout/GridProperties reacts to press the 1. slider
-		Given I open the site "sap.ui.layout/GridProperties"
 		When I press the 1. slider
 		And I press "ArrowRight" key
 		Then no errors occurred

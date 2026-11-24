@@ -2,19 +2,19 @@
 @smoke
 Feature: Sample sap.m/InputChecked
 
-	Scenario: sap.m/InputChecked opens and shows its controls
+	Scenario: sap.m/InputChecked shows its controls and reacts
 		Given I open the site "sap.m/InputChecked"
 		Then I should see the input "Name"
 		And I should see the input "E-mail"
 		And I should see the button "Submit"
+		When I write "Test" into the input "Name"
+		Then the value of the input "Name" is "Test"
 		And no errors occurred
 
-	Scenario: sap.m/InputChecked reacts to write 'Test' into 'Name'
-		Given I open the site "sap.m/InputChecked"
-		When I write "Test" into "Name"
-		Then no errors occurred
-
-	Scenario: sap.m/InputChecked reacts to press the button 'Submit'
+	Scenario: sap.m/InputChecked: press the button 'Submit'
 		Given I open the site "sap.m/InputChecked"
 		When I press the button "Submit"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

@@ -2,19 +2,16 @@
 @smoke
 Feature: Sample sap.m/MultiInput
 
-	Scenario: sap.m/MultiInput opens and shows its controls
+	Scenario: sap.m/MultiInput shows its controls and reacts
 		Given I open the site "sap.m/MultiInput"
 		Then I should see the input "MultiInput with pre-selected tokens"
 		And I should see the input "MultiInput with single long token"
 		And I should see the row "Token 1"
-		And no errors occurred
-
-	Scenario: sap.m/MultiInput reacts to write 'Test' into 'MultiInput with pre-selected tokens'
-		Given I open the site "sap.m/MultiInput"
-		When I write "Test" into "MultiInput with pre-selected tokens"
+		When I write "Test" into the input "MultiInput with pre-selected tokens"
 		Then no errors occurred
 
-	Scenario: sap.m/MultiInput reacts to press the 1. row
+	Scenario: sap.m/MultiInput: press the 1. row
 		Given I open the site "sap.m/MultiInput"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

@@ -2,14 +2,10 @@
 @smoke
 Feature: Sample sap.m/GenericTileAsKPITile
 
-	Scenario: sap.m/GenericTileAsKPITile opens and shows its controls
+	Scenario: sap.m/GenericTileAsKPITile shows its controls and reacts
 		Given I open the site "sap.m/GenericTileAsKPITile"
 		Then I should see the button "Previous"
 		And I should see the button "Next"
 		And I should see the button "US Profit Margin 12% Ascending Warning Unit Navigation Tile"
-		And no errors occurred
-
-	Scenario: sap.m/GenericTileAsKPITile reacts to press the button 'Previous'
-		Given I open the site "sap.m/GenericTileAsKPITile"
 		When I press the button "Previous"
 		Then no errors occurred

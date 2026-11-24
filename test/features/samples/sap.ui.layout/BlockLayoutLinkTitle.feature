@@ -2,21 +2,18 @@
 @smoke
 Feature: Sample sap.ui.layout/BlockLayoutLinkTitle
 
-	Scenario: sap.ui.layout/BlockLayoutLinkTitle opens and shows its controls
+	Scenario: sap.ui.layout/BlockLayoutLinkTitle shows its controls and reacts
 		Given I open the site "sap.ui.layout/BlockLayoutLinkTitle"
 		Then I should see the slider "Parent width Slider Handle"
 		And I should see the title "This is a title link - open in new window"
 		And I should see the link "This is a title link - open in new window"
 		And I should see the row "Default"
-		And no errors occurred
-
-	Scenario: sap.ui.layout/BlockLayoutLinkTitle reacts to press the 1. row
-		Given I open the site "sap.ui.layout/BlockLayoutLinkTitle"
-		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.ui.layout/BlockLayoutLinkTitle reacts to press the 1. slider
-		Given I open the site "sap.ui.layout/BlockLayoutLinkTitle"
-		When I press the 1. slider
+		When I press the slider "Parent width Slider Handle"
 		And I press "ArrowRight" key
 		Then no errors occurred
+
+	Scenario: sap.ui.layout/BlockLayoutLinkTitle: press the 1. row
+		Given I open the site "sap.ui.layout/BlockLayoutLinkTitle"
+		When I press the 1. row
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

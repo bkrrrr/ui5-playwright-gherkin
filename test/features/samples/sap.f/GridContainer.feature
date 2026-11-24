@@ -2,28 +2,26 @@
 @smoke
 Feature: Sample sap.f/GridContainer
 
-	Scenario: sap.f/GridContainer opens and shows its controls
+	Scenario: sap.f/GridContainer shows its controls and reacts
 		Given I open the site "sap.f/GridContainer"
 		Then I should see the button "Reveal Grid"
 		And I should see the title "Grid Container Properties"
+		And I should see the button "List Card. Card subtitle 100 of 200 Avatar"
 		And I should see the button "Card Buy a single drive ticket for a date Avatar"
 		And I should see the input "From City"
 		And I should see the input "Choose Date ..."
-		And I should see the button "Book"
 		And I should see the row "Sales Fulfillment Application Title"
-		And no errors occurred
-
-	Scenario: sap.f/GridContainer reacts to press the button 'Reveal Grid'
-		Given I open the site "sap.f/GridContainer"
 		When I press the button "Reveal Grid"
 		Then no errors occurred
 
-	Scenario: sap.f/GridContainer reacts to write 'Test' into 'Choose Date ...'
+	Scenario: sap.f/GridContainer: select 'Berlin' in the input 'From City'
 		Given I open the site "sap.f/GridContainer"
-		When I write "Test" into "Choose Date ..."
-		Then no errors occurred
+		When I select "Berlin" in the input "From City"
+		Then the value of the input "From City" is "Berlin"
+		And no errors occurred
 
-	Scenario: sap.f/GridContainer reacts to press the 1. row
+	Scenario: sap.f/GridContainer: write 'Test' into the input 'Choose Date ...'
 		Given I open the site "sap.f/GridContainer"
-		When I press the 1. row
-		Then no errors occurred
+		When I write "Test" into the input "Choose Date ..."
+		Then the value of the input "Choose Date ..." is "Test"
+		And no errors occurred

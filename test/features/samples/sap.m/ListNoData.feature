@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/ListNoData
 
-	Scenario: sap.m/ListNoData opens and shows its controls
+	Scenario: sap.m/ListNoData shows its controls
 		Given I open the site "sap.m/ListNoData"
 		Then I should see the title "Products"
 		And no errors occurred

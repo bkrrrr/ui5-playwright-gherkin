@@ -2,23 +2,21 @@
 @smoke
 Feature: Sample sap.m/UploadSetDirectoryUploads
 
-	Scenario: sap.m/UploadSetDirectoryUploads opens and shows its controls
+	Scenario: sap.m/UploadSetDirectoryUploads shows its controls and reacts
 		Given I open the site "sap.m/UploadSetDirectoryUploads"
 		Then I should see the link "Business Plan Agenda.doc"
 		And I should see the row "Directory Mode"
-		And no errors occurred
-
-	Scenario: sap.m/UploadSetDirectoryUploads reacts to press the link 'Business Plan Agenda.doc'
-		Given I open the site "sap.m/UploadSetDirectoryUploads"
 		When I press the link "Business Plan Agenda.doc"
 		Then no errors occurred
 
-	Scenario: sap.m/UploadSetDirectoryUploads reacts to press the 1. row
+	Scenario: sap.m/UploadSetDirectoryUploads: press the 1. row
 		Given I open the site "sap.m/UploadSetDirectoryUploads"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred
 
-	Scenario: sap.m/UploadSetDirectoryUploads reacts to press the 1. checkbox
+	Scenario: sap.m/UploadSetDirectoryUploads: press the 1. checkbox
 		Given I open the site "sap.m/UploadSetDirectoryUploads"
 		When I press the 1. checkbox
-		Then no errors occurred
+		Then I expect that the 1. checkbox is "checked"
+		And no errors occurred

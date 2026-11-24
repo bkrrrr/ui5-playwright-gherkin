@@ -2,24 +2,21 @@
 @smoke
 Feature: Sample sap.m/Feed
 
-	Scenario: sap.m/Feed opens and shows its controls
+	Scenario: sap.m/Feed shows its controls and reacts
 		Given I open the site "sap.m/Feed"
 		Then I should see the input "Post something here"
 		And I expect that the button "Submit" is "disabled"
 		And I should see the row "Alexandrina Victoria:"
+		When I write "Test" into the input "Post something here"
+		Then the value of the input "Post something here" is "Test"
 		And no errors occurred
 
-	Scenario: sap.m/Feed reacts to write 'Test' into 'Post something here'
-		Given I open the site "sap.m/Feed"
-		When I write "Test" into "Post something here"
-		Then no errors occurred
-
-	Scenario: sap.m/Feed reacts to press the 1. row
+	Scenario: sap.m/Feed: press the 1. row
 		Given I open the site "sap.m/Feed"
 		When I press the 1. row
 		Then no errors occurred
 
-	Scenario: sap.m/Feed reacts to press the 2. button
+	Scenario: sap.m/Feed: press the 2. button
 		Given I open the site "sap.m/Feed"
 		When I press the 2. button
 		Then no errors occurred

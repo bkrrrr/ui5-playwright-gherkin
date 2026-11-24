@@ -2,14 +2,10 @@
 @smoke
 Feature: Sample sap.ui.layout/SplitterNested1
 
-	Scenario: sap.ui.layout/SplitterNested1 opens and shows its controls
+	Scenario: sap.ui.layout/SplitterNested1 shows its controls and reacts
 		Given I open the site "sap.ui.layout/SplitterNested1"
 		Then I should see the button "Content 1"
 		And I should see the button "Content 2"
 		And I should see the button "Content 3"
-		And no errors occurred
-
-	Scenario: sap.ui.layout/SplitterNested1 reacts to press the button 'Content 1'
-		Given I open the site "sap.ui.layout/SplitterNested1"
 		When I press the button "Content 1"
 		Then no errors occurred

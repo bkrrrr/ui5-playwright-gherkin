@@ -2,12 +2,9 @@
 @smoke
 Feature: Sample sap.m/InputSuggestionsOpenSearch
 
-	Scenario: sap.m/InputSuggestionsOpenSearch opens and shows its controls
+	Scenario: sap.m/InputSuggestionsOpenSearch shows its controls and reacts
 		Given I open the site "sap.m/InputSuggestionsOpenSearch"
 		Then I should see the input "Product"
+		When I write "Test" into the input "Product"
+		Then the value of the input "Product" is "Test"
 		And no errors occurred
-
-	Scenario: sap.m/InputSuggestionsOpenSearch reacts to write 'Test' into 'Product'
-		Given I open the site "sap.m/InputSuggestionsOpenSearch"
-		When I write "Test" into "Product"
-		Then no errors occurred

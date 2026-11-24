@@ -2,17 +2,13 @@
 @smoke
 Feature: Sample sap.m/TableStrictLayout
 
-	Scenario: sap.m/TableStrictLayout opens and shows its controls
+	Scenario: sap.m/TableStrictLayout shows its controls and reacts
 		Given I open the site "sap.m/TableStrictLayout"
 		Then I should see the row "HT-2001"
-		And no errors occurred
-
-	Scenario: sap.m/TableStrictLayout reacts to press the 1. row
-		Given I open the site "sap.m/TableStrictLayout"
 		When I press the 1. row
 		Then no errors occurred
 
-	Scenario: sap.m/TableStrictLayout reacts to press the 1. button
+	Scenario: sap.m/TableStrictLayout: press the 1. button
 		Given I open the site "sap.m/TableStrictLayout"
 		When I press the 1. button
 		Then no errors occurred

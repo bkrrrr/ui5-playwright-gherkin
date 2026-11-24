@@ -2,14 +2,10 @@
 @smoke
 Feature: Sample sap.m/TitleToolBar
 
-	Scenario: sap.m/TitleToolBar opens and shows its controls
+	Scenario: sap.m/TitleToolBar shows its controls and reacts
 		Given I open the site "sap.m/TitleToolBar"
 		Then I should see the title "Title Only"
 		And I should see the button "Group"
 		And I should see the button "Settings"
-		And no errors occurred
-
-	Scenario: sap.m/TitleToolBar reacts to press the button 'Group'
-		Given I open the site "sap.m/TitleToolBar"
 		When I press the button "Group"
 		Then no errors occurred

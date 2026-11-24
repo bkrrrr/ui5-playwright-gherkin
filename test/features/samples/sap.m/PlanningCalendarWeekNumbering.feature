@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/PlanningCalendarWeekNumbering
 
-	Scenario: sap.m/PlanningCalendarWeekNumbering opens and shows its controls
+	Scenario: sap.m/PlanningCalendarWeekNumbering shows its controls and reacts
 		Given I open the site "sap.m/PlanningCalendarWeekNumbering"
 		Then I should see the title "Title"
 		And I should see the input "View:"
@@ -10,20 +10,17 @@ Feature: Sample sap.m/PlanningCalendarWeekNumbering
 		And I should see the button "Navigate to the current day Today"
 		And I should see the button "Navigate forward"
 		And I should see the row "John Miller"
+		When I select "Days" in the input "View:"
+		Then the value of the input "View:" is "Days"
 		And no errors occurred
 
-	Scenario: sap.m/PlanningCalendarWeekNumbering reacts to press the button 'Navigate to the current day Today'
+	Scenario: sap.m/PlanningCalendarWeekNumbering: press the button 'Navigate to the current day Today'
 		Given I open the site "sap.m/PlanningCalendarWeekNumbering"
 		When I press the button "Navigate to the current day Today"
 		Then no errors occurred
 
-	Scenario: sap.m/PlanningCalendarWeekNumbering reacts to press the 1. row
+	Scenario: sap.m/PlanningCalendarWeekNumbering: press the 1. row
 		Given I open the site "sap.m/PlanningCalendarWeekNumbering"
 		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.m/PlanningCalendarWeekNumbering reacts to press the 1. combobox
-		Given I open the site "sap.m/PlanningCalendarWeekNumbering"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

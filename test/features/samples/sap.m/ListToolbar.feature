@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/ListToolbar
 
-	Scenario: sap.m/ListToolbar opens and shows its controls
+	Scenario: sap.m/ListToolbar shows its controls and reacts
 		Given I open the site "sap.m/ListToolbar"
 		Then I should see the title "Products"
 		And I should see the input "Sticky options"
@@ -10,20 +10,15 @@ Feature: Sample sap.m/ListToolbar
 		And I should see the button "Settings"
 		And I should see the button "person-placeholder"
 		And I should see the row "Notebook Basic 15"
-		And no errors occurred
+		When I select "Header Toolbar" in the input "Sticky options"
+		Then no errors occurred
 
-	Scenario: sap.m/ListToolbar reacts to press the button 'Hide/Show InfoToolbar'
+	Scenario: sap.m/ListToolbar: press the button 'Hide/Show InfoToolbar'
 		Given I open the site "sap.m/ListToolbar"
 		When I press the button "Hide/Show InfoToolbar"
 		Then no errors occurred
 
-	Scenario: sap.m/ListToolbar reacts to press the 1. row
+	Scenario: sap.m/ListToolbar: press the 1. row
 		Given I open the site "sap.m/ListToolbar"
 		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.m/ListToolbar reacts to press the 1. combobox
-		Given I open the site "sap.m/ListToolbar"
-		When I press the 1. combobox
-		And I press "Escape" key
 		Then no errors occurred

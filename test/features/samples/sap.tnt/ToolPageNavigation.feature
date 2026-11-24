@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.tnt/ToolPageNavigation
 
-	Scenario: sap.tnt/ToolPageNavigation opens and shows its controls
+	Scenario: sap.tnt/ToolPageNavigation shows its controls and reacts
 		Given I open the site "sap.tnt/ToolPageNavigation"
 		Then I should see the title "Product Name" at the "page header"
 		And I should see the input "Search" at the "page header"
@@ -11,20 +11,17 @@ Feature: Sample sap.tnt/ToolPageNavigation
 		And I should see the button "Settings" at the "page header"
 		And I should see the tab "Home" at the "page header"
 		And I should see the tab "Applications" at the "page header"
+		When I write "Test" into the input "Search" at the "page header"
+		Then the value of the input "Search" at the "page header" is "Test"
 		And no errors occurred
 
-	Scenario: sap.tnt/ToolPageNavigation reacts to press the button 'Action 1' at the 'page header'
+	Scenario: sap.tnt/ToolPageNavigation: press the button 'Action 1' at the 'page header'
 		Given I open the site "sap.tnt/ToolPageNavigation"
 		When I press the button "Action 1" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.tnt/ToolPageNavigation reacts to press the tab 'Home' at the 'page header'
+	Scenario: sap.tnt/ToolPageNavigation: press the tab 'Applications' at the 'page header'
 		Given I open the site "sap.tnt/ToolPageNavigation"
-		When I press the tab "Home" at the "page header"
-		Then no errors occurred
-
-	Scenario: sap.tnt/ToolPageNavigation reacts to press the 1. searchbox
-		Given I open the site "sap.tnt/ToolPageNavigation"
-		When I press the 1. searchbox
-		And I write "Test"
-		Then no errors occurred
+		When I press the tab "Applications" at the "page header"
+		Then I expect that the tab "Applications" at the "page header" is "selected"
+		And no errors occurred

@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.m/ComboBox
 
-	Scenario: sap.m/ComboBox opens and shows its controls
+	Scenario: sap.m/ComboBox shows its controls and reacts
 		Given I open the site "sap.m/ComboBox"
-		Then no errors occurred
-
-	Scenario: sap.m/ComboBox reacts to press the 1. combobox
-		Given I open the site "sap.m/ComboBox"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
+		When I select "Algeria" in the 1. combobox
+		Then the value of the 1. combobox is "Algeria"
+		And no errors occurred

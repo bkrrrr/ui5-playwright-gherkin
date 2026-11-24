@@ -2,20 +2,16 @@
 @smoke
 Feature: Sample sap.m/CarouselEmptyMessages
 
-	Scenario: sap.m/CarouselEmptyMessages opens and shows its controls
+	Scenario: sap.m/CarouselEmptyMessages shows its controls and reacts
 		Given I open the site "sap.m/CarouselEmptyMessages"
 		Then I should see the slider "Slider Handle"
 		And I should see the title "Image Gallery"
 		And I should see the row "There’s no data yet"
-		And no errors occurred
-
-	Scenario: sap.m/CarouselEmptyMessages reacts to press the 1. row
-		Given I open the site "sap.m/CarouselEmptyMessages"
-		When I press the 1. row
+		When I press the slider "Slider Handle"
+		And I press "ArrowRight" key
 		Then no errors occurred
 
-	Scenario: sap.m/CarouselEmptyMessages reacts to press the 1. slider
+	Scenario: sap.m/CarouselEmptyMessages: press the 1. row
 		Given I open the site "sap.m/CarouselEmptyMessages"
-		When I press the 1. slider
-		And I press "ArrowRight" key
+		When I press the 1. row
 		Then no errors occurred

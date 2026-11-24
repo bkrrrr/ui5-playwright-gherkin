@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.uxap/AnchorBarWithNumbers
 
-	Scenario: sap.uxap/AnchorBarWithNumbers opens and shows its controls
+	Scenario: sap.uxap/AnchorBarWithNumbers shows its controls and reacts
 		Given I open the site "sap.uxap/AnchorBarWithNumbers"
 		Then I should see the title "Denise Smith" at the "page header"
 		And I should see the button "Edit" at the "page header"
@@ -11,19 +11,16 @@ Feature: Sample sap.uxap/AnchorBarWithNumbers
 		And I should see the link "DeniseSmith@sap.com" at the "page header"
 		And I should see the tab "Goal summary"
 		And I should see the tab "Personal (2)"
-		And no errors occurred
-
-	Scenario: sap.uxap/AnchorBarWithNumbers reacts to press the button 'Edit' at the 'page header'
-		Given I open the site "sap.uxap/AnchorBarWithNumbers"
 		When I press the button "Edit" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/AnchorBarWithNumbers reacts to press the link 'DeniseSmith@sap.com' at the 'page header'
+	Scenario: sap.uxap/AnchorBarWithNumbers: press the link 'DeniseSmith@sap.com' at the 'page header'
 		Given I open the site "sap.uxap/AnchorBarWithNumbers"
 		When I press the link "DeniseSmith@sap.com" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/AnchorBarWithNumbers reacts to press the tab 'Goal summary'
+	Scenario: sap.uxap/AnchorBarWithNumbers: press the tab 'Personal (2)'
 		Given I open the site "sap.uxap/AnchorBarWithNumbers"
-		When I press the tab "Goal summary"
-		Then no errors occurred
+		When I press the tab "Personal (2)"
+		Then I expect that the tab "Personal (2)" is "selected"
+		And no errors occurred

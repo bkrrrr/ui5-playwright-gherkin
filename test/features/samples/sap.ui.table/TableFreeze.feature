@@ -2,26 +2,23 @@
 @smoke
 Feature: Sample sap.ui.table/TableFreeze
 
-	Scenario: sap.ui.table/TableFreeze opens and shows its controls
+	Scenario: sap.ui.table/TableFreeze shows its controls and reacts
 		Given I open the site "sap.ui.table/TableFreeze"
 		Then I should see the title "Products"
 		And I should see the input "fixed column count"
 		And I should see the input "fixed row count"
 		And I should see the button "Apply"
 		And I should see the row "Notebook Basic 15"
+		When I write "Test" into the input "fixed column count"
+		Then the value of the input "fixed column count" is "Test"
 		And no errors occurred
 
-	Scenario: sap.ui.table/TableFreeze reacts to write 'Test' into 'fixed column count'
-		Given I open the site "sap.ui.table/TableFreeze"
-		When I write "Test" into "fixed column count"
-		Then no errors occurred
-
-	Scenario: sap.ui.table/TableFreeze reacts to press the button 'Apply'
+	Scenario: sap.ui.table/TableFreeze: press the button 'Apply'
 		Given I open the site "sap.ui.table/TableFreeze"
 		When I press the button "Apply"
 		Then no errors occurred
 
-	Scenario: sap.ui.table/TableFreeze reacts to press the 1. row
+	Scenario: sap.ui.table/TableFreeze: press the 1. row
 		Given I open the site "sap.ui.table/TableFreeze"
 		When I press the 1. row
 		Then no errors occurred

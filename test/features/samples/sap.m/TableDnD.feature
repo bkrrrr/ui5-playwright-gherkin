@@ -2,21 +2,18 @@
 @smoke
 Feature: Sample sap.m/TableDnD
 
-	Scenario: sap.m/TableDnD opens and shows its controls
+	Scenario: sap.m/TableDnD shows its controls and reacts
 		Given I open the site "sap.m/TableDnD"
 		Then I should see the title "Available Products"
 		And I should see the button "Move to selected"
 		And I should see the button "Move to available"
 		And I should see the button "Move up"
 		And I should see the row "Notebook Basic 15"
-		And no errors occurred
-
-	Scenario: sap.m/TableDnD reacts to press the button 'Move to selected'
-		Given I open the site "sap.m/TableDnD"
 		When I press the button "Move to selected"
 		Then no errors occurred
 
-	Scenario: sap.m/TableDnD reacts to press the 1. row
+	Scenario: sap.m/TableDnD: press the 1. row
 		Given I open the site "sap.m/TableDnD"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.m/TimePickerValueState
 
-	Scenario: sap.m/TimePickerValueState opens and shows its controls
+	Scenario: sap.m/TimePickerValueState shows its controls and reacts
 		Given I open the site "sap.m/TimePickerValueState"
-		Then no errors occurred
-
-	Scenario: sap.m/TimePickerValueState reacts to press the 1. textbox
-		Given I open the site "sap.m/TimePickerValueState"
-		When I press the 1. textbox
-		And I write "Test"
-		Then no errors occurred
+		When I write "Test" into the 1. textbox
+		Then the value of the 1. textbox is "Test"
+		And no errors occurred

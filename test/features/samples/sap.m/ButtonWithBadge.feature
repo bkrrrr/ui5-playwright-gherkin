@@ -2,18 +2,14 @@
 @smoke
 Feature: Sample sap.m/ButtonWithBadge
 
-	Scenario: sap.m/ButtonWithBadge opens and shows its controls
+	Scenario: sap.m/ButtonWithBadge shows its controls and reacts
 		Given I open the site "sap.m/ButtonWithBadge"
 		Then I should see the title "Button with Badge" at the "page header"
+		When I select "Transparent" in the 1. combobox
+		Then the value of the 1. combobox is "Transparent"
 		And no errors occurred
 
-	Scenario: sap.m/ButtonWithBadge reacts to press the 1. combobox
-		Given I open the site "sap.m/ButtonWithBadge"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
-
-	Scenario: sap.m/ButtonWithBadge reacts to press the 1. button
+	Scenario: sap.m/ButtonWithBadge: press the 1. button
 		Given I open the site "sap.m/ButtonWithBadge"
 		When I press the 1. button
 		Then no errors occurred

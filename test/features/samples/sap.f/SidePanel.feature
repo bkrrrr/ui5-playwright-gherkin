@@ -2,26 +2,24 @@
 @smoke
 Feature: Sample sap.f/SidePanel
 
-	Scenario: sap.f/SidePanel opens and shows its controls
+	Scenario: sap.f/SidePanel shows its controls and reacts
 		Given I open the site "sap.f/SidePanel"
 		Then I should see the button "Button 1"
 		And I should see the button "Button 2"
 		And I should see the input "Select Flex content position"
 		And I should see the button "Expand/Collapse"
+		When I select "Left" in the input "Select Flex content position"
+		Then the value of the input "Select Flex content position" is "Left"
 		And no errors occurred
 
-	Scenario: sap.f/SidePanel reacts to press the button 'Button 1'
-		Given I open the site "sap.f/SidePanel"
-		When I press the button "Button 1"
-		Then no errors occurred
-
-	Scenario: sap.f/SidePanel reacts to press the 1. row
+	Scenario: sap.f/SidePanel: press the 1. row
 		Given I open the site "sap.f/SidePanel"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred
 
-	Scenario: sap.f/SidePanel reacts to press the 1. combobox
+	Scenario: sap.f/SidePanel: press the 1. switch
 		Given I open the site "sap.f/SidePanel"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
+		When I press the 1. switch
+		Then I expect that the 1. switch is "on"
+		And no errors occurred

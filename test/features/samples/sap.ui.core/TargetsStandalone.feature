@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.ui.core/TargetsStandalone
 
-	Scenario: sap.ui.core/TargetsStandalone opens and shows its controls
+	Scenario: sap.ui.core/TargetsStandalone shows its controls and reacts
 		Given I open the site "sap.ui.core/TargetsStandalone"
 		Then I should see the title "First Page" at the "page header"
 		And I should see the button "To the second page"
-		And no errors occurred
-
-	Scenario: sap.ui.core/TargetsStandalone reacts to press the button 'To the second page'
-		Given I open the site "sap.ui.core/TargetsStandalone"
 		When I press the button "To the second page"
 		Then no errors occurred

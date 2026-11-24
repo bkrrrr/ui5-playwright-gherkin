@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.uxap/ObjectPageDynamicSideContentBtn
 
-	Scenario: sap.uxap/ObjectPageDynamicSideContentBtn opens and shows its controls
+	Scenario: sap.uxap/ObjectPageDynamicSideContentBtn shows its controls and reacts
 		Given I open the site "sap.uxap/ObjectPageDynamicSideContentBtn"
 		Then I should see the button "edit" at the "page header"
 		And I should see the button "action" at the "page header"
@@ -11,19 +11,16 @@ Feature: Sample sap.uxap/ObjectPageDynamicSideContentBtn
 		And I should see the link "denise-smith" at the "page header"
 		And I should see the tab "2014 Goals Plan"
 		And I should see the tab "Connect"
-		And no errors occurred
-
-	Scenario: sap.uxap/ObjectPageDynamicSideContentBtn reacts to press the button 'edit' at the 'page header'
-		Given I open the site "sap.uxap/ObjectPageDynamicSideContentBtn"
 		When I press the button "edit" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageDynamicSideContentBtn reacts to press the link 'denise-smith' at the 'page header'
+	Scenario: sap.uxap/ObjectPageDynamicSideContentBtn: press the link 'denise-smith' at the 'page header'
 		Given I open the site "sap.uxap/ObjectPageDynamicSideContentBtn"
 		When I press the link "denise-smith" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageDynamicSideContentBtn reacts to press the tab '2014 Goals Plan'
+	Scenario: sap.uxap/ObjectPageDynamicSideContentBtn: press the tab 'Connect'
 		Given I open the site "sap.uxap/ObjectPageDynamicSideContentBtn"
-		When I press the tab "2014 Goals Plan"
-		Then no errors occurred
+		When I press the tab "Connect"
+		Then I expect that the tab "Connect" is "selected"
+		And no errors occurred

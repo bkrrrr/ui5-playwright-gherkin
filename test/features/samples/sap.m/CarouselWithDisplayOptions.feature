@@ -2,26 +2,25 @@
 @smoke
 Feature: Sample sap.m/CarouselWithDisplayOptions
 
-	Scenario: sap.m/CarouselWithDisplayOptions opens and shows its controls
+	Scenario: sap.m/CarouselWithDisplayOptions shows its controls and reacts
 		Given I open the site "sap.m/CarouselWithDisplayOptions"
 		Then I should see the slider "Resize carousel's container Slider Handle"
 		And I should see the title "Carousel with Display Options"
 		And I should see the radio "Content"
 		And I should see the switch "Show page indicator"
 		And I should see the input "Number of images to display (In this example up to 9)"
+		When I press the slider "Resize carousel's container Slider Handle"
+		And I press "ArrowRight" key
+		Then no errors occurred
+
+	Scenario: sap.m/CarouselWithDisplayOptions: press the radio 'Content'
+		Given I open the site "sap.m/CarouselWithDisplayOptions"
+		When I press the radio "Content"
+		Then I expect that the radio "Content" is "selected"
 		And no errors occurred
 
-	Scenario: sap.m/CarouselWithDisplayOptions reacts to press the 1. row
+	Scenario: sap.m/CarouselWithDisplayOptions: press the switch 'Show page indicator'
 		Given I open the site "sap.m/CarouselWithDisplayOptions"
-		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.m/CarouselWithDisplayOptions reacts to press the 1. switch
-		Given I open the site "sap.m/CarouselWithDisplayOptions"
-		When I press the 1. switch
-		Then no errors occurred
-
-	Scenario: sap.m/CarouselWithDisplayOptions reacts to press the 1. radio
-		Given I open the site "sap.m/CarouselWithDisplayOptions"
-		When I press the 1. radio
-		Then no errors occurred
+		When I press the switch "Show page indicator"
+		Then I expect that the switch "Show page indicator" is "off"
+		And no errors occurred

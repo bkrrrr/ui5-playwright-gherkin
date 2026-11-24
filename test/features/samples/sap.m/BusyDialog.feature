@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.m/BusyDialog
 
-	Scenario: sap.m/BusyDialog opens and shows its controls
+	Scenario: sap.m/BusyDialog shows its controls and reacts
 		Given I open the site "sap.m/BusyDialog"
 		Then I should see the button "Show Busy Dialog"
-		And no errors occurred
-
-	Scenario: sap.m/BusyDialog reacts to press the button 'Show Busy Dialog'
-		Given I open the site "sap.m/BusyDialog"
 		When I press the button "Show Busy Dialog"
 		Then no errors occurred

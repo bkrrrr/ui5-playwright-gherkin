@@ -2,21 +2,17 @@
 @smoke
 Feature: Sample sap.m/TableSticky
 
-	Scenario: sap.m/TableSticky opens and shows its controls
+	Scenario: sap.m/TableSticky shows its controls and reacts
 		Given I open the site "sap.m/TableSticky"
 		Then I should see the title "Products"
 		And I should see the button "HeaderToolbar"
 		And I should see the button "InfoToolbar"
 		And I should see the button "ColumnHeaders"
 		And I should see the row "Accessories"
-		And no errors occurred
-
-	Scenario: sap.m/TableSticky reacts to press the button 'HeaderToolbar'
-		Given I open the site "sap.m/TableSticky"
 		When I press the button "HeaderToolbar"
 		Then no errors occurred
 
-	Scenario: sap.m/TableSticky reacts to press the 1. row
+	Scenario: sap.m/TableSticky: press the 1. row
 		Given I open the site "sap.m/TableSticky"
 		When I press the 1. row
 		Then no errors occurred

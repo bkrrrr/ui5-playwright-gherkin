@@ -2,12 +2,11 @@
 @smoke
 Feature: Sample sap.m/QuickViewAvatarConfiguration
 
-	Scenario: sap.m/QuickViewAvatarConfiguration opens and shows its controls
+	Scenario: sap.m/QuickViewAvatarConfiguration shows its controls and reacts
 		Given I open the site "sap.m/QuickViewAvatarConfiguration"
 		Then I should see the button "Employee QuickView"
-		And no errors occurred
-
-	Scenario: sap.m/QuickViewAvatarConfiguration reacts to press the button 'Employee QuickView'
-		Given I open the site "sap.m/QuickViewAvatarConfiguration"
 		When I press the button "Employee QuickView"
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

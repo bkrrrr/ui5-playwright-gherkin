@@ -2,14 +2,10 @@
 @smoke
 Feature: Sample sap.ui.layout/NestedGrids
 
-	Scenario: sap.ui.layout/NestedGrids opens and shows its controls
+	Scenario: sap.ui.layout/NestedGrids shows its controls and reacts
 		Given I open the site "sap.ui.layout/NestedGrids"
 		Then I should see the slider "Slider Handle"
 		And I should see the title "CSS Grid Nested grids example"
-		And no errors occurred
-
-	Scenario: sap.ui.layout/NestedGrids reacts to press the 1. slider
-		Given I open the site "sap.ui.layout/NestedGrids"
-		When I press the 1. slider
+		When I press the slider "Slider Handle"
 		And I press "ArrowRight" key
 		Then no errors occurred

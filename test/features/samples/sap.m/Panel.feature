@@ -2,14 +2,10 @@
 @smoke
 Feature: Sample sap.m/Panel
 
-	Scenario: sap.m/Panel opens and shows its controls
+	Scenario: sap.m/Panel shows its controls and reacts
 		Given I open the site "sap.m/Panel"
 		Then I should see the title "Panel with picture"
 		And I should see the button "Settings"
 		And I should see the button "drop-down-list"
-		And no errors occurred
-
-	Scenario: sap.m/Panel reacts to press the button 'Settings'
-		Given I open the site "sap.m/Panel"
 		When I press the button "Settings"
 		Then no errors occurred

@@ -2,12 +2,7 @@
 @smoke
 Feature: Sample sap.m/ComboBox2Columns
 
-	Scenario: sap.m/ComboBox2Columns opens and shows its controls
+	Scenario: sap.m/ComboBox2Columns shows its controls and reacts
 		Given I open the site "sap.m/ComboBox2Columns"
-		Then no errors occurred
-
-	Scenario: sap.m/ComboBox2Columns reacts to press the 1. combobox
-		Given I open the site "sap.m/ComboBox2Columns"
-		When I press the 1. combobox
-		And I press "Escape" key
+		When I select "Algeria DZ Object Status" in the 1. combobox
 		Then no errors occurred

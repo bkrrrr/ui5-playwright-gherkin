@@ -2,12 +2,11 @@
 @smoke
 Feature: Sample sap.m/MessagePopoverAsyncMessageHandling
 
-	Scenario: sap.m/MessagePopoverAsyncMessageHandling opens and shows its controls
+	Scenario: sap.m/MessagePopoverAsyncMessageHandling shows its controls and reacts
 		Given I open the site "sap.m/MessagePopoverAsyncMessageHandling"
 		Then I should see the button "2" at the "page footer"
-		And no errors occurred
-
-	Scenario: sap.m/MessagePopoverAsyncMessageHandling reacts to press the button '2' at the 'page footer'
-		Given I open the site "sap.m/MessagePopoverAsyncMessageHandling"
 		When I press the button "2" at the "page footer"
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

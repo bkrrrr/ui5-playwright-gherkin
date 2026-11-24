@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.uxap/ObjectPageFormFocusableInput
 
-	Scenario: sap.uxap/ObjectPageFormFocusableInput opens and shows its controls
+	Scenario: sap.uxap/ObjectPageFormFocusableInput shows its controls and reacts
 		Given I open the site "sap.uxap/ObjectPageFormFocusableInput"
 		Then I should see the link "Page 1 a very long link 1 of 2" at the "page header"
 		And I should see the title "Denise Smith" at the "page header"
@@ -14,19 +14,16 @@ Feature: Sample sap.uxap/ObjectPageFormFocusableInput
 		And I should see the input "Name"
 		And I should see the input "Country"
 		And I should see the input "Web"
-		And no errors occurred
-
-	Scenario: sap.uxap/ObjectPageFormFocusableInput reacts to press the link 'Page 1 a very long link 1 of 2' at the 'page header'
-		Given I open the site "sap.uxap/ObjectPageFormFocusableInput"
 		When I press the link "Page 1 a very long link 1 of 2" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageFormFocusableInput reacts to press the button 'Focus' at the 'page header'
+	Scenario: sap.uxap/ObjectPageFormFocusableInput: press the button 'Focus' at the 'page header'
 		Given I open the site "sap.uxap/ObjectPageFormFocusableInput"
 		When I press the button "Focus" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageFormFocusableInput reacts to press the tab 'Personal 1'
+	Scenario: sap.uxap/ObjectPageFormFocusableInput: press the tab 'Personal 2'
 		Given I open the site "sap.uxap/ObjectPageFormFocusableInput"
-		When I press the tab "Personal 1"
-		Then no errors occurred
+		When I press the tab "Personal 2"
+		Then I expect that the tab "Personal 2" is "selected"
+		And no errors occurred

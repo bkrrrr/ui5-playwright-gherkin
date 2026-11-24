@@ -2,13 +2,10 @@
 @smoke
 Feature: Sample sap.ui.core/TypeTimeAsTime
 
-	Scenario: sap.ui.core/TypeTimeAsTime opens and shows its controls
+	Scenario: sap.ui.core/TypeTimeAsTime shows its controls and reacts
 		Given I open the site "sap.ui.core/TypeTimeAsTime"
 		Then I should see the title "Time Input"
 		And I should see the input "Time"
+		When I write "Test" into the input "Time"
+		Then the value of the input "Time" is "Test"
 		And no errors occurred
-
-	Scenario: sap.ui.core/TypeTimeAsTime reacts to write 'Test' into 'Time'
-		Given I open the site "sap.ui.core/TypeTimeAsTime"
-		When I write "Test" into "Time"
-		Then no errors occurred

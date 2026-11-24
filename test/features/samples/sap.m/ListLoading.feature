@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.m/ListLoading
 
-	Scenario: sap.m/ListLoading opens and shows its controls
+	Scenario: sap.m/ListLoading shows its controls and reacts
 		Given I open the site "sap.m/ListLoading"
 		Then I should see the title "Products"
 		And I should see the button "Refresh"
-		And no errors occurred
-
-	Scenario: sap.m/ListLoading reacts to press the button 'Refresh'
-		Given I open the site "sap.m/ListLoading"
 		When I press the button "Refresh"
 		Then no errors occurred

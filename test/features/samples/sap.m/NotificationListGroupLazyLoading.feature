@@ -2,17 +2,13 @@
 @smoke
 Feature: Sample sap.m/NotificationListGroupLazyLoading
 
-	Scenario: sap.m/NotificationListGroupLazyLoading opens and shows its controls
+	Scenario: sap.m/NotificationListGroupLazyLoading shows its controls and reacts
 		Given I open the site "sap.m/NotificationListGroupLazyLoading"
 		Then I should see the link "Using Web Components"
-		And no errors occurred
-
-	Scenario: sap.m/NotificationListGroupLazyLoading reacts to press the 1. row
-		Given I open the site "sap.m/NotificationListGroupLazyLoading"
 		When I press the 1. row
 		Then no errors occurred
 
-	Scenario: sap.m/NotificationListGroupLazyLoading reacts to press the 1. button
+	Scenario: sap.m/NotificationListGroupLazyLoading: press the 1. button
 		Given I open the site "sap.m/NotificationListGroupLazyLoading"
 		When I press the 1. button
 		Then no errors occurred

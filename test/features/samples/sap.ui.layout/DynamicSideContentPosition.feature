@@ -2,15 +2,11 @@
 @smoke
 Feature: Sample sap.ui.layout/DynamicSideContentPosition
 
-	Scenario: sap.ui.layout/DynamicSideContentPosition opens and shows its controls
+	Scenario: sap.ui.layout/DynamicSideContentPosition shows its controls and reacts
 		Given I open the site "sap.ui.layout/DynamicSideContentPosition"
 		Then I should see the title "Side content positioned before main content"
 		And I expect that the button "Toggle" at the "page footer" is "disabled"
 		And I should see the slider "Slider Handle" at the "page footer"
-		And no errors occurred
-
-	Scenario: sap.ui.layout/DynamicSideContentPosition reacts to press the 1. slider
-		Given I open the site "sap.ui.layout/DynamicSideContentPosition"
-		When I press the 1. slider
+		When I press the slider "Slider Handle" at the "page footer"
 		And I press "ArrowRight" key
 		Then no errors occurred

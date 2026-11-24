@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.uxap/SingleView
 
-	Scenario: sap.uxap/SingleView opens and shows its controls
+	Scenario: sap.uxap/SingleView shows its controls
 		Given I open the site "sap.uxap/SingleView"
 		Then I should see the title "Single View" at the "page header"
 		And no errors occurred

@@ -2,14 +2,10 @@
 @smoke
 Feature: Sample sap.ui.layout/CSSGrid
 
-	Scenario: sap.ui.layout/CSSGrid opens and shows its controls
+	Scenario: sap.ui.layout/CSSGrid shows its controls and reacts
 		Given I open the site "sap.ui.layout/CSSGrid"
 		Then I should see the slider "Slider Handle"
 		And I should see the title "CssGrid Layout example"
-		And no errors occurred
-
-	Scenario: sap.ui.layout/CSSGrid reacts to press the 1. slider
-		Given I open the site "sap.ui.layout/CSSGrid"
-		When I press the 1. slider
+		When I press the slider "Slider Handle"
 		And I press "ArrowRight" key
 		Then no errors occurred

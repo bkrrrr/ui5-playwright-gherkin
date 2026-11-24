@@ -2,12 +2,11 @@
 @smoke
 Feature: Sample sap.m/MessageViewInsideDialog
 
-	Scenario: sap.m/MessageViewInsideDialog opens and shows its controls
+	Scenario: sap.m/MessageViewInsideDialog shows its controls and reacts
 		Given I open the site "sap.m/MessageViewInsideDialog"
 		Then I should see the button "Delete"
-		And no errors occurred
-
-	Scenario: sap.m/MessageViewInsideDialog reacts to press the 1. button
-		Given I open the site "sap.m/MessageViewInsideDialog"
 		When I press the 1. button
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

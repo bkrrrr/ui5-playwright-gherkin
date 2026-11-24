@@ -2,19 +2,16 @@
 @smoke
 Feature: Sample sap.m/TimePicker
 
-	Scenario: sap.m/TimePicker opens and shows its controls
+	Scenario: sap.m/TimePicker shows its controls and reacts
 		Given I open the site "sap.m/TimePicker"
 		Then I should see the title "maskMode"
 		And I should see the input "Enter meeting end time"
 		And I should see the input "Enter daily task deadline"
-		And no errors occurred
-
-	Scenario: sap.m/TimePicker reacts to write 'Test' into 'Enter meeting end time'
-		Given I open the site "sap.m/TimePicker"
-		When I write "Test" into "Enter meeting end time"
+		When I write "Test" into the input "Enter meeting end time"
 		Then no errors occurred
 
-	Scenario: sap.m/TimePicker reacts to press the 1. switch
+	Scenario: sap.m/TimePicker: press the 1. switch
 		Given I open the site "sap.m/TimePicker"
 		When I press the 1. switch
-		Then no errors occurred
+		Then I expect that the 1. switch is "off"
+		And no errors occurred

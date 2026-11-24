@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.uxap/BlockBaseBlockInBlock
 
-	Scenario: sap.uxap/BlockBaseBlockInBlock opens and shows its controls
+	Scenario: sap.uxap/BlockBaseBlockInBlock shows its controls
 		Given I open the site "sap.uxap/BlockBaseBlockInBlock"
 		Then I should see the title "Block in Block" at the "page header"
 		And no errors occurred

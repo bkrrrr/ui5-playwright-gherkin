@@ -2,15 +2,11 @@
 @smoke
 Feature: Sample sap.m/ColorPalette
 
-	Scenario: sap.m/ColorPalette opens and shows its controls
+	Scenario: sap.m/ColorPalette shows its controls and reacts
 		Given I open the site "sap.m/ColorPalette"
 		Then I should see the title "Color Palette in a Form"
 		And I should see the button "Color 1: Gold"
 		And I should see the button "Color 2: Dark Orange"
 		And I should see the button "Color 3: Indian Red"
-		And no errors occurred
-
-	Scenario: sap.m/ColorPalette reacts to press the button 'Color 1: Gold'
-		Given I open the site "sap.m/ColorPalette"
 		When I press the button "Color 1: Gold"
 		Then no errors occurred

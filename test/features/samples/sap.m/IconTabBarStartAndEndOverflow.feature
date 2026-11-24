@@ -2,18 +2,18 @@
 @smoke
 Feature: Sample sap.m/IconTabBarStartAndEndOverflow
 
-	Scenario: sap.m/IconTabBarStartAndEndOverflow opens and shows its controls
+	Scenario: sap.m/IconTabBarStartAndEndOverflow shows its controls and reacts
 		Given I open the site "sap.m/IconTabBarStartAndEndOverflow"
 		Then I should see the tab "Tab 5"
 		And I should see the tab "Tab 6"
+		When I press the tab "Tab 5"
+		Then I expect that the tab "Tab 5" is "selected"
 		And no errors occurred
 
-	Scenario: sap.m/IconTabBarStartAndEndOverflow reacts to press the tab 'Tab 5'
-		Given I open the site "sap.m/IconTabBarStartAndEndOverflow"
-		When I press the tab "Tab 5"
-		Then no errors occurred
-
-	Scenario: sap.m/IconTabBarStartAndEndOverflow reacts to press the 1. button
+	Scenario: sap.m/IconTabBarStartAndEndOverflow: press the 1. button
 		Given I open the site "sap.m/IconTabBarStartAndEndOverflow"
 		When I press the 1. button
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

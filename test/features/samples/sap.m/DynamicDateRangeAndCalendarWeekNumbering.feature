@@ -2,19 +2,16 @@
 @smoke
 Feature: Sample sap.m/DynamicDateRangeAndCalendarWeekNumbering
 
-	Scenario: sap.m/DynamicDateRangeAndCalendarWeekNumbering opens and shows its controls
+	Scenario: sap.m/DynamicDateRangeAndCalendarWeekNumbering shows its controls and reacts
 		Given I open the site "sap.m/DynamicDateRangeAndCalendarWeekNumbering"
 		Then I should see the title "Payments"
 		And I should see the input "Choose date range"
 		And I should see the row "ATM withdrawal"
+		When I write "Test" into the input "Choose date range"
+		Then the value of the input "Choose date range" is "Test"
 		And no errors occurred
 
-	Scenario: sap.m/DynamicDateRangeAndCalendarWeekNumbering reacts to write 'Test' into 'Choose date range'
-		Given I open the site "sap.m/DynamicDateRangeAndCalendarWeekNumbering"
-		When I write "Test" into "Choose date range"
-		Then no errors occurred
-
-	Scenario: sap.m/DynamicDateRangeAndCalendarWeekNumbering reacts to press the 1. row
+	Scenario: sap.m/DynamicDateRangeAndCalendarWeekNumbering: press the 1. row
 		Given I open the site "sap.m/DynamicDateRangeAndCalendarWeekNumbering"
 		When I press the 1. row
 		Then no errors occurred

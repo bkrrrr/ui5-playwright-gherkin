@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.uxap/ObjectPageHeaderExpanded
 
-	Scenario: sap.uxap/ObjectPageHeaderExpanded opens and shows its controls
+	Scenario: sap.uxap/ObjectPageHeaderExpanded shows its controls and reacts
 		Given I open the site "sap.uxap/ObjectPageHeaderExpanded"
 		Then I should see the title "Denise Smith" at the "page header"
 		And I should see the button "Edit" at the "page header"
@@ -10,14 +10,11 @@ Feature: Sample sap.uxap/ObjectPageHeaderExpanded
 		And I should see the button "Copy" at the "page header"
 		And I should see the tab "2014 Goals Plan" at the "page header"
 		And I should see the tab "Personal" at the "page header"
-		And no errors occurred
-
-	Scenario: sap.uxap/ObjectPageHeaderExpanded reacts to press the button 'Edit' at the 'page header'
-		Given I open the site "sap.uxap/ObjectPageHeaderExpanded"
 		When I press the button "Edit" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageHeaderExpanded reacts to press the tab '2014 Goals Plan' at the 'page header'
+	Scenario: sap.uxap/ObjectPageHeaderExpanded: press the tab 'Personal' at the 'page header'
 		Given I open the site "sap.uxap/ObjectPageHeaderExpanded"
-		When I press the tab "2014 Goals Plan" at the "page header"
-		Then no errors occurred
+		When I press the tab "Personal" at the "page header"
+		Then I expect that the tab "Personal" at the "page header" is "selected"
+		And no errors occurred

@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/OverflowToolbarDifferentControls
 
-	Scenario: sap.m/OverflowToolbarDifferentControls opens and shows its controls
+	Scenario: sap.m/OverflowToolbarDifferentControls shows its controls and reacts
 		Given I open the site "sap.m/OverflowToolbarDifferentControls"
 		Then I should see the slider "Slider Handle"
 		And I should see the button "Button"
@@ -11,19 +11,17 @@ Feature: Sample sap.m/OverflowToolbarDifferentControls
 		And I should see the input "Date Picker"
 		And I should see the button "Menu Button "
 		And I should see the row "Segmented One"
-		And no errors occurred
+		When I press the slider "Slider Handle"
+		And I press "ArrowRight" key
+		Then no errors occurred
 
-	Scenario: sap.m/OverflowToolbarDifferentControls reacts to press the button 'Button'
+	Scenario: sap.m/OverflowToolbarDifferentControls: press the button 'Button'
 		Given I open the site "sap.m/OverflowToolbarDifferentControls"
 		When I press the button "Button"
 		Then no errors occurred
 
-	Scenario: sap.m/OverflowToolbarDifferentControls reacts to write 'Test' into 'Date Picker'
+	Scenario: sap.m/OverflowToolbarDifferentControls: press the checkbox 'CheckBox'
 		Given I open the site "sap.m/OverflowToolbarDifferentControls"
-		When I write "Test" into "Date Picker"
-		Then no errors occurred
-
-	Scenario: sap.m/OverflowToolbarDifferentControls reacts to press the 1. row
-		Given I open the site "sap.m/OverflowToolbarDifferentControls"
-		When I press the 1. row
-		Then no errors occurred
+		When I press the checkbox "CheckBox"
+		Then I expect that the checkbox "CheckBox" is "checked"
+		And no errors occurred

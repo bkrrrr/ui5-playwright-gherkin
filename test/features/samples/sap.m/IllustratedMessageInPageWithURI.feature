@@ -2,26 +2,23 @@
 @smoke
 Feature: Sample sap.m/IllustratedMessageInPageWithURI
 
-	Scenario: sap.m/IllustratedMessageInPageWithURI opens and shows its controls
+	Scenario: sap.m/IllustratedMessageInPageWithURI shows its controls and reacts
 		Given I open the site "sap.m/IllustratedMessageInPageWithURI"
 		Then I should see the switch "Enable Vertical Responsiveness"
 		And I should see the input "Illustration Size"
 		And I should see the title "Sample Title"
 		And I should see the button "Action (optional)"
+		When I press the switch "Enable Vertical Responsiveness"
+		Then I expect that the switch "Enable Vertical Responsiveness" is "on"
 		And no errors occurred
 
-	Scenario: sap.m/IllustratedMessageInPageWithURI reacts to press the button 'Action (optional)'
+	Scenario: sap.m/IllustratedMessageInPageWithURI: select 'Base' in the input 'Illustration Size'
+		Given I open the site "sap.m/IllustratedMessageInPageWithURI"
+		When I select "Base" in the input "Illustration Size"
+		Then the value of the input "Illustration Size" is "Base"
+		And no errors occurred
+
+	Scenario: sap.m/IllustratedMessageInPageWithURI: press the button 'Action (optional)'
 		Given I open the site "sap.m/IllustratedMessageInPageWithURI"
 		When I press the button "Action (optional)"
-		Then no errors occurred
-
-	Scenario: sap.m/IllustratedMessageInPageWithURI reacts to press the 1. combobox
-		Given I open the site "sap.m/IllustratedMessageInPageWithURI"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
-
-	Scenario: sap.m/IllustratedMessageInPageWithURI reacts to press the 1. switch
-		Given I open the site "sap.m/IllustratedMessageInPageWithURI"
-		When I press the 1. switch
 		Then no errors occurred

@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.ui.layout/SimpleForm_Column_oneGroup
 
-	Scenario: sap.ui.layout/SimpleForm_Column_oneGroup opens and shows its controls
+	Scenario: sap.ui.layout/SimpleForm_Column_oneGroup shows its controls and reacts
 		Given I open the site "sap.ui.layout/SimpleForm_Column_oneGroup"
 		Then I should see the button "Edit" at the "page header"
 		And I should see the title "Address"
-		And no errors occurred
-
-	Scenario: sap.ui.layout/SimpleForm_Column_oneGroup reacts to press the button 'Edit' at the 'page header'
-		Given I open the site "sap.ui.layout/SimpleForm_Column_oneGroup"
 		When I press the button "Edit" at the "page header"
 		Then no errors occurred

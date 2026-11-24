@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.ui.mdc/FilterbarCustomOperators
 
-	Scenario: sap.ui.mdc/FilterbarCustomOperators opens and shows its controls
+	Scenario: sap.ui.mdc/FilterbarCustomOperators shows its controls and reacts
 		Given I open the site "sap.ui.mdc/FilterbarCustomOperators"
 		Then I should see the input "Rank" at the "page header"
 		And I should see the button "Show Value Help" at the "page header"
@@ -11,20 +11,20 @@ Feature: Sample sap.ui.mdc/FilterbarCustomOperators
 		And I should see the button "Pin Header" at the "page header"
 		And I should see the title "Conditions"
 		And I should see the slider "Slider Handle"
+		When I write "Test" into the input "Rank" at the "page header"
+		Then the value of the input "Rank" at the "page header" is "Test"
 		And no errors occurred
 
-	Scenario: sap.ui.mdc/FilterbarCustomOperators reacts to write 'Test' into 'Rank'
-		Given I open the site "sap.ui.mdc/FilterbarCustomOperators"
-		When I write "Test" into "Rank"
-		Then no errors occurred
-
-	Scenario: sap.ui.mdc/FilterbarCustomOperators reacts to press the button 'Show Value Help' at the 'page header'
+	Scenario: sap.ui.mdc/FilterbarCustomOperators: press the button 'Show Value Help' at the 'page header'
 		Given I open the site "sap.ui.mdc/FilterbarCustomOperators"
 		When I press the button "Show Value Help" at the "page header"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred
 
-	Scenario: sap.ui.mdc/FilterbarCustomOperators reacts to press the 1. slider
+	Scenario: sap.ui.mdc/FilterbarCustomOperators: press the slider 'Slider Handle'
 		Given I open the site "sap.ui.mdc/FilterbarCustomOperators"
-		When I press the 1. slider
+		When I press the slider "Slider Handle"
 		And I press "ArrowRight" key
 		Then no errors occurred

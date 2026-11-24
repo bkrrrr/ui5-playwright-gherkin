@@ -2,25 +2,22 @@
 @smoke
 Feature: Sample sap.m/ComparisonPattern
 
-	Scenario: sap.m/ComparisonPattern opens and shows its controls
+	Scenario: sap.m/ComparisonPattern shows its controls and reacts
 		Given I open the site "sap.m/ComparisonPattern"
 		Then I should see the title "First Page" at the "page header"
 		And I should see the checkbox "Select All"
 		And I should see the row "Astro Laptop 1516"
+		When I press the checkbox "Select All"
+		Then I expect that the checkbox "Select All" is "checked"
 		And no errors occurred
 
-	Scenario: sap.m/ComparisonPattern reacts to press the 1. row
+	Scenario: sap.m/ComparisonPattern: press the 1. row
 		Given I open the site "sap.m/ComparisonPattern"
 		When I press the 1. row
 		Then no errors occurred
 
-	Scenario: sap.m/ComparisonPattern reacts to press the 1. textbox
+	Scenario: sap.m/ComparisonPattern: write 'Test' into the 1. textbox
 		Given I open the site "sap.m/ComparisonPattern"
-		When I press the 1. textbox
-		And I write "Test"
-		Then no errors occurred
-
-	Scenario: sap.m/ComparisonPattern reacts to press the 1. checkbox
-		Given I open the site "sap.m/ComparisonPattern"
-		When I press the 1. checkbox
-		Then no errors occurred
+		When I write "Test" into the 1. textbox
+		Then the value of the 1. textbox is "Test"
+		And no errors occurred

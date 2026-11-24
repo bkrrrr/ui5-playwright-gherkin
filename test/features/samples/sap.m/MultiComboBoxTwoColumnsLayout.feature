@@ -2,12 +2,7 @@
 @smoke
 Feature: Sample sap.m/MultiComboBoxTwoColumnsLayout
 
-	Scenario: sap.m/MultiComboBoxTwoColumnsLayout opens and shows its controls
+	Scenario: sap.m/MultiComboBoxTwoColumnsLayout shows its controls and reacts
 		Given I open the site "sap.m/MultiComboBoxTwoColumnsLayout"
-		Then no errors occurred
-
-	Scenario: sap.m/MultiComboBoxTwoColumnsLayout reacts to press the 1. combobox
-		Given I open the site "sap.m/MultiComboBoxTwoColumnsLayout"
-		When I press the 1. combobox
-		And I press "Escape" key
+		When I select "Astro Laptop 1516 HT-1251 Object Status" in the 1. combobox
 		Then no errors occurred

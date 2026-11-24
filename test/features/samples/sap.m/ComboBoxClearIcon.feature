@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.m/ComboBoxClearIcon
 
-	Scenario: sap.m/ComboBoxClearIcon opens and shows its controls
+	Scenario: sap.m/ComboBoxClearIcon shows its controls and reacts
 		Given I open the site "sap.m/ComboBoxClearIcon"
-		Then no errors occurred
-
-	Scenario: sap.m/ComboBoxClearIcon reacts to press the 1. combobox
-		Given I open the site "sap.m/ComboBoxClearIcon"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
+		When I select "Notebook Basic 15" in the 1. combobox
+		Then the value of the 1. combobox is "Notebook Basic 15"
+		And no errors occurred

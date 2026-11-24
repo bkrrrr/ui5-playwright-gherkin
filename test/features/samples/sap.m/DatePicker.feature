@@ -2,20 +2,17 @@
 @smoke
 Feature: Sample sap.m/DatePicker
 
-	Scenario: sap.m/DatePicker opens and shows its controls
+	Scenario: sap.m/DatePicker shows its controls and reacts
 		Given I open the site "sap.m/DatePicker"
 		Then I should see the input "simple DatePicker"
 		And I should see the input "DatePicker with given Value and Formatter"
 		And I should see the title "DatePickers types based on display format"
 		And I should see the button "Check value"
+		When I write "Test" into the input "simple DatePicker"
+		Then the value of the input "simple DatePicker" is "Test"
 		And no errors occurred
 
-	Scenario: sap.m/DatePicker reacts to write 'Test' into 'simple DatePicker'
-		Given I open the site "sap.m/DatePicker"
-		When I write "Test" into "simple DatePicker"
-		Then no errors occurred
-
-	Scenario: sap.m/DatePicker reacts to press the button 'Check value'
+	Scenario: sap.m/DatePicker: press the button 'Check value'
 		Given I open the site "sap.m/DatePicker"
 		When I press the button "Check value"
 		Then no errors occurred

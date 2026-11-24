@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.uxap/ObjectPageState
 
-	Scenario: sap.uxap/ObjectPageState opens and shows its controls
+	Scenario: sap.uxap/ObjectPageState shows its controls and reacts
 		Given I open the site "sap.uxap/ObjectPageState"
 		Then I should see the title "Denise Smith" at the "page header"
 		And I should see the button "Edit" at the "page header"
@@ -11,19 +11,16 @@ Feature: Sample sap.uxap/ObjectPageState
 		And I should see the link "DeniseSmith@sap.com" at the "page header"
 		And I should see the tab "2014 Goals Plan"
 		And I should see the tab "Personal"
-		And no errors occurred
-
-	Scenario: sap.uxap/ObjectPageState reacts to press the button 'Edit' at the 'page header'
-		Given I open the site "sap.uxap/ObjectPageState"
 		When I press the button "Edit" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageState reacts to press the link 'DeniseSmith@sap.com' at the 'page header'
+	Scenario: sap.uxap/ObjectPageState: press the link 'DeniseSmith@sap.com' at the 'page header'
 		Given I open the site "sap.uxap/ObjectPageState"
 		When I press the link "DeniseSmith@sap.com" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageState reacts to press the tab '2014 Goals Plan'
+	Scenario: sap.uxap/ObjectPageState: press the tab '2014 Goals Plan'
 		Given I open the site "sap.uxap/ObjectPageState"
 		When I press the tab "2014 Goals Plan"
-		Then no errors occurred
+		Then I expect that the tab "2014 Goals Plan" is "selected"
+		And no errors occurred

@@ -2,14 +2,10 @@
 @smoke
 Feature: Sample sap.m/FlexBoxOpposingAlignment
 
-	Scenario: sap.m/FlexBoxOpposingAlignment opens and shows its controls
+	Scenario: sap.m/FlexBoxOpposingAlignment shows its controls and reacts
 		Given I open the site "sap.m/FlexBoxOpposingAlignment"
 		Then I should see the title "Horizontally opposing flex items"
 		And I should see the button "1"
 		And I should see the button "2"
-		And no errors occurred
-
-	Scenario: sap.m/FlexBoxOpposingAlignment reacts to press the button '1'
-		Given I open the site "sap.m/FlexBoxOpposingAlignment"
 		When I press the button "1"
 		Then no errors occurred

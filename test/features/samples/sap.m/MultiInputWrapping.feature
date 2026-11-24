@@ -2,18 +2,15 @@
 @smoke
 Feature: Sample sap.m/MultiInputWrapping
 
-	Scenario: sap.m/MultiInputWrapping opens and shows its controls
+	Scenario: sap.m/MultiInputWrapping shows its controls and reacts
 		Given I open the site "sap.m/MultiInputWrapping"
 		Then I should see the input "Product"
 		And I should see the button "Show Value Help"
+		When I write "Test" into the input "Product"
+		Then the value of the input "Product" is "Test"
 		And no errors occurred
 
-	Scenario: sap.m/MultiInputWrapping reacts to write 'Test' into 'Product'
-		Given I open the site "sap.m/MultiInputWrapping"
-		When I write "Test" into "Product"
-		Then no errors occurred
-
-	Scenario: sap.m/MultiInputWrapping reacts to press the button 'Show Value Help'
+	Scenario: sap.m/MultiInputWrapping: press the button 'Show Value Help'
 		Given I open the site "sap.m/MultiInputWrapping"
 		When I press the button "Show Value Help"
 		Then no errors occurred

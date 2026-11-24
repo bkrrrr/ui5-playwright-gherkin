@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.uxap/ObjectPageBlockViewTypes
 
-	Scenario: sap.uxap/ObjectPageBlockViewTypes opens and shows its controls
+	Scenario: sap.uxap/ObjectPageBlockViewTypes shows its controls and reacts
 		Given I open the site "sap.uxap/ObjectPageBlockViewTypes"
 		Then I should see the link "Page 1 a very long link 1 of 3" at the "page header"
 		And I should see the button "pull-down" at the "page header"
@@ -11,19 +11,16 @@ Feature: Sample sap.uxap/ObjectPageBlockViewTypes
 		And I should see the title "Denise Smith" at the "page header"
 		And I should see the tab "Typed View"
 		And I should see the tab "JSON View"
-		And no errors occurred
-
-	Scenario: sap.uxap/ObjectPageBlockViewTypes reacts to press the link 'Page 1 a very long link 1 of 3' at the 'page header'
-		Given I open the site "sap.uxap/ObjectPageBlockViewTypes"
 		When I press the link "Page 1 a very long link 1 of 3" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageBlockViewTypes reacts to press the button 'pull-down' at the 'page header'
+	Scenario: sap.uxap/ObjectPageBlockViewTypes: press the button 'pull-down' at the 'page header'
 		Given I open the site "sap.uxap/ObjectPageBlockViewTypes"
 		When I press the button "pull-down" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageBlockViewTypes reacts to press the tab 'Typed View'
+	Scenario: sap.uxap/ObjectPageBlockViewTypes: press the tab 'JSON View'
 		Given I open the site "sap.uxap/ObjectPageBlockViewTypes"
-		When I press the tab "Typed View"
-		Then no errors occurred
+		When I press the tab "JSON View"
+		Then I expect that the tab "JSON View" is "selected"
+		And no errors occurred

@@ -2,19 +2,15 @@
 @smoke
 Feature: Sample sap.m/BreadcrumbsWithoutCurrentPage
 
-	Scenario: sap.m/BreadcrumbsWithoutCurrentPage opens and shows its controls
+	Scenario: sap.m/BreadcrumbsWithoutCurrentPage shows its controls and reacts
 		Given I open the site "sap.m/BreadcrumbsWithoutCurrentPage"
 		Then I should see the link "Home 1 of 6"
 		And I should see the input "Change separator style"
-		And no errors occurred
-
-	Scenario: sap.m/BreadcrumbsWithoutCurrentPage reacts to press the link 'Home 1 of 6'
-		Given I open the site "sap.m/BreadcrumbsWithoutCurrentPage"
 		When I press the link "Home 1 of 6"
 		Then no errors occurred
 
-	Scenario: sap.m/BreadcrumbsWithoutCurrentPage reacts to press the 1. combobox
+	Scenario: sap.m/BreadcrumbsWithoutCurrentPage: select 'BackSlash' in the input 'Change separator style'
 		Given I open the site "sap.m/BreadcrumbsWithoutCurrentPage"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
+		When I select "BackSlash" in the input "Change separator style"
+		Then the value of the input "Change separator style" is "BackSlash"
+		And no errors occurred

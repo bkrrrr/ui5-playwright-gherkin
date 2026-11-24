@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/IllustratedMessageInCardNoEmail
 
-	Scenario: sap.m/IllustratedMessageInCardNoEmail opens and shows its controls
+	Scenario: sap.m/IllustratedMessageInCardNoEmail shows its controls
 		Given I open the site "sap.m/IllustratedMessageInCardNoEmail"
 		Then I should see the title "Inbox"
 		And no errors occurred

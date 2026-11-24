@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.m/FlexBoxDirectionOrder
 
-	Scenario: sap.m/FlexBoxDirectionOrder opens and shows its controls
+	Scenario: sap.m/FlexBoxDirectionOrder shows its controls and reacts
 		Given I open the site "sap.m/FlexBoxDirectionOrder"
 		Then I should see the title "Reverse, horizontal"
-		And no errors occurred
-
-	Scenario: sap.m/FlexBoxDirectionOrder reacts to press the 1. button
-		Given I open the site "sap.m/FlexBoxDirectionOrder"
 		When I press the 1. button
 		Then no errors occurred

@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.ui.unified/CurrencyInTable
 
-	Scenario: sap.ui.unified/CurrencyInTable opens and shows its controls
+	Scenario: sap.ui.unified/CurrencyInTable shows its controls and reacts
 		Given I open the site "sap.ui.unified/CurrencyInTable"
 		Then I should see the row "Flight"
-		And no errors occurred
-
-	Scenario: sap.ui.unified/CurrencyInTable reacts to press the 1. row
-		Given I open the site "sap.ui.unified/CurrencyInTable"
 		When I press the 1. row
 		Then no errors occurred

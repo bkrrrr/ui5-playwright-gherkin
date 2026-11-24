@@ -2,13 +2,10 @@
 @smoke
 Feature: Sample sap.m/DateRangeSelection
 
-	Scenario: sap.m/DateRangeSelection opens and shows its controls
+	Scenario: sap.m/DateRangeSelection shows its controls and reacts
 		Given I open the site "sap.m/DateRangeSelection"
 		Then I should see the input "DateRangeSelection with displayFormat 'MM/yyyy':"
 		And I should see the input "DateRangeSelection with displayFormat 'yyyy':"
+		When I write "Test" into the input "DateRangeSelection with displayFormat 'MM/yyyy':"
+		Then the value of the input "DateRangeSelection with displayFormat 'MM/yyyy':" is "Test"
 		And no errors occurred
-
-	Scenario: sap.m/DateRangeSelection reacts to write 'Test' into 'DateRangeSelection with displayFormat 'MM/yyyy':'
-		Given I open the site "sap.m/DateRangeSelection"
-		When I write "Test" into "DateRangeSelection with displayFormat 'MM/yyyy':"
-		Then no errors occurred

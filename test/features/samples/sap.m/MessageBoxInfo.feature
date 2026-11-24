@@ -2,14 +2,13 @@
 @smoke
 Feature: Sample sap.m/MessageBoxInfo
 
-	Scenario: sap.m/MessageBoxInfo opens and shows its controls
+	Scenario: sap.m/MessageBoxInfo shows its controls and reacts
 		Given I open the site "sap.m/MessageBoxInfo"
 		Then I should see the button "Show Details - Text"
 		And I should see the button "Show Details - FormattedText"
 		And I should see the button "Show Details - JSON"
-		And no errors occurred
-
-	Scenario: sap.m/MessageBoxInfo reacts to press the button 'Show Details - Text'
-		Given I open the site "sap.m/MessageBoxInfo"
 		When I press the button "Show Details - Text"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

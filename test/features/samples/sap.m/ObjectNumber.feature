@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.m/ObjectNumber
 
-	Scenario: sap.m/ObjectNumber opens and shows its controls
+	Scenario: sap.m/ObjectNumber shows its controls and reacts
 		Given I open the site "sap.m/ObjectNumber"
 		Then I should see the button "1,999.00 EUR"
 		And I should see the button "12345678901234567890 EUR"
-		And no errors occurred
-
-	Scenario: sap.m/ObjectNumber reacts to press the button '1,999.00 EUR'
-		Given I open the site "sap.m/ObjectNumber"
 		When I press the button "1,999.00 EUR"
 		Then no errors occurred

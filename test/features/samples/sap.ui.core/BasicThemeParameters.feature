@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.ui.core/BasicThemeParameters
 
-	Scenario: sap.ui.core/BasicThemeParameters opens and shows its controls
+	Scenario: sap.ui.core/BasicThemeParameters shows its controls and reacts
 		Given I open the site "sap.ui.core/BasicThemeParameters"
 		Then I should see the link "Click here to open the Theme Parameter Toolbox"
-		And no errors occurred
-
-	Scenario: sap.ui.core/BasicThemeParameters reacts to press the link 'Click here to open the Theme Parameter Toolbox'
-		Given I open the site "sap.ui.core/BasicThemeParameters"
 		When I press the link "Click here to open the Theme Parameter Toolbox"
 		Then no errors occurred

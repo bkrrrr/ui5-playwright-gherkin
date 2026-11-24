@@ -2,12 +2,11 @@
 @smoke
 Feature: Sample sap.m/Menu
 
-	Scenario: sap.m/Menu opens and shows its controls
+	Scenario: sap.m/Menu shows its controls and reacts
 		Given I open the site "sap.m/Menu"
 		Then I should see the button "Open Menu"
-		And no errors occurred
-
-	Scenario: sap.m/Menu reacts to press the button 'Open Menu'
-		Given I open the site "sap.m/Menu"
 		When I press the button "Open Menu"
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

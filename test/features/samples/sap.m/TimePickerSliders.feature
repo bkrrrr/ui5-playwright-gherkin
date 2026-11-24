@@ -2,12 +2,11 @@
 @smoke
 Feature: Sample sap.m/TimePickerSliders
 
-	Scenario: sap.m/TimePickerSliders opens and shows its controls
+	Scenario: sap.m/TimePickerSliders shows its controls and reacts
 		Given I open the site "sap.m/TimePickerSliders"
 		Then I should see the button "Open Dialog"
-		And no errors occurred
-
-	Scenario: sap.m/TimePickerSliders reacts to press the button 'Open Dialog'
-		Given I open the site "sap.m/TimePickerSliders"
 		When I press the button "Open Dialog"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

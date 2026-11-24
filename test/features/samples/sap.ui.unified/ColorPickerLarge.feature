@@ -2,25 +2,26 @@
 @smoke
 Feature: Sample sap.ui.unified/ColorPickerLarge
 
-	Scenario: sap.ui.unified/ColorPickerLarge opens and shows its controls
+	Scenario: sap.ui.unified/ColorPickerLarge shows its controls and reacts
 		Given I open the site "sap.ui.unified/ColorPickerLarge"
 		Then I should see the slider "Hue Slider Slider Handle"
 		And I should see the input "Hexadecimal"
 		And I should see the input "Red"
 		And I should see the button "Open ColorPicker in a ResponsivePopover"
+		When I press the slider "Hue Slider Slider Handle"
+		And I press "ArrowRight" key
+		Then no errors occurred
+
+	Scenario: sap.ui.unified/ColorPickerLarge: write 'Test' into the input 'Hexadecimal'
+		Given I open the site "sap.ui.unified/ColorPickerLarge"
+		When I write "Test" into the input "Hexadecimal"
+		Then the value of the input "Hexadecimal" is "Test"
 		And no errors occurred
 
-	Scenario: sap.ui.unified/ColorPickerLarge reacts to write 'Test' into 'Hexadecimal'
-		Given I open the site "sap.ui.unified/ColorPickerLarge"
-		When I write "Test" into "Hexadecimal"
-		Then no errors occurred
-
-	Scenario: sap.ui.unified/ColorPickerLarge reacts to press the button 'Open ColorPicker in a ResponsivePopover'
+	Scenario: sap.ui.unified/ColorPickerLarge: press the button 'Open ColorPicker in a ResponsivePopover'
 		Given I open the site "sap.ui.unified/ColorPickerLarge"
 		When I press the button "Open ColorPicker in a ResponsivePopover"
-		Then no errors occurred
-
-	Scenario: sap.ui.unified/ColorPickerLarge reacts to press the 1. radio
-		Given I open the site "sap.ui.unified/ColorPickerLarge"
-		When I press the 1. radio
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

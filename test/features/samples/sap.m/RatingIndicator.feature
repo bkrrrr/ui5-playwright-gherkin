@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.m/RatingIndicator
 
-	Scenario: sap.m/RatingIndicator opens and shows its controls
+	Scenario: sap.m/RatingIndicator shows its controls and reacts
 		Given I open the site "sap.m/RatingIndicator"
 		Then I should see the slider "Rating Indicator default size"
-		And no errors occurred
-
-	Scenario: sap.m/RatingIndicator reacts to press the 1. slider
-		Given I open the site "sap.m/RatingIndicator"
-		When I press the 1. slider
+		When I press the slider "Rating Indicator default size"
 		And I press "ArrowRight" key
 		Then no errors occurred

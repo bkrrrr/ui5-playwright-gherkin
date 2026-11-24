@@ -2,25 +2,25 @@
 @smoke
 Feature: Sample sap.m/TableLayout
 
-	Scenario: sap.m/TableLayout opens and shows its controls
+	Scenario: sap.m/TableLayout shows its controls and reacts
 		Given I open the site "sap.m/TableLayout"
 		Then I should see the title "Products"
 		And I should see the checkbox "Fixed Layout"
 		And I should see the button "Open Dialog"
 		And I should see the row "Titanium"
+		When I press the checkbox "Fixed Layout"
+		Then I expect that the checkbox "Fixed Layout" is "unchecked"
 		And no errors occurred
 
-	Scenario: sap.m/TableLayout reacts to press the button 'Open Dialog'
+	Scenario: sap.m/TableLayout: press the button 'Open Dialog'
 		Given I open the site "sap.m/TableLayout"
 		When I press the button "Open Dialog"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred
 
-	Scenario: sap.m/TableLayout reacts to press the 1. row
+	Scenario: sap.m/TableLayout: press the 1. row
 		Given I open the site "sap.m/TableLayout"
 		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.m/TableLayout reacts to press the 1. checkbox
-		Given I open the site "sap.m/TableLayout"
-		When I press the 1. checkbox
 		Then no errors occurred

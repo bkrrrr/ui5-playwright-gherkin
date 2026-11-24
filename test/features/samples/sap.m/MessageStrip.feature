@@ -2,15 +2,11 @@
 @smoke
 Feature: Sample sap.m/MessageStrip
 
-	Scenario: sap.m/MessageStrip opens and shows its controls
+	Scenario: sap.m/MessageStrip shows its controls and reacts
 		Given I open the site "sap.m/MessageStrip"
 		Then I should see the button "Information Message Strip Close"
 		And I should see the button "Warning Message Strip Close"
 		And I should see the button "Success Message Strip Close"
 		And I should see the link "Open SAP Homepage"
-		And no errors occurred
-
-	Scenario: sap.m/MessageStrip reacts to press the 1. button
-		Given I open the site "sap.m/MessageStrip"
 		When I press the 1. button
 		Then no errors occurred

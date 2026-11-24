@@ -2,14 +2,10 @@
 @smoke
 Feature: Sample sap.ui.unified/CalendarAriaHasPopup
 
-	Scenario: sap.ui.unified/CalendarAriaHasPopup opens and shows its controls
+	Scenario: sap.ui.unified/CalendarAriaHasPopup shows its controls and reacts
 		Given I open the site "sap.ui.unified/CalendarAriaHasPopup"
 		Then I should see the button "Previous Month"
 		And I should see the button "Year 2026"
 		And I should see the button "Next Month"
-		And no errors occurred
-
-	Scenario: sap.ui.unified/CalendarAriaHasPopup reacts to press the button 'Previous Month'
-		Given I open the site "sap.ui.unified/CalendarAriaHasPopup"
 		When I press the button "Previous Month"
 		Then no errors occurred

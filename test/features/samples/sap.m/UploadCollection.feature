@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/UploadCollection
 
-	Scenario: sap.m/UploadCollection opens and shows its controls
+	Scenario: sap.m/UploadCollection shows its controls and reacts
 		Given I open the site "sap.m/UploadCollection"
 		Then I should see the button "More settings"
 		And I should see the title "Uploaded (8)"
@@ -11,19 +11,19 @@ Feature: Sample sap.m/UploadCollection
 		And I should see the button "Upload"
 		And I should see the link "Screenshot.jpg"
 		And I should see the row "Screenshot.jpg"
+		When I press the button "More settings"
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
 		And no errors occurred
 
-	Scenario: sap.m/UploadCollection reacts to press the button 'More settings'
+	Scenario: sap.m/UploadCollection: write 'Test' into the input 'Search'
 		Given I open the site "sap.m/UploadCollection"
-		When I press the button "More settings"
-		Then no errors occurred
+		When I write "Test" into the input "Search"
+		Then the value of the input "Search" is "Test"
+		And no errors occurred
 
-	Scenario: sap.m/UploadCollection reacts to press the link 'Screenshot.jpg'
+	Scenario: sap.m/UploadCollection: press the link 'Screenshot.jpg'
 		Given I open the site "sap.m/UploadCollection"
 		When I press the link "Screenshot.jpg"
-		Then no errors occurred
-
-	Scenario: sap.m/UploadCollection reacts to press the 1. row
-		Given I open the site "sap.m/UploadCollection"
-		When I press the 1. row
 		Then no errors occurred

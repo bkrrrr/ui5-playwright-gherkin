@@ -2,14 +2,10 @@
 @smoke
 Feature: Sample sap.m/ToolbarResponsive
 
-	Scenario: sap.m/ToolbarResponsive opens and shows its controls
+	Scenario: sap.m/ToolbarResponsive shows its controls and reacts
 		Given I open the site "sap.m/ToolbarResponsive"
 		Then I should see the button "Approve" at the "page footer"
 		And I should see the button "Reject" at the "page footer"
 		And I should see the button "Mark as Favorite" at the "page footer"
-		And no errors occurred
-
-	Scenario: sap.m/ToolbarResponsive reacts to press the button 'Approve' at the 'page footer'
-		Given I open the site "sap.m/ToolbarResponsive"
 		When I press the button "Approve" at the "page footer"
 		Then no errors occurred

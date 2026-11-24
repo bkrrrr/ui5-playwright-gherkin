@@ -2,20 +2,16 @@
 @smoke
 Feature: Sample sap.m/NotificationListItem
 
-	Scenario: sap.m/NotificationListItem opens and shows its controls
+	Scenario: sap.m/NotificationListItem shows its controls and reacts
 		Given I open the site "sap.m/NotificationListItem"
 		Then I should see the link "Using Web Components"
 		And I should see the button "Accept"
 		And I should see the button "Show Less"
 		And I should see the row "Jean Doe"
-		And no errors occurred
-
-	Scenario: sap.m/NotificationListItem reacts to press the button 'Accept'
-		Given I open the site "sap.m/NotificationListItem"
 		When I press the button "Accept"
 		Then no errors occurred
 
-	Scenario: sap.m/NotificationListItem reacts to press the 1. row
+	Scenario: sap.m/NotificationListItem: press the 1. row
 		Given I open the site "sap.m/NotificationListItem"
 		When I press the 1. row
 		Then no errors occurred

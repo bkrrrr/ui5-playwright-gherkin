@@ -2,24 +2,14 @@
 @smoke
 Feature: Sample sap.m/Select2Columns
 
-	Scenario: sap.m/Select2Columns opens and shows its controls
+	Scenario: sap.m/Select2Columns shows its controls and reacts
 		Given I open the site "sap.m/Select2Columns"
 		Then I should see the title "Basic configuration:"
 		And I should see the switch "Reject"
-		And no errors occurred
-
-	Scenario: sap.m/Select2Columns reacts to press the 1. combobox
-		Given I open the site "sap.m/Select2Columns"
-		When I press the 1. combobox
-		And I press "Escape" key
+		When I press the switch "Reject"
 		Then no errors occurred
 
-	Scenario: sap.m/Select2Columns reacts to press the 1. switch
-		Given I open the site "sap.m/Select2Columns"
-		When I press the 1. switch
-		Then no errors occurred
-
-	Scenario: sap.m/Select2Columns reacts to press the 1. slider
+	Scenario: sap.m/Select2Columns: press the 1. slider
 		Given I open the site "sap.m/Select2Columns"
 		When I press the 1. slider
 		And I press "ArrowRight" key

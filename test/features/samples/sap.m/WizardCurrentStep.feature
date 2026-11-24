@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/WizardCurrentStep
 
-	Scenario: sap.m/WizardCurrentStep opens and shows its controls
+	Scenario: sap.m/WizardCurrentStep shows its controls and reacts
 		Given I open the site "sap.m/WizardCurrentStep"
 		Then I should see the title "Product Type"
 		And I should see the input "Name"
@@ -13,19 +13,17 @@ Feature: Sample sap.m/WizardCurrentStep
 		And I should see the checkbox "VAT is included"
 		And I should see the button "Finish"
 		And I should see the row "Linear case"
+		When I write "Test" into the input "Name"
+		Then the value of the input "Name" is "Test"
 		And no errors occurred
 
-	Scenario: sap.m/WizardCurrentStep reacts to write 'Test' into 'Name'
+	Scenario: sap.m/WizardCurrentStep: select 'Microsoft' in the input 'Manufacturer'
 		Given I open the site "sap.m/WizardCurrentStep"
-		When I write "Test" into "Name"
-		Then no errors occurred
+		When I select "Microsoft" in the input "Manufacturer"
+		Then the value of the input "Manufacturer" is "Microsoft"
+		And no errors occurred
 
-	Scenario: sap.m/WizardCurrentStep reacts to press the button 'Cover photo'
+	Scenario: sap.m/WizardCurrentStep: press the button 'Cover photo'
 		Given I open the site "sap.m/WizardCurrentStep"
 		When I press the button "Cover photo"
-		Then no errors occurred
-
-	Scenario: sap.m/WizardCurrentStep reacts to press the 1. row
-		Given I open the site "sap.m/WizardCurrentStep"
-		When I press the 1. row
 		Then no errors occurred

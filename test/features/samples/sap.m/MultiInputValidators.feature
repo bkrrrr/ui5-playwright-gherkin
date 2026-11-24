@@ -2,18 +2,15 @@
 @smoke
 Feature: Sample sap.m/MultiInputValidators
 
-	Scenario: sap.m/MultiInputValidators opens and shows its controls
+	Scenario: sap.m/MultiInputValidators shows its controls and reacts
 		Given I open the site "sap.m/MultiInputValidators"
 		Then I should see the checkbox "Validate?"
 		And I should see the input "MultiInput with asynchronously validation"
+		When I press the checkbox "Validate?"
+		Then I expect that the checkbox "Validate?" is "unchecked"
 		And no errors occurred
 
-	Scenario: sap.m/MultiInputValidators reacts to write 'Test' into 'MultiInput with asynchronously validation'
+	Scenario: sap.m/MultiInputValidators: write 'Test' into the input 'MultiInput with asynchronously validation'
 		Given I open the site "sap.m/MultiInputValidators"
-		When I write "Test" into "MultiInput with asynchronously validation"
-		Then no errors occurred
-
-	Scenario: sap.m/MultiInputValidators reacts to press the 1. checkbox
-		Given I open the site "sap.m/MultiInputValidators"
-		When I press the 1. checkbox
+		When I write "Test" into the input "MultiInput with asynchronously validation"
 		Then no errors occurred

@@ -2,21 +2,17 @@
 @smoke
 Feature: Sample sap.m/MaxNumberOfNotificationsReached
 
-	Scenario: sap.m/MaxNumberOfNotificationsReached opens and shows its controls
+	Scenario: sap.m/MaxNumberOfNotificationsReached shows its controls and reacts
 		Given I open the site "sap.m/MaxNumberOfNotificationsReached"
 		Then I should see the link "Using Web Components"
 		And I should see the button "Collapse Group"
 		And I should see the button "Load notifications"
 		And I should see the button "Close All"
 		And I should see the row "Notification Group (0)"
-		And no errors occurred
-
-	Scenario: sap.m/MaxNumberOfNotificationsReached reacts to press the button 'Collapse Group'
-		Given I open the site "sap.m/MaxNumberOfNotificationsReached"
 		When I press the button "Collapse Group"
 		Then no errors occurred
 
-	Scenario: sap.m/MaxNumberOfNotificationsReached reacts to press the 1. row
+	Scenario: sap.m/MaxNumberOfNotificationsReached: press the 1. row
 		Given I open the site "sap.m/MaxNumberOfNotificationsReached"
 		When I press the 1. row
 		Then no errors occurred

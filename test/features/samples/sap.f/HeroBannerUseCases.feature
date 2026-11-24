@@ -2,15 +2,11 @@
 @smoke
 Feature: Sample sap.f/HeroBannerUseCases
 
-	Scenario: sap.f/HeroBannerUseCases opens and shows its controls
+	Scenario: sap.f/HeroBannerUseCases shows its controls and reacts
 		Given I open the site "sap.f/HeroBannerUseCases"
 		Then I should see the title "Header Actions Only"
 		And I should see the button "Settings"
 		And I should see the button "Activity Log"
 		And I should see the button "Review Approvals"
-		And no errors occurred
-
-	Scenario: sap.f/HeroBannerUseCases reacts to press the button 'Settings'
-		Given I open the site "sap.f/HeroBannerUseCases"
 		When I press the button "Settings"
 		Then no errors occurred

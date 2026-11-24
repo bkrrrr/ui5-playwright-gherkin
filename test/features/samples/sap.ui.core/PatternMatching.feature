@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.ui.core/PatternMatching
 
-	Scenario: sap.ui.core/PatternMatching opens and shows its controls
+	Scenario: sap.ui.core/PatternMatching shows its controls and reacts
 		Given I open the site "sap.ui.core/PatternMatching"
 		Then I should see the title "Hash"
 		And I should see the input "Enter new hash"
@@ -11,19 +11,19 @@ Feature: Sample sap.ui.core/PatternMatching
 		And I should see the input "Pattern"
 		And I should see the button "Add"
 		And I should see the row "Did not match!"
+		When I write "Test" into the input "Enter new hash"
+		Then the value of the input "Enter new hash" is "Test"
 		And no errors occurred
 
-	Scenario: sap.ui.core/PatternMatching reacts to write 'Test' into 'Enter new hash'
-		Given I open the site "sap.ui.core/PatternMatching"
-		When I write "Test" into "Enter new hash"
-		Then no errors occurred
-
-	Scenario: sap.ui.core/PatternMatching reacts to press the button 'Show Value Help'
+	Scenario: sap.ui.core/PatternMatching: press the button 'Show Value Help'
 		Given I open the site "sap.ui.core/PatternMatching"
 		When I press the button "Show Value Help"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred
 
-	Scenario: sap.ui.core/PatternMatching reacts to press the 1. row
+	Scenario: sap.ui.core/PatternMatching: press the 1. row
 		Given I open the site "sap.ui.core/PatternMatching"
 		When I press the 1. row
 		Then no errors occurred

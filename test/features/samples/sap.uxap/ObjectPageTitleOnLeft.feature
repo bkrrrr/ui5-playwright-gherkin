@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.uxap/ObjectPageTitleOnLeft
 
-	Scenario: sap.uxap/ObjectPageTitleOnLeft opens and shows its controls
+	Scenario: sap.uxap/ObjectPageTitleOnLeft shows its controls and reacts
 		Given I open the site "sap.uxap/ObjectPageTitleOnLeft"
 		Then I should see the title "Denise Smith" at the "page header"
 		And I should see the button "Edit" at the "page header"
@@ -11,19 +11,16 @@ Feature: Sample sap.uxap/ObjectPageTitleOnLeft
 		And I should see the link "DeniseSmith@sap.com" at the "page header"
 		And I should see the tab "Goal summary"
 		And I should see the tab "Personal"
-		And no errors occurred
-
-	Scenario: sap.uxap/ObjectPageTitleOnLeft reacts to press the button 'Edit' at the 'page header'
-		Given I open the site "sap.uxap/ObjectPageTitleOnLeft"
 		When I press the button "Edit" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageTitleOnLeft reacts to press the link 'DeniseSmith@sap.com' at the 'page header'
+	Scenario: sap.uxap/ObjectPageTitleOnLeft: press the link 'DeniseSmith@sap.com' at the 'page header'
 		Given I open the site "sap.uxap/ObjectPageTitleOnLeft"
 		When I press the link "DeniseSmith@sap.com" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageTitleOnLeft reacts to press the tab 'Goal summary'
+	Scenario: sap.uxap/ObjectPageTitleOnLeft: press the tab 'Personal'
 		Given I open the site "sap.uxap/ObjectPageTitleOnLeft"
-		When I press the tab "Goal summary"
-		Then no errors occurred
+		When I press the tab "Personal"
+		Then I expect that the tab "Personal" is "selected"
+		And no errors occurred

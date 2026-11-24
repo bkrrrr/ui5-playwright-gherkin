@@ -2,12 +2,7 @@
 @smoke
 Feature: Sample sap.m/MultiComboBoxClearIcon
 
-	Scenario: sap.m/MultiComboBoxClearIcon opens and shows its controls
+	Scenario: sap.m/MultiComboBoxClearIcon shows its controls and reacts
 		Given I open the site "sap.m/MultiComboBoxClearIcon"
-		Then no errors occurred
-
-	Scenario: sap.m/MultiComboBoxClearIcon reacts to press the 1. combobox
-		Given I open the site "sap.m/MultiComboBoxClearIcon"
-		When I press the 1. combobox
-		And I press "Escape" key
+		When I select "Astro Laptop 1516" in the 1. combobox
 		Then no errors occurred

@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.ui.core/FieldGroup
 
-	Scenario: sap.ui.core/FieldGroup opens and shows its controls
+	Scenario: sap.ui.core/FieldGroup shows its controls and reacts
 		Given I open the site "sap.ui.core/FieldGroup"
 		Then I should see the title "Shopping Cart - Checkout"
 		And I should see the input "Name"
@@ -11,20 +11,17 @@ Feature: Sample sap.ui.core/FieldGroup
 		And I should see the button "Submit" at the "page footer"
 		And I should see the button "Reset" at the "page footer"
 		And I should see the button "Cancel" at the "page footer"
+		When I write "Test" into the input "Name"
+		Then the value of the input "Name" is "Test"
 		And no errors occurred
 
-	Scenario: sap.ui.core/FieldGroup reacts to write 'Test' into 'Name'
+	Scenario: sap.ui.core/FieldGroup: select 'United States' in the input 'Country'
 		Given I open the site "sap.ui.core/FieldGroup"
-		When I write "Test" into "Name"
-		Then no errors occurred
+		When I select "United States" in the input "Country"
+		Then the value of the input "Country" is "United States"
+		And no errors occurred
 
-	Scenario: sap.ui.core/FieldGroup reacts to press the button 'Submit' at the 'page footer'
+	Scenario: sap.ui.core/FieldGroup: press the button 'Submit' at the 'page footer'
 		Given I open the site "sap.ui.core/FieldGroup"
 		When I press the button "Submit" at the "page footer"
-		Then no errors occurred
-
-	Scenario: sap.ui.core/FieldGroup reacts to press the 1. combobox
-		Given I open the site "sap.ui.core/FieldGroup"
-		When I press the 1. combobox
-		And I press "Escape" key
 		Then no errors occurred

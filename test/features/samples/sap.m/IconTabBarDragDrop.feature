@@ -2,19 +2,24 @@
 @smoke
 Feature: Sample sap.m/IconTabBarDragDrop
 
-	Scenario: sap.m/IconTabBarDragDrop opens and shows its controls
+	Scenario: sap.m/IconTabBarDragDrop shows its controls and reacts
 		Given I open the site "sap.m/IconTabBarDragDrop"
 		Then I should see the input "Maximum Nesting Level"
 		And I should see the tab "Tab 1"
 		And I should see the tab "Tab 2"
+		When I write "Test" into the input "Maximum Nesting Level"
+		Then no errors occurred
+
+	Scenario: sap.m/IconTabBarDragDrop: press the tab 'Tab 2'
+		Given I open the site "sap.m/IconTabBarDragDrop"
+		When I press the tab "Tab 2"
+		Then I expect that the tab "Tab 2" is "selected"
 		And no errors occurred
 
-	Scenario: sap.m/IconTabBarDragDrop reacts to press the tab 'Tab 1'
-		Given I open the site "sap.m/IconTabBarDragDrop"
-		When I press the tab "Tab 1"
-		Then no errors occurred
-
-	Scenario: sap.m/IconTabBarDragDrop reacts to press the 1. button
+	Scenario: sap.m/IconTabBarDragDrop: press the 1. button
 		Given I open the site "sap.m/IconTabBarDragDrop"
 		When I press the 1. button
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

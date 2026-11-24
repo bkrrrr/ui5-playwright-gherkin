@@ -2,18 +2,20 @@
 @smoke
 Feature: Sample sap.m/DynamicDateRangeHidden
 
-	Scenario: sap.m/DynamicDateRangeHidden opens and shows its controls
+	Scenario: sap.m/DynamicDateRangeHidden shows its controls and reacts
 		Given I open the site "sap.m/DynamicDateRangeHidden"
 		Then I should see the title "Open Dynamic Date Range by Another Control"
 		And I should see the link "Open Dynamic Date Range"
+		When I press the link "Open Dynamic Date Range"
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
 		And no errors occurred
 
-	Scenario: sap.m/DynamicDateRangeHidden reacts to press the link 'Open Dynamic Date Range'
-		Given I open the site "sap.m/DynamicDateRangeHidden"
-		When I press the link "Open Dynamic Date Range"
-		Then no errors occurred
-
-	Scenario: sap.m/DynamicDateRangeHidden reacts to press the 1. button
+	Scenario: sap.m/DynamicDateRangeHidden: press the 1. button
 		Given I open the site "sap.m/DynamicDateRangeHidden"
 		When I press the 1. button
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

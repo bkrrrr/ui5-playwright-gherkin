@@ -2,19 +2,16 @@
 @smoke
 Feature: Sample sap.f/SidePanelSingle
 
-	Scenario: sap.f/SidePanelSingle opens and shows its controls
+	Scenario: sap.f/SidePanelSingle shows its controls and reacts
 		Given I open the site "sap.f/SidePanelSingle"
 		Then I should see the button "Button 1"
 		And I should see the button "Button 2"
 		And I should see the button "Go to office"
-		And no errors occurred
-
-	Scenario: sap.f/SidePanelSingle reacts to press the button 'Button 1'
-		Given I open the site "sap.f/SidePanelSingle"
 		When I press the button "Button 1"
 		Then no errors occurred
 
-	Scenario: sap.f/SidePanelSingle reacts to press the 1. switch
+	Scenario: sap.f/SidePanelSingle: press the 1. switch
 		Given I open the site "sap.f/SidePanelSingle"
 		When I press the 1. switch
-		Then no errors occurred
+		Then I expect that the 1. switch is "on"
+		And no errors occurred

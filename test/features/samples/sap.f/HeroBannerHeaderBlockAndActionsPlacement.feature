@@ -2,15 +2,11 @@
 @smoke
 Feature: Sample sap.f/HeroBannerHeaderBlockAndActionsPlacement
 
-	Scenario: sap.f/HeroBannerHeaderBlockAndActionsPlacement opens and shows its controls
+	Scenario: sap.f/HeroBannerHeaderBlockAndActionsPlacement shows its controls and reacts
 		Given I open the site "sap.f/HeroBannerHeaderBlockAndActionsPlacement"
 		Then I should see the title "Good Morning, Anna" at the "page header"
 		And I should see the button "New Request"
 		And I should see the button "Create Report"
 		And I should see the button "Send Message"
-		And no errors occurred
-
-	Scenario: sap.f/HeroBannerHeaderBlockAndActionsPlacement reacts to press the button 'New Request'
-		Given I open the site "sap.f/HeroBannerHeaderBlockAndActionsPlacement"
 		When I press the button "New Request"
 		Then no errors occurred

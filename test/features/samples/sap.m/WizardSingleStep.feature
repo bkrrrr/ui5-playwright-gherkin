@@ -2,12 +2,11 @@
 @smoke
 Feature: Sample sap.m/WizardSingleStep
 
-	Scenario: sap.m/WizardSingleStep opens and shows its controls
+	Scenario: sap.m/WizardSingleStep shows its controls and reacts
 		Given I open the site "sap.m/WizardSingleStep"
 		Then I should see the button "Open Wizard in Dialog"
-		And no errors occurred
-
-	Scenario: sap.m/WizardSingleStep reacts to press the button 'Open Wizard in Dialog'
-		Given I open the site "sap.m/WizardSingleStep"
 		When I press the button "Open Wizard in Dialog"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

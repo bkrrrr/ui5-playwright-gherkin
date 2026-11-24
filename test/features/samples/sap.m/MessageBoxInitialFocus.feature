@@ -2,13 +2,12 @@
 @smoke
 Feature: Sample sap.m/MessageBoxInitialFocus
 
-	Scenario: sap.m/MessageBoxInitialFocus opens and shows its controls
+	Scenario: sap.m/MessageBoxInitialFocus shows its controls and reacts
 		Given I open the site "sap.m/MessageBoxInitialFocus"
 		Then I should see the button "Action"
 		And I should see the button "Custom action"
-		And no errors occurred
-
-	Scenario: sap.m/MessageBoxInitialFocus reacts to press the button 'Action'
-		Given I open the site "sap.m/MessageBoxInitialFocus"
 		When I press the button "Action"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

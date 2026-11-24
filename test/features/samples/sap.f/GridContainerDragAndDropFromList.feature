@@ -2,19 +2,15 @@
 @smoke
 Feature: Sample sap.f/GridContainerDragAndDropFromList
 
-	Scenario: sap.f/GridContainerDragAndDropFromList opens and shows its controls
+	Scenario: sap.f/GridContainerDragAndDropFromList shows its controls and reacts
 		Given I open the site "sap.f/GridContainerDragAndDropFromList"
 		Then I should see the button "Reveal Grid"
 		And I should see the title "Sales Fulfillment Application Title 4x2"
 		And I should see the row "Open SAP Homepage 2x2"
-		And no errors occurred
-
-	Scenario: sap.f/GridContainerDragAndDropFromList reacts to press the button 'Reveal Grid'
-		Given I open the site "sap.f/GridContainerDragAndDropFromList"
 		When I press the button "Reveal Grid"
 		Then no errors occurred
 
-	Scenario: sap.f/GridContainerDragAndDropFromList reacts to press the 1. row
+	Scenario: sap.f/GridContainerDragAndDropFromList: press the 1. row
 		Given I open the site "sap.f/GridContainerDragAndDropFromList"
 		When I press the 1. row
 		Then no errors occurred

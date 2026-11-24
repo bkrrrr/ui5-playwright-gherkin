@@ -2,18 +2,14 @@
 @smoke
 Feature: Sample sap.m/CustomMessageStripDesign
 
-	Scenario: sap.m/CustomMessageStripDesign opens and shows its controls
+	Scenario: sap.m/CustomMessageStripDesign shows its controls and reacts
 		Given I open the site "sap.m/CustomMessageStripDesign"
 		Then I should see the title "ColorSet Configuration"
+		When I select "ColorSet 2" in the 1. combobox
+		Then the value of the 1. combobox is "ColorSet 2"
 		And no errors occurred
 
-	Scenario: sap.m/CustomMessageStripDesign reacts to press the 1. combobox
-		Given I open the site "sap.m/CustomMessageStripDesign"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
-
-	Scenario: sap.m/CustomMessageStripDesign reacts to press the 1. button
+	Scenario: sap.m/CustomMessageStripDesign: press the 1. button
 		Given I open the site "sap.m/CustomMessageStripDesign"
 		When I press the 1. button
 		Then no errors occurred

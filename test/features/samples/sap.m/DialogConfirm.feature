@@ -2,14 +2,13 @@
 @smoke
 Feature: Sample sap.m/DialogConfirm
 
-	Scenario: sap.m/DialogConfirm opens and shows its controls
+	Scenario: sap.m/DialogConfirm shows its controls and reacts
 		Given I open the site "sap.m/DialogConfirm"
 		Then I should see the button "Approve"
 		And I should see the button "Reject"
 		And I should see the button "Submit (mandatory note)"
-		And no errors occurred
-
-	Scenario: sap.m/DialogConfirm reacts to press the button 'Approve'
-		Given I open the site "sap.m/DialogConfirm"
 		When I press the button "Approve"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

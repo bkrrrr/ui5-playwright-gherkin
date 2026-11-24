@@ -2,20 +2,17 @@
 @smoke
 Feature: Sample sap.m/TextRenderWhitespace
 
-	Scenario: sap.m/TextRenderWhitespace opens and shows its controls
+	Scenario: sap.m/TextRenderWhitespace shows its controls and reacts
 		Given I open the site "sap.m/TextRenderWhitespace"
 		Then I should see the title "Text Properties"
 		And I should see the switch "Wrapping"
 		And I should see the slider "Container Width Slider Handle"
+		When I press the switch "Wrapping"
+		Then I expect that the switch "Wrapping" is "off"
 		And no errors occurred
 
-	Scenario: sap.m/TextRenderWhitespace reacts to press the 1. switch
+	Scenario: sap.m/TextRenderWhitespace: press the slider 'Container Width Slider Handle'
 		Given I open the site "sap.m/TextRenderWhitespace"
-		When I press the 1. switch
-		Then no errors occurred
-
-	Scenario: sap.m/TextRenderWhitespace reacts to press the 1. slider
-		Given I open the site "sap.m/TextRenderWhitespace"
-		When I press the 1. slider
+		When I press the slider "Container Width Slider Handle"
 		And I press "ArrowRight" key
 		Then no errors occurred

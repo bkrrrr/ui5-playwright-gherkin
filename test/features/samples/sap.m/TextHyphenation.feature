@@ -2,20 +2,17 @@
 @smoke
 Feature: Sample sap.m/TextHyphenation
 
-	Scenario: sap.m/TextHyphenation opens and shows its controls
+	Scenario: sap.m/TextHyphenation shows its controls and reacts
 		Given I open the site "sap.m/TextHyphenation"
 		Then I expect that the switch "Wrapping" is "disabled"
 		And I should see the slider "Container Width Slider Handle"
 		And I should see the title "sap.m.Text in container"
-		And no errors occurred
-
-	Scenario: sap.m/TextHyphenation reacts to press the 2. switch
-		Given I open the site "sap.m/TextHyphenation"
-		When I press the 2. switch
-		Then no errors occurred
-
-	Scenario: sap.m/TextHyphenation reacts to press the 1. slider
-		Given I open the site "sap.m/TextHyphenation"
-		When I press the 1. slider
+		When I press the slider "Container Width Slider Handle"
 		And I press "ArrowRight" key
 		Then no errors occurred
+
+	Scenario: sap.m/TextHyphenation: press the 2. switch
+		Given I open the site "sap.m/TextHyphenation"
+		When I press the 2. switch
+		Then I expect that the 2. switch is "off"
+		And no errors occurred

@@ -2,14 +2,11 @@
 @smoke
 Feature: Sample sap.m/DateTimePicker
 
-	Scenario: sap.m/DateTimePicker opens and shows its controls
+	Scenario: sap.m/DateTimePicker shows its controls and reacts
 		Given I open the site "sap.m/DateTimePicker"
 		Then I should see the input "Simple DateTimePicker"
 		And I should see the input "DateTimePicker with given Value and Formatter"
 		And I should see the title "DateTimePicker using data binding"
+		When I write "Test" into the input "Simple DateTimePicker"
+		Then the value of the input "Simple DateTimePicker" is "Test"
 		And no errors occurred
-
-	Scenario: sap.m/DateTimePicker reacts to write 'Test' into 'Simple DateTimePicker'
-		Given I open the site "sap.m/DateTimePicker"
-		When I write "Test" into "Simple DateTimePicker"
-		Then no errors occurred

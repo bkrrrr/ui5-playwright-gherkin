@@ -2,11 +2,7 @@
 @smoke
 Feature: Sample sap.m/GenericTileAsMonitorTile
 
-	Scenario: sap.m/GenericTileAsMonitorTile opens and shows its controls
-		Given I open the site "sap.m/GenericTileAsMonitorTile"
-		Then no errors occurred
-
-	Scenario: sap.m/GenericTileAsMonitorTile reacts to press the 1. button
+	Scenario: sap.m/GenericTileAsMonitorTile shows its controls and reacts
 		Given I open the site "sap.m/GenericTileAsMonitorTile"
 		When I press the 1. button
 		Then no errors occurred

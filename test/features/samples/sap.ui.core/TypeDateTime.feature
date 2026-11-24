@@ -2,14 +2,11 @@
 @smoke
 Feature: Sample sap.ui.core/TypeDateTime
 
-	Scenario: sap.ui.core/TypeDateTime opens and shows its controls
+	Scenario: sap.ui.core/TypeDateTime shows its controls and reacts
 		Given I open the site "sap.ui.core/TypeDateTime"
 		Then I should see the title "Date Input"
 		And I should see the input "DateTime in DateTimePicker"
 		And I should see the input "DateTime in Input"
+		When I write "Test" into the input "DateTime in DateTimePicker"
+		Then the value of the input "DateTime in DateTimePicker" is "Test"
 		And no errors occurred
-
-	Scenario: sap.ui.core/TypeDateTime reacts to write 'Test' into 'DateTime in DateTimePicker'
-		Given I open the site "sap.ui.core/TypeDateTime"
-		When I write "Test" into "DateTime in DateTimePicker"
-		Then no errors occurred

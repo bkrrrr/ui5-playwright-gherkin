@@ -2,13 +2,12 @@
 @smoke
 Feature: Sample sap.m/ObjectHeaderTitleSel
 
-	Scenario: sap.m/ObjectHeaderTitleSel opens and shows its controls
+	Scenario: sap.m/ObjectHeaderTitleSel shows its controls and reacts
 		Given I open the site "sap.m/ObjectHeaderTitleSel"
 		Then I should see the title "Notebook Basic 15"
 		And I should see the button "Related Options"
-		And no errors occurred
-
-	Scenario: sap.m/ObjectHeaderTitleSel reacts to press the button 'Related Options'
-		Given I open the site "sap.m/ObjectHeaderTitleSel"
 		When I press the button "Related Options"
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

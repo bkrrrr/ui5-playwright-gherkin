@@ -2,21 +2,20 @@
 @smoke
 Feature: Sample sap.m/TableViewSettingsDialog
 
-	Scenario: sap.m/TableViewSettingsDialog opens and shows its controls
+	Scenario: sap.m/TableViewSettingsDialog shows its controls and reacts
 		Given I open the site "sap.m/TableViewSettingsDialog"
 		Then I should see the title "Products"
 		And I should see the button "Sort"
 		And I should see the button "Filter"
 		And I should see the button "Group"
 		And I should see the row "Notebook Basic 15"
+		When I press the button "Sort"
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
 		And no errors occurred
 
-	Scenario: sap.m/TableViewSettingsDialog reacts to press the button 'Sort'
-		Given I open the site "sap.m/TableViewSettingsDialog"
-		When I press the button "Sort"
-		Then no errors occurred
-
-	Scenario: sap.m/TableViewSettingsDialog reacts to press the 1. row
+	Scenario: sap.m/TableViewSettingsDialog: press the 1. row
 		Given I open the site "sap.m/TableViewSettingsDialog"
 		When I press the 1. row
 		Then no errors occurred

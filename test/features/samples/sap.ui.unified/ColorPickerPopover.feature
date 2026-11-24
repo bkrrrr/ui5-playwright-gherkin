@@ -2,24 +2,23 @@
 @smoke
 Feature: Sample sap.ui.unified/ColorPickerPopover
 
-	Scenario: sap.ui.unified/ColorPickerPopover opens and shows its controls
+	Scenario: sap.ui.unified/ColorPickerPopover shows its controls and reacts
 		Given I open the site "sap.ui.unified/ColorPickerPopover"
 		Then I should see the title "Color Picker in a Popover"
 		And I should see the row "Default displayMode"
-		And no errors occurred
-
-	Scenario: sap.ui.unified/ColorPickerPopover reacts to press the 1. row
-		Given I open the site "sap.ui.unified/ColorPickerPopover"
 		When I press the 1. row
 		Then no errors occurred
 
-	Scenario: sap.ui.unified/ColorPickerPopover reacts to press the 1. textbox
+	Scenario: sap.ui.unified/ColorPickerPopover: write 'Test' into the 1. textbox
 		Given I open the site "sap.ui.unified/ColorPickerPopover"
-		When I press the 1. textbox
-		And I write "Test"
-		Then no errors occurred
+		When I write "Test" into the 1. textbox
+		Then the value of the 1. textbox is "Test"
+		And no errors occurred
 
-	Scenario: sap.ui.unified/ColorPickerPopover reacts to press the 1. button
+	Scenario: sap.ui.unified/ColorPickerPopover: press the 1. button
 		Given I open the site "sap.ui.unified/ColorPickerPopover"
 		When I press the 1. button
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

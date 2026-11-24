@@ -2,18 +2,14 @@
 @smoke
 Feature: Sample sap.m/FlexBoxRenderType
 
-	Scenario: sap.m/FlexBoxRenderType opens and shows its controls
+	Scenario: sap.m/FlexBoxRenderType shows its controls and reacts
 		Given I open the site "sap.m/FlexBoxRenderType"
 		Then I should see the title "Render Type - Div"
+		When I write "Test" into the 1. textbox
+		Then the value of the 1. textbox is "Test"
 		And no errors occurred
 
-	Scenario: sap.m/FlexBoxRenderType reacts to press the 1. textbox
-		Given I open the site "sap.m/FlexBoxRenderType"
-		When I press the 1. textbox
-		And I write "Test"
-		Then no errors occurred
-
-	Scenario: sap.m/FlexBoxRenderType reacts to press the 1. button
+	Scenario: sap.m/FlexBoxRenderType: press the 1. button
 		Given I open the site "sap.m/FlexBoxRenderType"
 		When I press the 1. button
 		Then no errors occurred

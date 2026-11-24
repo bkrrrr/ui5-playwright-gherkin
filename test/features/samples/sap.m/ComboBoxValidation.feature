@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.m/ComboBoxValidation
 
-	Scenario: sap.m/ComboBoxValidation opens and shows its controls
+	Scenario: sap.m/ComboBoxValidation shows its controls and reacts
 		Given I open the site "sap.m/ComboBoxValidation"
 		Then I should see the input "Choose a country:"
+		When I select "Algeria" in the input "Choose a country:"
+		Then the value of the input "Choose a country:" is "Algeria"
 		And no errors occurred
-
-	Scenario: sap.m/ComboBoxValidation reacts to press the 1. combobox
-		Given I open the site "sap.m/ComboBoxValidation"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred

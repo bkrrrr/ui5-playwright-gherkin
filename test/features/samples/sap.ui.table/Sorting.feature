@@ -2,21 +2,17 @@
 @smoke
 Feature: Sample sap.ui.table/Sorting
 
-	Scenario: sap.ui.table/Sorting opens and shows its controls
+	Scenario: sap.ui.table/Sorting shows its controls and reacts
 		Given I open the site "sap.ui.table/Sorting"
 		Then I should see the title "Products"
 		And I should see the button "Sort ascending across Categories and Name"
 		And I should see the button "Sort Categories in addition to current sorting"
 		And I should see the button "Clear all sortings"
 		And I should see the row "Accessories"
-		And no errors occurred
-
-	Scenario: sap.ui.table/Sorting reacts to press the button 'Sort ascending across Categories and Name'
-		Given I open the site "sap.ui.table/Sorting"
 		When I press the button "Sort ascending across Categories and Name"
 		Then no errors occurred
 
-	Scenario: sap.ui.table/Sorting reacts to press the 1. row
+	Scenario: sap.ui.table/Sorting: press the 1. row
 		Given I open the site "sap.ui.table/Sorting"
 		When I press the 1. row
 		Then no errors occurred

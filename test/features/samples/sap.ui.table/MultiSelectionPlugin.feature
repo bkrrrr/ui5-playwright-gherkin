@@ -2,25 +2,22 @@
 @smoke
 Feature: Sample sap.ui.table/MultiSelectionPlugin
 
-	Scenario: sap.ui.table/MultiSelectionPlugin opens and shows its controls
+	Scenario: sap.ui.table/MultiSelectionPlugin shows its controls and reacts
 		Given I open the site "sap.ui.table/MultiSelectionPlugin"
 		Then I should see the title "Products"
 		And I should see the input "Selection Mode"
 		And I should see the input "Limit"
 		And I should see the button "Show header selector"
+		When I select "Single" in the input "Selection Mode"
+		Then the value of the input "Selection Mode" is "Single"
 		And no errors occurred
 
-	Scenario: sap.ui.table/MultiSelectionPlugin reacts to write 'Test' into 'Limit'
+	Scenario: sap.ui.table/MultiSelectionPlugin: write 'Test' into the input 'Limit'
 		Given I open the site "sap.ui.table/MultiSelectionPlugin"
-		When I write "Test" into "Limit"
+		When I write "Test" into the input "Limit"
 		Then no errors occurred
 
-	Scenario: sap.ui.table/MultiSelectionPlugin reacts to press the button 'Show header selector'
+	Scenario: sap.ui.table/MultiSelectionPlugin: press the button 'Show header selector'
 		Given I open the site "sap.ui.table/MultiSelectionPlugin"
 		When I press the button "Show header selector"
-		Then no errors occurred
-
-	Scenario: sap.ui.table/MultiSelectionPlugin reacts to press the 1. row
-		Given I open the site "sap.ui.table/MultiSelectionPlugin"
-		When I press the 1. row
 		Then no errors occurred

@@ -2,20 +2,20 @@
 @smoke
 Feature: Sample sap.m/SelectDialog
 
-	Scenario: sap.m/SelectDialog opens and shows its controls
+	Scenario: sap.m/SelectDialog shows its controls and reacts
 		Given I open the site "sap.m/SelectDialog"
 		Then I should see the button "Show Select Dialog"
 		And I should see the button "Show Select Dialog (Multi)"
 		And I should see the button "Show Select Dialog (growingThreshold=15)"
 		And I should see the input "Enter Product ..."
+		When I press the button "Show Select Dialog"
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
 		And no errors occurred
 
-	Scenario: sap.m/SelectDialog reacts to press the button 'Show Select Dialog'
+	Scenario: sap.m/SelectDialog: write 'Test' into the input 'Enter Product ...'
 		Given I open the site "sap.m/SelectDialog"
-		When I press the button "Show Select Dialog"
-		Then no errors occurred
-
-	Scenario: sap.m/SelectDialog reacts to write 'Test' into 'Enter Product ...'
-		Given I open the site "sap.m/SelectDialog"
-		When I write "Test" into "Enter Product ..."
-		Then no errors occurred
+		When I write "Test" into the input "Enter Product ..."
+		Then the value of the input "Enter Product ..." is "Test"
+		And no errors occurred

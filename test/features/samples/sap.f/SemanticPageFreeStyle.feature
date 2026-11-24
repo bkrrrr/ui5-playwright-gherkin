@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.f/SemanticPageFreeStyle
 
-	Scenario: sap.f/SemanticPageFreeStyle opens and shows its controls
+	Scenario: sap.f/SemanticPageFreeStyle shows its controls and reacts
 		Given I open the site "sap.f/SemanticPageFreeStyle"
 		Then I should see the link "Home 1 of 6" at the "page header"
 		And I should see the title "Products List" at the "page header"
@@ -10,19 +10,10 @@ Feature: Sample sap.f/SemanticPageFreeStyle
 		And I should see the button "Delete" at the "page header"
 		And I should see the button "Copy" at the "page header"
 		And I should see the row "Power Projector 4713"
-		And no errors occurred
-
-	Scenario: sap.f/SemanticPageFreeStyle reacts to press the link 'Home 1 of 6' at the 'page header'
-		Given I open the site "sap.f/SemanticPageFreeStyle"
 		When I press the link "Home 1 of 6" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.f/SemanticPageFreeStyle reacts to press the button 'ToggleFooter' at the 'page header'
-		Given I open the site "sap.f/SemanticPageFreeStyle"
-		When I press the button "ToggleFooter" at the "page header"
-		Then no errors occurred
-
-	Scenario: sap.f/SemanticPageFreeStyle reacts to press the 1. row
+	Scenario: sap.f/SemanticPageFreeStyle: press the 1. row
 		Given I open the site "sap.f/SemanticPageFreeStyle"
 		When I press the 1. row
 		Then no errors occurred

@@ -2,18 +2,17 @@
 @smoke
 Feature: Sample sap.m/MultiInputValueHelp
 
-	Scenario: sap.m/MultiInputValueHelp opens and shows its controls
+	Scenario: sap.m/MultiInputValueHelp shows its controls and reacts
 		Given I open the site "sap.m/MultiInputValueHelp"
 		Then I should see the button "Show Value Help"
+		When I press the button "Show Value Help"
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
 		And no errors occurred
 
-	Scenario: sap.m/MultiInputValueHelp reacts to press the button 'Show Value Help'
+	Scenario: sap.m/MultiInputValueHelp: write 'Test' into the 1. textbox
 		Given I open the site "sap.m/MultiInputValueHelp"
-		When I press the button "Show Value Help"
-		Then no errors occurred
-
-	Scenario: sap.m/MultiInputValueHelp reacts to press the 1. textbox
-		Given I open the site "sap.m/MultiInputValueHelp"
-		When I press the 1. textbox
-		And I write "Test"
-		Then no errors occurred
+		When I write "Test" into the 1. textbox
+		Then the value of the 1. textbox is "Test"
+		And no errors occurred

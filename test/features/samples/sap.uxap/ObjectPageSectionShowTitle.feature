@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.uxap/ObjectPageSectionShowTitle
 
-	Scenario: sap.uxap/ObjectPageSectionShowTitle opens and shows its controls
+	Scenario: sap.uxap/ObjectPageSectionShowTitle shows its controls and reacts
 		Given I open the site "sap.uxap/ObjectPageSectionShowTitle"
 		Then I should see the title "Robot Arm Series 9" at the "page header"
 		And I should see the button "Edit" at the "page header"
@@ -13,19 +13,16 @@ Feature: Sample sap.uxap/ObjectPageSectionShowTitle
 		And I should see the tab "Contact Information"
 		And I should see the input "Search"
 		And I should see the row "Jologa"
-		And no errors occurred
-
-	Scenario: sap.uxap/ObjectPageSectionShowTitle reacts to press the button 'Edit' at the 'page header'
-		Given I open the site "sap.uxap/ObjectPageSectionShowTitle"
 		When I press the button "Edit" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageSectionShowTitle reacts to press the link 'Robotech (234242343)' at the 'page header'
+	Scenario: sap.uxap/ObjectPageSectionShowTitle: press the link 'Robotech (234242343)' at the 'page header'
 		Given I open the site "sap.uxap/ObjectPageSectionShowTitle"
 		When I press the link "Robotech (234242343)" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageSectionShowTitle reacts to press the tab 'General Information'
+	Scenario: sap.uxap/ObjectPageSectionShowTitle: press the tab 'Contact Information'
 		Given I open the site "sap.uxap/ObjectPageSectionShowTitle"
-		When I press the tab "General Information"
-		Then no errors occurred
+		When I press the tab "Contact Information"
+		Then I expect that the tab "Contact Information" is "selected"
+		And no errors occurred

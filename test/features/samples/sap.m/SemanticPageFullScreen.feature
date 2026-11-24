@@ -2,15 +2,14 @@
 @smoke
 Feature: Sample sap.m/SemanticPageFullScreen
 
-	Scenario: sap.m/SemanticPageFullScreen opens and shows its controls
+	Scenario: sap.m/SemanticPageFullScreen shows its controls and reacts
 		Given I open the site "sap.m/SemanticPageFullScreen"
 		Then I should see the button "Back" at the "page header"
 		And I should see the title "FullScreen Page Title" at the "page header"
 		And I should see the button "1" at the "page footer"
 		And I should see the button "Edit" at the "page footer"
-		And no errors occurred
-
-	Scenario: sap.m/SemanticPageFullScreen reacts to press the button '1' at the 'page footer'
-		Given I open the site "sap.m/SemanticPageFullScreen"
 		When I press the button "1" at the "page footer"
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

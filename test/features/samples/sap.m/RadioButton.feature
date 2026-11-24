@@ -2,12 +2,9 @@
 @smoke
 Feature: Sample sap.m/RadioButton
 
-	Scenario: sap.m/RadioButton opens and shows its controls
+	Scenario: sap.m/RadioButton shows its controls and reacts
 		Given I open the site "sap.m/RadioButton"
 		Then I should see the radio "Option 3"
+		When I press the radio "Option 3"
+		Then I expect that the radio "Option 3" is "selected"
 		And no errors occurred
-
-	Scenario: sap.m/RadioButton reacts to press the 1. radio
-		Given I open the site "sap.m/RadioButton"
-		When I press the 1. radio
-		Then no errors occurred

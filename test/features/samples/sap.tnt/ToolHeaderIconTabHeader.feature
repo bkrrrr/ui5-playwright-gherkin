@@ -2,18 +2,15 @@
 @smoke
 Feature: Sample sap.tnt/ToolHeaderIconTabHeader
 
-	Scenario: sap.tnt/ToolHeaderIconTabHeader opens and shows its controls
+	Scenario: sap.tnt/ToolHeaderIconTabHeader shows its controls and reacts
 		Given I open the site "sap.tnt/ToolHeaderIconTabHeader"
 		Then I should see the tab "Documentation"
 		And I should see the tab "Explored"
+		When I press the tab "Documentation"
+		Then I expect that the tab "Documentation" is "selected"
 		And no errors occurred
 
-	Scenario: sap.tnt/ToolHeaderIconTabHeader reacts to press the tab 'Documentation'
-		Given I open the site "sap.tnt/ToolHeaderIconTabHeader"
-		When I press the tab "Documentation"
-		Then no errors occurred
-
-	Scenario: sap.tnt/ToolHeaderIconTabHeader reacts to press the 1. button
+	Scenario: sap.tnt/ToolHeaderIconTabHeader: press the 1. button
 		Given I open the site "sap.tnt/ToolHeaderIconTabHeader"
 		When I press the 1. button
 		Then no errors occurred

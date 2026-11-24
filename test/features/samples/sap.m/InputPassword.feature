@@ -2,12 +2,9 @@
 @smoke
 Feature: Sample sap.m/InputPassword
 
-	Scenario: sap.m/InputPassword opens and shows its controls
+	Scenario: sap.m/InputPassword shows its controls and reacts
 		Given I open the site "sap.m/InputPassword"
 		Then I should see the input "Password"
+		When I write "Test" into the input "Password"
+		Then the value of the input "Password" is "Test"
 		And no errors occurred
-
-	Scenario: sap.m/InputPassword reacts to write 'Test' into 'Password'
-		Given I open the site "sap.m/InputPassword"
-		When I write "Test" into "Password"
-		Then no errors occurred

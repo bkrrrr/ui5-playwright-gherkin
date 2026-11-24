@@ -2,21 +2,21 @@
 @smoke
 Feature: Sample sap.m/SinglePlanningCalendarRecurringItem
 
-	Scenario: sap.m/SinglePlanningCalendarRecurringItem opens and shows its controls
+	Scenario: sap.m/SinglePlanningCalendarRecurringItem shows its controls and reacts
 		Given I open the site "sap.m/SinglePlanningCalendarRecurringItem"
 		Then I should see the button "Create Appointment"
 		And I should see the title "My Calendar"
 		And I should see the button "Navigate backward"
 		And I should see the button "Navigate to the current day Today"
 		And I should see the row "Day"
+		When I press the button "Create Appointment"
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
 		And no errors occurred
 
-	Scenario: sap.m/SinglePlanningCalendarRecurringItem reacts to press the button 'Create Appointment'
-		Given I open the site "sap.m/SinglePlanningCalendarRecurringItem"
-		When I press the button "Create Appointment"
-		Then no errors occurred
-
-	Scenario: sap.m/SinglePlanningCalendarRecurringItem reacts to press the 1. row
+	Scenario: sap.m/SinglePlanningCalendarRecurringItem: press the 1. row
 		Given I open the site "sap.m/SinglePlanningCalendarRecurringItem"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

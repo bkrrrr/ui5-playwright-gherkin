@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.tnt/SideNavigationSearch
 
-	Scenario: sap.tnt/SideNavigationSearch opens and shows its controls
+	Scenario: sap.tnt/SideNavigationSearch shows its controls and reacts
 		Given I open the site "sap.tnt/SideNavigationSearch"
 		Then I should see the button "Menu" at the "page header"
 		And I should see the title "Product name" at the "page header"
@@ -10,20 +10,17 @@ Feature: Sample sap.tnt/SideNavigationSearch
 		And I should see the button "Settings" at the "page header"
 		And I should see the button "Notifications" at the "page header"
 		And I should see the row "Home"
-		And no errors occurred
-
-	Scenario: sap.tnt/SideNavigationSearch reacts to press the button 'Menu' at the 'page header'
-		Given I open the site "sap.tnt/SideNavigationSearch"
 		When I press the button "Menu" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.tnt/SideNavigationSearch reacts to press the 1. row
+	Scenario: sap.tnt/SideNavigationSearch: write 'Test' into the input 'Search' at the 'page header'
+		Given I open the site "sap.tnt/SideNavigationSearch"
+		When I write "Test" into the input "Search" at the "page header"
+		Then the value of the input "Search" at the "page header" is "Test"
+		And no errors occurred
+
+	Scenario: sap.tnt/SideNavigationSearch: press the 1. row
 		Given I open the site "sap.tnt/SideNavigationSearch"
 		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.tnt/SideNavigationSearch reacts to press the 1. searchbox
-		Given I open the site "sap.tnt/SideNavigationSearch"
-		When I press the 1. searchbox
-		And I write "Test"
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

@@ -2,21 +2,21 @@
 @smoke
 Feature: Sample sap.m/SemanticPageDraftIndicator
 
-	Scenario: sap.m/SemanticPageDraftIndicator opens and shows its controls
+	Scenario: sap.m/SemanticPageDraftIndicator shows its controls and reacts
 		Given I open the site "sap.m/SemanticPageDraftIndicator"
 		Then I should see the button "Back" at the "page header"
 		And I should see the title "FullScreen Page Title" at the "page header"
 		And I should see the input "Type here"
 		And I should see the button "1" at the "page footer"
 		And I should see the button "Add" at the "page footer"
+		When I write "Test" into the input "Type here"
+		Then the value of the input "Type here" is "Test"
 		And no errors occurred
 
-	Scenario: sap.m/SemanticPageDraftIndicator reacts to write 'Test' into 'Type here'
-		Given I open the site "sap.m/SemanticPageDraftIndicator"
-		When I write "Test" into "Type here"
-		Then no errors occurred
-
-	Scenario: sap.m/SemanticPageDraftIndicator reacts to press the button '1' at the 'page footer'
+	Scenario: sap.m/SemanticPageDraftIndicator: press the button '1' at the 'page footer'
 		Given I open the site "sap.m/SemanticPageDraftIndicator"
 		When I press the button "1" at the "page footer"
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

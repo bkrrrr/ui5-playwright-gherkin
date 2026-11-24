@@ -2,21 +2,18 @@
 @smoke
 Feature: Sample sap.m/SinglePlanningCalendarDateSelection
 
-	Scenario: sap.m/SinglePlanningCalendarDateSelection opens and shows its controls
+	Scenario: sap.m/SinglePlanningCalendarDateSelection shows its controls and reacts
 		Given I open the site "sap.m/SinglePlanningCalendarDateSelection"
 		Then I should see the button "Enable multi-day selection"
 		And I should see the title "My Calendar"
 		And I should see the button "Navigate backward"
 		And I should see the button "Navigate to the current day Today"
 		And I should see the row "Day"
-		And no errors occurred
-
-	Scenario: sap.m/SinglePlanningCalendarDateSelection reacts to press the button 'Enable multi-day selection'
-		Given I open the site "sap.m/SinglePlanningCalendarDateSelection"
 		When I press the button "Enable multi-day selection"
 		Then no errors occurred
 
-	Scenario: sap.m/SinglePlanningCalendarDateSelection reacts to press the 1. row
+	Scenario: sap.m/SinglePlanningCalendarDateSelection: press the 1. row
 		Given I open the site "sap.m/SinglePlanningCalendarDateSelection"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

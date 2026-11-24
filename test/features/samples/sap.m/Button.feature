@@ -2,15 +2,11 @@
 @smoke
 Feature: Sample sap.m/Button
 
-	Scenario: sap.m/Button opens and shows its controls
+	Scenario: sap.m/Button shows its controls and reacts
 		Given I open the site "sap.m/Button"
 		Then I should see the button "Navigate Back" at the "page header"
 		And I should see the title "Title" at the "page header"
 		And I should see the button "Edit Button Label" at the "page header"
 		And I should see the button "Action Button Label" at the "page header"
-		And no errors occurred
-
-	Scenario: sap.m/Button reacts to press the button 'Edit Button Label' at the 'page header'
-		Given I open the site "sap.m/Button"
 		When I press the button "Edit Button Label" at the "page header"
 		Then no errors occurred

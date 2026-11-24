@@ -2,26 +2,22 @@
 @smoke
 Feature: Sample sap.m/UploadCollectionFolderHierarchy
 
-	Scenario: sap.m/UploadCollectionFolderHierarchy opens and shows its controls
+	Scenario: sap.m/UploadCollectionFolderHierarchy shows its controls and reacts
 		Given I open the site "sap.m/UploadCollectionFolderHierarchy"
 		Then I should see the button "Browse or drop a file"
 		And I should see the button "Upload"
 		And I should see the button "Folder"
 		And I should see the link "My Documents"
 		And I should see the row "My Documents"
-		And no errors occurred
-
-	Scenario: sap.m/UploadCollectionFolderHierarchy reacts to press the button 'Folder'
-		Given I open the site "sap.m/UploadCollectionFolderHierarchy"
 		When I press the button "Folder"
 		Then no errors occurred
 
-	Scenario: sap.m/UploadCollectionFolderHierarchy reacts to press the link 'My Documents'
+	Scenario: sap.m/UploadCollectionFolderHierarchy: press the link 'My Documents'
 		Given I open the site "sap.m/UploadCollectionFolderHierarchy"
 		When I press the link "My Documents"
 		Then no errors occurred
 
-	Scenario: sap.m/UploadCollectionFolderHierarchy reacts to press the 1. row
+	Scenario: sap.m/UploadCollectionFolderHierarchy: press the 1. row
 		Given I open the site "sap.m/UploadCollectionFolderHierarchy"
 		When I press the 1. row
 		Then no errors occurred

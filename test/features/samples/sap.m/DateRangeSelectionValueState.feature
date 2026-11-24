@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.m/DateRangeSelectionValueState
 
-	Scenario: sap.m/DateRangeSelectionValueState opens and shows its controls
+	Scenario: sap.m/DateRangeSelectionValueState shows its controls and reacts
 		Given I open the site "sap.m/DateRangeSelectionValueState"
-		Then no errors occurred
-
-	Scenario: sap.m/DateRangeSelectionValueState reacts to press the 1. textbox
-		Given I open the site "sap.m/DateRangeSelectionValueState"
-		When I press the 1. textbox
-		And I write "Test"
-		Then no errors occurred
+		When I write "Test" into the 1. textbox
+		Then the value of the 1. textbox is "Test"
+		And no errors occurred

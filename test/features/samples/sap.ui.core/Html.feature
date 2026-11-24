@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.ui.core/Html
 
-	Scenario: sap.ui.core/Html opens and shows its controls
+	Scenario: sap.ui.core/Html shows its controls
 		Given I open the site "sap.ui.core/Html"
 		Then I should see the title "Lorem ipsum"
 		And I should see the link "Learn more about Lorem Ipsum ..."

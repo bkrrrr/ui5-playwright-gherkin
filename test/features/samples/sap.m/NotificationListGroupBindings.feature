@@ -2,20 +2,16 @@
 @smoke
 Feature: Sample sap.m/NotificationListGroupBindings
 
-	Scenario: sap.m/NotificationListGroupBindings opens and shows its controls
+	Scenario: sap.m/NotificationListGroupBindings shows its controls and reacts
 		Given I open the site "sap.m/NotificationListGroupBindings"
 		Then I should see the link "Using Web Components"
 		And I should see the button "Collapse Group"
 		And I should see the button "Accept All"
 		And I should see the row "Orders waiting for approval (2)"
-		And no errors occurred
-
-	Scenario: sap.m/NotificationListGroupBindings reacts to press the button 'Collapse Group'
-		Given I open the site "sap.m/NotificationListGroupBindings"
 		When I press the button "Collapse Group"
 		Then no errors occurred
 
-	Scenario: sap.m/NotificationListGroupBindings reacts to press the 1. row
+	Scenario: sap.m/NotificationListGroupBindings: press the 1. row
 		Given I open the site "sap.m/NotificationListGroupBindings"
 		When I press the 1. row
 		Then no errors occurred

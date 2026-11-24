@@ -2,14 +2,10 @@
 @smoke
 Feature: Sample sap.m/GenericTag
 
-	Scenario: sap.m/GenericTag opens and shows its controls
+	Scenario: sap.m/GenericTag shows its controls and reacts
 		Given I open the site "sap.m/GenericTag"
 		Then I should see the button "Project Cost 3.5M EUR Value State Error"
 		And I should see the button "Project Cost 2.4M EUR Value State Warning"
 		And I should see the button "Project Cost 1.6M EUR Value State Success"
-		And no errors occurred
-
-	Scenario: sap.m/GenericTag reacts to press the button 'Project Cost 3.5M EUR Value State Error'
-		Given I open the site "sap.m/GenericTag"
 		When I press the button "Project Cost 3.5M EUR Value State Error"
 		Then no errors occurred

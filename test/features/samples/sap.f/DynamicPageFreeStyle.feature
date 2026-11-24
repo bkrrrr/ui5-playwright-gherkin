@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.f/DynamicPageFreeStyle
 
-	Scenario: sap.f/DynamicPageFreeStyle opens and shows its controls
+	Scenario: sap.f/DynamicPageFreeStyle shows its controls and reacts
 		Given I open the site "sap.f/DynamicPageFreeStyle"
 		Then I should see the link "Home 1 of 6" at the "page header"
 		And I should see the title "Header Title" at the "page header"
@@ -10,19 +10,18 @@ Feature: Sample sap.f/DynamicPageFreeStyle
 		And I should see the button "Edit" at the "page header"
 		And I should see the button "Delete" at the "page header"
 		And I should see the row "HT-2001"
-		And no errors occurred
-
-	Scenario: sap.f/DynamicPageFreeStyle reacts to press the link 'Home 1 of 6' at the 'page header'
-		Given I open the site "sap.f/DynamicPageFreeStyle"
 		When I press the link "Home 1 of 6" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.f/DynamicPageFreeStyle reacts to press the button 'SR 2 M Value State Error' at the 'page header'
+	Scenario: sap.f/DynamicPageFreeStyle: press the button 'SR 2 M Value State Error' at the 'page header'
 		Given I open the site "sap.f/DynamicPageFreeStyle"
 		When I press the button "SR 2 M Value State Error" at the "page header"
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred
 
-	Scenario: sap.f/DynamicPageFreeStyle reacts to press the 1. row
+	Scenario: sap.f/DynamicPageFreeStyle: press the 1. row
 		Given I open the site "sap.f/DynamicPageFreeStyle"
 		When I press the 1. row
 		Then no errors occurred

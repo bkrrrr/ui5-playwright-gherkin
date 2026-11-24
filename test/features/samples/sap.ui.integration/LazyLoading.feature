@@ -2,19 +2,16 @@
 @smoke
 Feature: Sample sap.ui.integration/LazyLoading
 
-	Scenario: sap.ui.integration/LazyLoading opens and shows its controls
+	Scenario: sap.ui.integration/LazyLoading shows its controls and reacts
 		Given I open the site "sap.ui.integration/LazyLoading"
 		Then I should see the input "Time for requesting the card data"
 		And I should see the checkbox "dataMode to 'Active'"
 		And I should see the button "dataMode to 'Active' Start loading"
+		When I press the checkbox "dataMode to 'Active'"
+		Then I expect that the checkbox "dataMode to 'Active'" is "unchecked"
 		And no errors occurred
 
-	Scenario: sap.ui.integration/LazyLoading reacts to press the button 'dataMode to 'Active' Start loading'
+	Scenario: sap.ui.integration/LazyLoading: press the button 'dataMode to 'Active' Start loading'
 		Given I open the site "sap.ui.integration/LazyLoading"
 		When I press the button "dataMode to 'Active' Start loading"
-		Then no errors occurred
-
-	Scenario: sap.ui.integration/LazyLoading reacts to press the 1. checkbox
-		Given I open the site "sap.ui.integration/LazyLoading"
-		When I press the 1. checkbox
 		Then no errors occurred

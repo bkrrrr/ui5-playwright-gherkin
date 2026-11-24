@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.uxap/KPIObjectPageHeader
 
-	Scenario: sap.uxap/KPIObjectPageHeader opens and shows its controls
+	Scenario: sap.uxap/KPIObjectPageHeader shows its controls and reacts
 		Given I open the site "sap.uxap/KPIObjectPageHeader"
 		Then I should see the title "Generic T-Shirt Fa, SIZE AS, Colour blau" at the "page header"
 		And I should see the button "action" at the "page header"
@@ -10,14 +10,11 @@ Feature: Sample sap.uxap/KPIObjectPageHeader
 		And I should see the tab "2014 Goals Plan"
 		And I should see the tab "Personal"
 		And I should see the button "Show More"
-		And no errors occurred
-
-	Scenario: sap.uxap/KPIObjectPageHeader reacts to press the button 'action' at the 'page header'
-		Given I open the site "sap.uxap/KPIObjectPageHeader"
 		When I press the button "action" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/KPIObjectPageHeader reacts to press the tab '2014 Goals Plan'
+	Scenario: sap.uxap/KPIObjectPageHeader: press the tab 'Personal'
 		Given I open the site "sap.uxap/KPIObjectPageHeader"
-		When I press the tab "2014 Goals Plan"
-		Then no errors occurred
+		When I press the tab "Personal"
+		Then I expect that the tab "Personal" is "selected"
+		And no errors occurred

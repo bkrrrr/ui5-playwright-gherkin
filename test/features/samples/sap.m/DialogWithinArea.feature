@@ -2,14 +2,13 @@
 @smoke
 Feature: Sample sap.m/DialogWithinArea
 
-	Scenario: sap.m/DialogWithinArea opens and shows its controls
+	Scenario: sap.m/DialogWithinArea shows its controls and reacts
 		Given I open the site "sap.m/DialogWithinArea"
 		Then I should see the button "Dialog"
 		And I should see the button "Dialog (Resizable)"
 		And I should see the button "Dialog (Draggable)"
-		And no errors occurred
-
-	Scenario: sap.m/DialogWithinArea reacts to press the button 'Dialog'
-		Given I open the site "sap.m/DialogWithinArea"
 		When I press the button "Dialog"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

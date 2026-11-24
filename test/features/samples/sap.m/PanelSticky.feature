@@ -2,14 +2,10 @@
 @smoke
 Feature: Sample sap.m/PanelSticky
 
-	Scenario: sap.m/PanelSticky opens and shows its controls
+	Scenario: sap.m/PanelSticky shows its controls and reacts
 		Given I open the site "sap.m/PanelSticky"
 		Then I should see the title "Panel with a sticky header"
 		And I should see the button "Panel with a sticky header"
 		And I should see the button "Panel without sticky header"
-		And no errors occurred
-
-	Scenario: sap.m/PanelSticky reacts to press the button 'Panel with a sticky header'
-		Given I open the site "sap.m/PanelSticky"
 		When I press the button "Panel with a sticky header"
 		Then no errors occurred

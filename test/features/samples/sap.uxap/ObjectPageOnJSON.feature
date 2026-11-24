@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.uxap/ObjectPageOnJSON
 
-	Scenario: sap.uxap/ObjectPageOnJSON opens and shows its controls
+	Scenario: sap.uxap/ObjectPageOnJSON shows its controls and reacts
 		Given I open the site "sap.uxap/ObjectPageOnJSON"
 		Then I should see the link "Page 1 a very long link 1 of 3" at the "page header"
 		And I should see the title "Denise Smith" at the "page header"
@@ -11,19 +11,16 @@ Feature: Sample sap.uxap/ObjectPageOnJSON
 		And I should see the button "show" at the "page header"
 		And I should see the tab "2014 Goals Plan" at the "page header"
 		And I should see the tab "Personal" at the "page header"
-		And no errors occurred
-
-	Scenario: sap.uxap/ObjectPageOnJSON reacts to press the link 'Page 1 a very long link 1 of 3' at the 'page header'
-		Given I open the site "sap.uxap/ObjectPageOnJSON"
 		When I press the link "Page 1 a very long link 1 of 3" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageOnJSON reacts to press the button 'edit' at the 'page header'
+	Scenario: sap.uxap/ObjectPageOnJSON: press the button 'edit' at the 'page header'
 		Given I open the site "sap.uxap/ObjectPageOnJSON"
 		When I press the button "edit" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageOnJSON reacts to press the tab '2014 Goals Plan' at the 'page header'
+	Scenario: sap.uxap/ObjectPageOnJSON: press the tab 'Personal' at the 'page header'
 		Given I open the site "sap.uxap/ObjectPageOnJSON"
-		When I press the tab "2014 Goals Plan" at the "page header"
-		Then no errors occurred
+		When I press the tab "Personal" at the "page header"
+		Then I expect that the tab "Personal" at the "page header" is "selected"
+		And no errors occurred

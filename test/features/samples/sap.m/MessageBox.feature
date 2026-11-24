@@ -2,14 +2,13 @@
 @smoke
 Feature: Sample sap.m/MessageBox
 
-	Scenario: sap.m/MessageBox opens and shows its controls
+	Scenario: sap.m/MessageBox shows its controls and reacts
 		Given I open the site "sap.m/MessageBox"
 		Then I should see the button "Confirm"
 		And I should see the button "Alert"
 		And I should see the button "Error"
-		And no errors occurred
-
-	Scenario: sap.m/MessageBox reacts to press the button 'Confirm'
-		Given I open the site "sap.m/MessageBox"
 		When I press the button "Confirm"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

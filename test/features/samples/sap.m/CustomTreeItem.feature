@@ -2,24 +2,20 @@
 @smoke
 Feature: Sample sap.m/CustomTreeItem
 
-	Scenario: sap.m/CustomTreeItem opens and shows its controls
+	Scenario: sap.m/CustomTreeItem shows its controls and reacts
 		Given I open the site "sap.m/CustomTreeItem"
 		Then I should see the button "attachment-audio"
 		And I should see the button "customer-financial-fact-sheet"
-		And no errors occurred
-
-	Scenario: sap.m/CustomTreeItem reacts to press the button 'attachment-audio'
-		Given I open the site "sap.m/CustomTreeItem"
 		When I press the button "attachment-audio"
 		Then no errors occurred
 
-	Scenario: sap.m/CustomTreeItem reacts to press the 1. row
+	Scenario: sap.m/CustomTreeItem: press the 1. row
 		Given I open the site "sap.m/CustomTreeItem"
 		When I press the 1. row
 		Then no errors occurred
 
-	Scenario: sap.m/CustomTreeItem reacts to press the 1. textbox
+	Scenario: sap.m/CustomTreeItem: write 'Test' into the 1. textbox
 		Given I open the site "sap.m/CustomTreeItem"
-		When I press the 1. textbox
-		And I write "Test"
-		Then no errors occurred
+		When I write "Test" into the 1. textbox
+		Then the value of the 1. textbox is "Test"
+		And no errors occurred

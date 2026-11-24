@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.m/NumericInput
 
-	Scenario: sap.m/NumericInput opens and shows its controls
+	Scenario: sap.m/NumericInput shows its controls and reacts
 		Given I open the site "sap.m/NumericInput"
 		Then I should see the row "Step = 1 (default); value = 6, width = 120px"
-		And no errors occurred
-
-	Scenario: sap.m/NumericInput reacts to press the 1. row
-		Given I open the site "sap.m/NumericInput"
 		When I press the 1. row
 		Then no errors occurred

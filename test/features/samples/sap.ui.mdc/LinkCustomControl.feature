@@ -2,15 +2,14 @@
 @smoke
 Feature: Sample sap.ui.mdc/LinkCustomControl
 
-	Scenario: sap.ui.mdc/LinkCustomControl opens and shows its controls
+	Scenario: sap.ui.mdc/LinkCustomControl shows its controls and reacts
 		Given I open the site "sap.ui.mdc/LinkCustomControl"
 		Then I should see the title "Process Steps"
 		And I should see the button "Order Created"
 		And I should see the button "Payment Approved"
 		And I should see the button "Goods Shipped"
-		And no errors occurred
-
-	Scenario: sap.ui.mdc/LinkCustomControl reacts to press the button 'Order Created'
-		Given I open the site "sap.ui.mdc/LinkCustomControl"
 		When I press the button "Order Created"
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

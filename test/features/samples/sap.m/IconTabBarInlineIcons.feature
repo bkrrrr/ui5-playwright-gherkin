@@ -2,13 +2,10 @@
 @smoke
 Feature: Sample sap.m/IconTabBarInlineIcons
 
-	Scenario: sap.m/IconTabBarInlineIcons opens and shows its controls
+	Scenario: sap.m/IconTabBarInlineIcons shows its controls and reacts
 		Given I open the site "sap.m/IconTabBarInlineIcons"
 		Then I should see the tab "Tab 1"
 		And I should see the tab "Tab 2"
+		When I press the tab "Tab 2"
+		Then I expect that the tab "Tab 2" is "selected"
 		And no errors occurred
-
-	Scenario: sap.m/IconTabBarInlineIcons reacts to press the tab 'Tab 1'
-		Given I open the site "sap.m/IconTabBarInlineIcons"
-		When I press the tab "Tab 1"
-		Then no errors occurred

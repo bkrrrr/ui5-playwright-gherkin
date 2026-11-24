@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/SinglePlanningCalendarDND
 
-	Scenario: sap.m/SinglePlanningCalendarDND opens and shows its controls
+	Scenario: sap.m/SinglePlanningCalendarDND shows its controls and reacts
 		Given I open the site "sap.m/SinglePlanningCalendarDND"
 		Then I should see the switch "Drag and Drop"
 		And I should see the title "My Calendar"
@@ -10,19 +10,17 @@ Feature: Sample sap.m/SinglePlanningCalendarDND
 		And I should see the button "Navigate to the current day Today"
 		And I should see the button "Navigate forward"
 		And I should see the row "Day"
+		When I press the switch "Drag and Drop"
+		Then I expect that the switch "Drag and Drop" is "off"
 		And no errors occurred
 
-	Scenario: sap.m/SinglePlanningCalendarDND reacts to press the button 'Navigate to the current day Today'
+	Scenario: sap.m/SinglePlanningCalendarDND: press the button 'Navigate to the current day Today'
 		Given I open the site "sap.m/SinglePlanningCalendarDND"
 		When I press the button "Navigate to the current day Today"
 		Then no errors occurred
 
-	Scenario: sap.m/SinglePlanningCalendarDND reacts to press the 1. row
+	Scenario: sap.m/SinglePlanningCalendarDND: press the 1. row
 		Given I open the site "sap.m/SinglePlanningCalendarDND"
 		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.m/SinglePlanningCalendarDND reacts to press the 1. switch
-		Given I open the site "sap.m/SinglePlanningCalendarDND"
-		When I press the 1. switch
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

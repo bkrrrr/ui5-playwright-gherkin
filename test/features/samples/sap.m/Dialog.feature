@@ -2,14 +2,13 @@
 @smoke
 Feature: Sample sap.m/Dialog
 
-	Scenario: sap.m/Dialog opens and shows its controls
+	Scenario: sap.m/Dialog shows its controls and reacts
 		Given I open the site "sap.m/Dialog"
 		Then I should see the button "Dialog"
 		And I should see the button "Dialog (Fixed Size)"
 		And I should see the button "Dialog (Resizable)"
-		And no errors occurred
-
-	Scenario: sap.m/Dialog reacts to press the button 'Dialog'
-		Given I open the site "sap.m/Dialog"
 		When I press the button "Dialog"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

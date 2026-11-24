@@ -2,19 +2,15 @@
 @smoke
 Feature: Sample sap.m/TileContainer
 
-	Scenario: sap.m/TileContainer opens and shows its controls
+	Scenario: sap.m/TileContainer shows its controls and reacts
 		Given I open the site "sap.m/TileContainer"
 		Then I should see the button "Edit" at the "page footer"
 		And I should see the button "Busy state" at the "page footer"
 		And I should see the row "Tiles: a modern UI design pattern for overview & navigation."
-		And no errors occurred
-
-	Scenario: sap.m/TileContainer reacts to press the button 'Edit' at the 'page footer'
-		Given I open the site "sap.m/TileContainer"
 		When I press the button "Edit" at the "page footer"
 		Then no errors occurred
 
-	Scenario: sap.m/TileContainer reacts to press the 1. row
+	Scenario: sap.m/TileContainer: press the 1. row
 		Given I open the site "sap.m/TileContainer"
 		When I press the 1. row
 		Then no errors occurred

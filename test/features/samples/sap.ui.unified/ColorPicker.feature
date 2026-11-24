@@ -2,27 +2,24 @@
 @smoke
 Feature: Sample sap.ui.unified/ColorPicker
 
-	Scenario: sap.ui.unified/ColorPicker opens and shows its controls
+	Scenario: sap.ui.unified/ColorPicker shows its controls and reacts
 		Given I open the site "sap.ui.unified/ColorPicker"
 		Then I should see the slider "Hue Slider Slider Handle"
 		And I should see the input "Hexadecimal"
 		And I should see the input "Red"
 		And I should see the button "Change Color Mode"
 		And I should see the button "Open ColorPicker in a ResponsivePopover"
+		When I press the slider "Hue Slider Slider Handle"
+		And I press "ArrowRight" key
+		Then no errors occurred
+
+	Scenario: sap.ui.unified/ColorPicker: write 'Test' into the input 'Hexadecimal'
+		Given I open the site "sap.ui.unified/ColorPicker"
+		When I write "Test" into the input "Hexadecimal"
+		Then the value of the input "Hexadecimal" is "Test"
 		And no errors occurred
 
-	Scenario: sap.ui.unified/ColorPicker reacts to write 'Test' into 'Hexadecimal'
-		Given I open the site "sap.ui.unified/ColorPicker"
-		When I write "Test" into "Hexadecimal"
-		Then no errors occurred
-
-	Scenario: sap.ui.unified/ColorPicker reacts to press the button 'Change Color Mode'
+	Scenario: sap.ui.unified/ColorPicker: press the button 'Change Color Mode'
 		Given I open the site "sap.ui.unified/ColorPicker"
 		When I press the button "Change Color Mode"
-		Then no errors occurred
-
-	Scenario: sap.ui.unified/ColorPicker reacts to press the 1. slider
-		Given I open the site "sap.ui.unified/ColorPicker"
-		When I press the 1. slider
-		And I press "ArrowRight" key
 		Then no errors occurred

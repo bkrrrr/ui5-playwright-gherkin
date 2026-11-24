@@ -2,27 +2,27 @@
 @smoke
 Feature: Sample sap.m/MessagePopoverMessageHandling
 
-	Scenario: sap.m/MessagePopoverMessageHandling opens and shows its controls
+	Scenario: sap.m/MessagePopoverMessageHandling shows its controls and reacts
 		Given I open the site "sap.m/MessagePopoverMessageHandling"
 		Then I should see the input "Job Classification"
 		And I should see the input "Pay Grade"
 		And I should see the title "Rating"
 		And I should see the button "Save" at the "page footer"
 		And I should see the button "Cancel" at the "page footer"
+		When I write "Test" into the input "Job Classification"
+		Then the value of the input "Job Classification" is "Test"
 		And no errors occurred
 
-	Scenario: sap.m/MessagePopoverMessageHandling reacts to write 'Test' into 'Job Classification'
-		Given I open the site "sap.m/MessagePopoverMessageHandling"
-		When I write "Test" into "Job Classification"
-		Then no errors occurred
-
-	Scenario: sap.m/MessagePopoverMessageHandling reacts to press the button 'Save' at the 'page footer'
+	Scenario: sap.m/MessagePopoverMessageHandling: press the button 'Save' at the 'page footer'
 		Given I open the site "sap.m/MessagePopoverMessageHandling"
 		When I press the button "Save" at the "page footer"
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred
 
-	Scenario: sap.m/MessagePopoverMessageHandling reacts to press the 1. combobox
+	Scenario: sap.m/MessagePopoverMessageHandling: select 'England' in the 1. combobox
 		Given I open the site "sap.m/MessagePopoverMessageHandling"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
+		When I select "England" in the 1. combobox
+		Then the value of the 1. combobox is "England"
+		And no errors occurred

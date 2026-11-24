@@ -2,12 +2,11 @@
 @smoke
 Feature: Sample sap.m/Link
 
-	Scenario: sap.m/Link opens and shows its controls
+	Scenario: sap.m/Link shows its controls and reacts
 		Given I open the site "sap.m/Link"
 		Then I should see the link "Open message box"
-		And no errors occurred
-
-	Scenario: sap.m/Link reacts to press the link 'Open message box'
-		Given I open the site "sap.m/Link"
 		When I press the link "Open message box"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

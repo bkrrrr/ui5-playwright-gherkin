@@ -2,13 +2,10 @@
 @smoke
 Feature: Sample sap.ui.core/TypeInteger
 
-	Scenario: sap.ui.core/TypeInteger opens and shows its controls
+	Scenario: sap.ui.core/TypeInteger shows its controls and reacts
 		Given I open the site "sap.ui.core/TypeInteger"
 		Then I should see the title "Number Input"
 		And I should see the input "Number"
+		When I write "Test" into the input "Number"
+		Then the value of the input "Number" is "Test"
 		And no errors occurred
-
-	Scenario: sap.ui.core/TypeInteger reacts to write 'Test' into 'Number'
-		Given I open the site "sap.ui.core/TypeInteger"
-		When I write "Test" into "Number"
-		Then no errors occurred

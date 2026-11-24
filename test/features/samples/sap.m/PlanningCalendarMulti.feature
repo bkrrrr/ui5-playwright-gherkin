@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/PlanningCalendarMulti
 
-	Scenario: sap.m/PlanningCalendarMulti opens and shows its controls
+	Scenario: sap.m/PlanningCalendarMulti shows its controls and reacts
 		Given I open the site "sap.m/PlanningCalendarMulti"
 		Then I should see the title "Title"
 		And I should see the input "View:"
@@ -11,20 +11,17 @@ Feature: Sample sap.m/PlanningCalendarMulti
 		And I should see the button "Navigate forward"
 		And I should see the checkbox "Select All"
 		And I should see the row "John Miller"
+		When I select "Days" in the input "View:"
+		Then the value of the input "View:" is "Days"
 		And no errors occurred
 
-	Scenario: sap.m/PlanningCalendarMulti reacts to press the button 'Navigate to the current day Today'
+	Scenario: sap.m/PlanningCalendarMulti: press the button 'Navigate to the current day Today'
 		Given I open the site "sap.m/PlanningCalendarMulti"
 		When I press the button "Navigate to the current day Today"
 		Then no errors occurred
 
-	Scenario: sap.m/PlanningCalendarMulti reacts to press the 1. row
+	Scenario: sap.m/PlanningCalendarMulti: press the checkbox 'Select All'
 		Given I open the site "sap.m/PlanningCalendarMulti"
-		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.m/PlanningCalendarMulti reacts to press the 1. combobox
-		Given I open the site "sap.m/PlanningCalendarMulti"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
+		When I press the checkbox "Select All"
+		Then I expect that the checkbox "Select All" is "checked"
+		And no errors occurred

@@ -2,18 +2,18 @@
 @smoke
 Feature: Sample sap.m/IconTabBarOverflowSelectList
 
-	Scenario: sap.m/IconTabBarOverflowSelectList opens and shows its controls
+	Scenario: sap.m/IconTabBarOverflowSelectList shows its controls and reacts
 		Given I open the site "sap.m/IconTabBarOverflowSelectList"
 		Then I should see the tab "Tab 1"
 		And I should see the tab "Tab 2"
+		When I press the tab "Tab 2"
+		Then I expect that the tab "Tab 2" is "selected"
 		And no errors occurred
 
-	Scenario: sap.m/IconTabBarOverflowSelectList reacts to press the tab 'Tab 1'
-		Given I open the site "sap.m/IconTabBarOverflowSelectList"
-		When I press the tab "Tab 1"
-		Then no errors occurred
-
-	Scenario: sap.m/IconTabBarOverflowSelectList reacts to press the 1. button
+	Scenario: sap.m/IconTabBarOverflowSelectList: press the 1. button
 		Given I open the site "sap.m/IconTabBarOverflowSelectList"
 		When I press the 1. button
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

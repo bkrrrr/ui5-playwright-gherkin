@@ -2,17 +2,13 @@
 @smoke
 Feature: Sample sap.m/InputValueState
 
-	Scenario: sap.m/InputValueState opens and shows its controls
+	Scenario: sap.m/InputValueState shows its controls and reacts
 		Given I open the site "sap.m/InputValueState"
-		Then no errors occurred
+		When I write "Test" into the 1. textbox
+		Then the value of the 1. textbox is "Test"
+		And no errors occurred
 
-	Scenario: sap.m/InputValueState reacts to press the 1. textbox
-		Given I open the site "sap.m/InputValueState"
-		When I press the 1. textbox
-		And I write "Test"
-		Then no errors occurred
-
-	Scenario: sap.m/InputValueState reacts to press the 1. button
+	Scenario: sap.m/InputValueState: press the 1. button
 		Given I open the site "sap.m/InputValueState"
 		When I press the 1. button
 		Then no errors occurred

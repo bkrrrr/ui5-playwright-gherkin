@@ -2,20 +2,16 @@
 @smoke
 Feature: Sample sap.m/IllustratedMessageInAppCustom
 
-	Scenario: sap.m/IllustratedMessageInAppCustom opens and shows its controls
+	Scenario: sap.m/IllustratedMessageInAppCustom shows its controls and reacts
 		Given I open the site "sap.m/IllustratedMessageInAppCustom"
 		Then I should see the input "Illustration Size:"
 		And I should see the title "Sample Title"
 		And I should see the button "Action (optional)"
+		When I select "Base" in the input "Illustration Size:"
+		Then the value of the input "Illustration Size:" is "Base"
 		And no errors occurred
 
-	Scenario: sap.m/IllustratedMessageInAppCustom reacts to press the button 'Action (optional)'
+	Scenario: sap.m/IllustratedMessageInAppCustom: press the button 'Action (optional)'
 		Given I open the site "sap.m/IllustratedMessageInAppCustom"
 		When I press the button "Action (optional)"
-		Then no errors occurred
-
-	Scenario: sap.m/IllustratedMessageInAppCustom reacts to press the 1. combobox
-		Given I open the site "sap.m/IllustratedMessageInAppCustom"
-		When I press the 1. combobox
-		And I press "Escape" key
 		Then no errors occurred

@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.m/StepInput
 
-	Scenario: sap.m/StepInput opens and shows its controls
+	Scenario: sap.m/StepInput shows its controls and reacts
 		Given I open the site "sap.m/StepInput"
 		Then I should see the row "Step = 5, no value, no min, no max, width = 120px"
-		And no errors occurred
-
-	Scenario: sap.m/StepInput reacts to press the 1. row
-		Given I open the site "sap.m/StepInput"
 		When I press the 1. row
 		Then no errors occurred

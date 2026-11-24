@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.uxap/BoundModelMapping
 
-	Scenario: sap.uxap/BoundModelMapping opens and shows its controls
+	Scenario: sap.uxap/BoundModelMapping shows its controls
 		Given I open the site "sap.uxap/BoundModelMapping"
 		Then I should see the title "My name"
 		And no errors occurred

@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.ui.layout/Splitter2
 
-	Scenario: sap.ui.layout/Splitter2 opens and shows its controls
+	Scenario: sap.ui.layout/Splitter2 shows its controls and reacts
 		Given I open the site "sap.ui.layout/Splitter2"
 		Then I should see the button "Content 1"
 		And I should see the button "Content 2"
-		And no errors occurred
-
-	Scenario: sap.ui.layout/Splitter2 reacts to press the button 'Content 1'
-		Given I open the site "sap.ui.layout/Splitter2"
 		When I press the button "Content 1"
 		Then no errors occurred

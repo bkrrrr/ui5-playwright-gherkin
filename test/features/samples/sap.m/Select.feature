@@ -2,23 +2,23 @@
 @smoke
 Feature: Sample sap.m/Select
 
-	Scenario: sap.m/Select opens and shows its controls
+	Scenario: sap.m/Select shows its controls and reacts
 		Given I open the site "sap.m/Select"
 		Then I should see the button "Filter" at the "page footer"
+		When I press the button "Filter" at the "page footer"
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
 		And no errors occurred
 
-	Scenario: sap.m/Select reacts to press the button 'Filter' at the 'page footer'
+	Scenario: sap.m/Select: select 'ITelO Vault' in the 1. combobox
 		Given I open the site "sap.m/Select"
-		When I press the button "Filter" at the "page footer"
-		Then no errors occurred
+		When I select "ITelO Vault" in the 1. combobox
+		Then the value of the 1. combobox is "ITelO Vault"
+		And no errors occurred
 
-	Scenario: sap.m/Select reacts to press the 1. combobox
-		Given I open the site "sap.m/Select"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
-
-	Scenario: sap.m/Select reacts to press the 1. switch
+	Scenario: sap.m/Select: press the 1. switch
 		Given I open the site "sap.m/Select"
 		When I press the 1. switch
-		Then no errors occurred
+		Then I expect that the 1. switch is "off"
+		And no errors occurred

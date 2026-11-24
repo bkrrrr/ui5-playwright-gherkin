@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.ui.layout/DynamicSideContentProduct
 
-	Scenario: sap.ui.layout/DynamicSideContentProduct opens and shows its controls
+	Scenario: sap.ui.layout/DynamicSideContentProduct shows its controls and reacts
 		Given I open the site "sap.ui.layout/DynamicSideContentProduct"
 		Then I should see the title "Product"
 		And I should see the button "Close"
@@ -11,20 +11,17 @@ Feature: Sample sap.ui.layout/DynamicSideContentProduct
 		And I expect that the button "Toggle" at the "page footer" is "disabled"
 		And I should see the slider "Slider Handle" at the "page footer"
 		And I should see the row "Alexandrina Victoria:"
+		When I write "Test" into the input "Post something here"
+		Then the value of the input "Post something here" is "Test"
 		And no errors occurred
 
-	Scenario: sap.ui.layout/DynamicSideContentProduct reacts to write 'Test' into 'Post something here'
+	Scenario: sap.ui.layout/DynamicSideContentProduct: press the slider 'Slider Handle' at the 'page footer'
 		Given I open the site "sap.ui.layout/DynamicSideContentProduct"
-		When I write "Test" into "Post something here"
+		When I press the slider "Slider Handle" at the "page footer"
+		And I press "ArrowRight" key
 		Then no errors occurred
 
-	Scenario: sap.ui.layout/DynamicSideContentProduct reacts to press the 1. row
+	Scenario: sap.ui.layout/DynamicSideContentProduct: press the 1. row
 		Given I open the site "sap.ui.layout/DynamicSideContentProduct"
 		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.ui.layout/DynamicSideContentProduct reacts to press the 1. slider
-		Given I open the site "sap.ui.layout/DynamicSideContentProduct"
-		When I press the 1. slider
-		And I press "ArrowRight" key
 		Then no errors occurred

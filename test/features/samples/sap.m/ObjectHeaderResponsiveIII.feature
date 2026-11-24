@@ -2,18 +2,17 @@
 @smoke
 Feature: Sample sap.m/ObjectHeaderResponsiveIII
 
-	Scenario: sap.m/ObjectHeaderResponsiveIII opens and shows its controls
+	Scenario: sap.m/ObjectHeaderResponsiveIII shows its controls and reacts
 		Given I open the site "sap.m/ObjectHeaderResponsiveIII"
 		Then I should see the title "Notebook Basic 18FlaggedFavorite"
 		And I should see the link "Notebook Basic 18"
+		When I press the link "Notebook Basic 18"
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
 		And no errors occurred
 
-	Scenario: sap.m/ObjectHeaderResponsiveIII reacts to press the link 'Notebook Basic 18'
-		Given I open the site "sap.m/ObjectHeaderResponsiveIII"
-		When I press the link "Notebook Basic 18"
-		Then no errors occurred
-
-	Scenario: sap.m/ObjectHeaderResponsiveIII reacts to press the 1. tab
+	Scenario: sap.m/ObjectHeaderResponsiveIII: press the 1. tab
 		Given I open the site "sap.m/ObjectHeaderResponsiveIII"
 		When I press the 1. tab
 		Then no errors occurred

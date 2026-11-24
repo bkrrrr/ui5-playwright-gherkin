@@ -2,25 +2,26 @@
 @smoke
 Feature: Sample sap.m/IconTabBarBadges
 
-	Scenario: sap.m/IconTabBarBadges opens and shows its controls
+	Scenario: sap.m/IconTabBarBadges shows its controls and reacts
 		Given I open the site "sap.m/IconTabBarBadges"
 		Then I should see the radio "Cozy"
 		And I should see the tab "Tab 1"
 		And I should see the tab "Tab 2"
 		And I should see the button "Contains tabs with a new items More"
+		When I press the radio "Cozy"
+		Then I expect that the radio "Cozy" is "selected"
 		And no errors occurred
 
-	Scenario: sap.m/IconTabBarBadges reacts to press the tab 'Tab 1'
+	Scenario: sap.m/IconTabBarBadges: press the tab 'Tab 2'
 		Given I open the site "sap.m/IconTabBarBadges"
-		When I press the tab "Tab 1"
-		Then no errors occurred
+		When I press the tab "Tab 2"
+		Then I expect that the tab "Tab 2" is "selected"
+		And no errors occurred
 
-	Scenario: sap.m/IconTabBarBadges reacts to press the button 'Contains tabs with a new items More'
+	Scenario: sap.m/IconTabBarBadges: press the button 'Contains tabs with a new items More'
 		Given I open the site "sap.m/IconTabBarBadges"
 		When I press the button "Contains tabs with a new items More"
-		Then no errors occurred
-
-	Scenario: sap.m/IconTabBarBadges reacts to press the 1. radio
-		Given I open the site "sap.m/IconTabBarBadges"
-		When I press the 1. radio
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

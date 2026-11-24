@@ -2,24 +2,16 @@
 @smoke
 Feature: Sample sap.f/GridListModes
 
-	Scenario: sap.f/GridListModes opens and shows its controls
+	Scenario: sap.f/GridListModes shows its controls and reacts
 		Given I open the site "sap.f/GridListModes"
 		Then I should see the title "GridList with mode MultiSelect"
 		And I should see the button "Navigation"
 		And I should see the row "MultiSelect"
-		And no errors occurred
-
-	Scenario: sap.f/GridListModes reacts to press the button 'Navigation'
-		Given I open the site "sap.f/GridListModes"
 		When I press the button "Navigation"
 		Then no errors occurred
 
-	Scenario: sap.f/GridListModes reacts to press the 1. row
-		Given I open the site "sap.f/GridListModes"
-		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.f/GridListModes reacts to press the 1. checkbox
+	Scenario: sap.f/GridListModes: press the 1. checkbox
 		Given I open the site "sap.f/GridListModes"
 		When I press the 1. checkbox
-		Then no errors occurred
+		Then I expect that the 1. checkbox is "checked"
+		And no errors occurred

@@ -2,19 +2,15 @@
 @smoke
 Feature: Sample sap.ui.layout/Form471
 
-	Scenario: sap.ui.layout/Form471 opens and shows its controls
+	Scenario: sap.ui.layout/Form471 shows its controls and reacts
 		Given I open the site "sap.ui.layout/Form471"
 		Then I should see the title "Master" at the "page header"
 		And I should see the button "Edit" at the "page header"
 		And I should see the row "Item 1"
-		And no errors occurred
-
-	Scenario: sap.ui.layout/Form471 reacts to press the button 'Edit' at the 'page header'
-		Given I open the site "sap.ui.layout/Form471"
 		When I press the button "Edit" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.ui.layout/Form471 reacts to press the 1. row
+	Scenario: sap.ui.layout/Form471: press the 1. row
 		Given I open the site "sap.ui.layout/Form471"
 		When I press the 1. row
 		Then no errors occurred

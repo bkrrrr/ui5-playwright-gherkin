@@ -2,12 +2,9 @@
 @smoke
 Feature: Sample sap.m/CarouselWithControls
 
-	Scenario: sap.m/CarouselWithControls opens and shows its controls
+	Scenario: sap.m/CarouselWithControls shows its controls and reacts
 		Given I open the site "sap.m/CarouselWithControls"
 		Then I should see the title "Carousel with Different Controls"
-		And no errors occurred
-
-	Scenario: sap.m/CarouselWithControls reacts to press the 1. row
-		Given I open the site "sap.m/CarouselWithControls"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

@@ -2,25 +2,22 @@
 @smoke
 Feature: Sample sap.m/GenericTileLineMode
 
-	Scenario: sap.m/GenericTileLineMode opens and shows its controls
+	Scenario: sap.m/GenericTileLineMode shows its controls and reacts
 		Given I open the site "sap.m/GenericTileLineMode"
 		Then I should see the button "Manage Assets 500 Ascending Critical Cannot load tile"
 		And I expect that the button "Manage Invoices Payment Open 1k Descending Warning" is "disabled"
 		And I should see the button "Business Decisions Approval Needed Loading Link Tile"
-		And no errors occurred
-
-	Scenario: sap.m/GenericTileLineMode reacts to press the button 'Manage Assets 500 Ascending Critical Cannot load tile'
-		Given I open the site "sap.m/GenericTileLineMode"
 		When I press the button "Manage Assets 500 Ascending Critical Cannot load tile"
 		Then no errors occurred
 
-	Scenario: sap.m/GenericTileLineMode reacts to press the 1. combobox
+	Scenario: sap.m/GenericTileLineMode: select 'Actions' in the 1. combobox
 		Given I open the site "sap.m/GenericTileLineMode"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
+		When I select "Actions" in the 1. combobox
+		Then the value of the 1. combobox is "Actions"
+		And no errors occurred
 
-	Scenario: sap.m/GenericTileLineMode reacts to press the 1. switch
+	Scenario: sap.m/GenericTileLineMode: press the 1. switch
 		Given I open the site "sap.m/GenericTileLineMode"
 		When I press the 1. switch
-		Then no errors occurred
+		Then I expect that the 1. switch is "on"
+		And no errors occurred

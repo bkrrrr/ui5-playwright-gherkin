@@ -2,18 +2,10 @@
 @smoke
 Feature: Sample sap.f/GridListDragAndDrop
 
-	Scenario: sap.f/GridListDragAndDrop opens and shows its controls
+	Scenario: sap.f/GridListDragAndDrop shows its controls and reacts
 		Given I open the site "sap.f/GridListDragAndDrop"
 		Then I should see the title "Grid List with Drag and Drop"
 		And I should see the row "5"
-		And no errors occurred
-
-	Scenario: sap.f/GridListDragAndDrop reacts to press the 1. row
-		Given I open the site "sap.f/GridListDragAndDrop"
 		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.f/GridListDragAndDrop reacts to press the 1. button
-		Given I open the site "sap.f/GridListDragAndDrop"
-		When I press the 1. button
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.m/ComboBoxGrouping
 
-	Scenario: sap.m/ComboBoxGrouping opens and shows its controls
+	Scenario: sap.m/ComboBoxGrouping shows its controls and reacts
 		Given I open the site "sap.m/ComboBoxGrouping"
-		Then no errors occurred
-
-	Scenario: sap.m/ComboBoxGrouping reacts to press the 1. combobox
-		Given I open the site "sap.m/ComboBoxGrouping"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
+		When I select "Laser Professional Eco" in the 1. combobox
+		Then the value of the 1. combobox is "Laser Professional Eco"
+		And no errors occurred

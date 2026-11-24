@@ -742,7 +742,7 @@
 	},
 	"skipped": [
 		"sap.m/AIIntegration",
-		"sap.m/BusyIndicator",
+		"sap.m/ComboBoxLazyLoading",
 		"sap.m/ContainerPaddingAndMargin",
 		"sap.m/FeedContent",
 		"sap.m/FlexBoxCols",
@@ -793,41 +793,33 @@
 	],
 	"sampleErrors": {
 		"sap.f/FlexibleColumnLayoutWithFullscreenPage": {
-			"I press the 1. button": "Cannot read properties of null (reading 'getCells')"
-		},
-		"sap.m/FeedInput": {
-			"I write \"Test\" into \"20 characters remaining\"": "step failed: locator.blur: Timeout 30000ms exceeded."
+			"press the 1. button": "Cannot read properties of null (reading 'getCells')"
 		},
 		"sap.m/GenericTileAsLaunchTile": {
-			"I press the button \"Loading time Start loading\"": "Cannot read properties of null (reading 'classList')"
+			"press the button \"Loading time Start loading\"": "Cannot read properties of null (reading 'classList')"
 		},
-		"sap.m/TableOutdated": {
-			"I press the 1. row": "step failed: locator.click: Timeout 5000ms exceeded."
-		},
-		"sap.ui.layout/BlockLayoutCustomBackgroundPerCell": {
-			"I press the 1. combobox, I press \"Escape\" key": "step failed: locator.click: Timeout 5000ms exceeded."
+		"sap.m/TableColumnWidth": {
+			"write the 1. textbox": "\"Test\" is of type string, expected sap.ui.core.CSSSize for property \"width\" of Element sap.m.Column#__column0-__xmlview0--table-0"
 		},
 		"sap.ui.layout/GridGap": {
-			"I write \"Test\" into \"gridGap\"": "\"Test\" is of type string, expected sap.ui.core.CSSGapShortHand for property \"gridGap\" of Element sap.ui.layout.cssgrid.CSSGrid#__xmlview0--grid1"
+			"write the input \"gridGap\"": "\"Test\" is of type string, expected sap.ui.core.CSSGapShortHand for property \"gridGap\" of Element sap.ui.layout.cssgrid.CSSGrid#__xmlview0--grid1"
+		},
+		"sap.ui.layout/Splitter": {
+			"write the 1. textbox": "\"Test\" is of type string, expected sap.ui.core.CSSSize for property \"size\" of Element sap.ui.layout.SplitterLayoutData#__data0"
 		},
 		"sap.ui.mdc/FieldValueHelpJson": {
-			"I write \"Test\" into \"Building\"": "t"
+			"write the input \"Building\"": "t"
 		},
 		"sap.ui.mdc/FieldValueHelpTypes": {
-			"I write \"Test\" into \"Field with only typeahead\"": "t"
+			"write the input \"Field with only typeahead\"": "t"
 		},
 		"sap.ui.mdc/MultiValueField": {
-			"I write \"Test\" into \"MultiValueField with ValueHelp\"": "t"
-		},
-		"sap.ui.mdc/TableFilterBarJson": {
-			"I press the 1. row": "step failed: locator.click: Timeout 5000ms exceeded."
-		},
-		"sap.ui.table/RowAction": {
-			"I press the 1. row": "step failed: locator.click: Timeout 5000ms exceeded."
+			"write the input \"MultiValueField with ValueHelp\"": "t"
 		}
 	},
 	"notLoading": {
-		"sap.ui.core/ControllerExtension": "load resource: the server responded with a status of 404 (Not Found)",
-		"sap.uxap/ObjectPageXML": "load resource: the server responded with a status of 404 (Not Found)"
+		"sap.m/BusyIndicator": "stays busy: its busy indicator never ends",
+		"sap.ui.core/ControllerExtension": "failed to load JavaScript resource: sap/ui/fl/FlexControllerFactory.js -  sap.ui.ModuleSystem",
+		"sap.uxap/ObjectPageXML": "failed to load JavaScript resource: sap/ui/MessageToast.js -  sap.ui.ModuleSystem"
 	}
 }

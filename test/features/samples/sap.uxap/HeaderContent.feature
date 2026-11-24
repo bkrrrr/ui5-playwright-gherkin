@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.uxap/HeaderContent
 
-	Scenario: sap.uxap/HeaderContent opens and shows its controls
+	Scenario: sap.uxap/HeaderContent shows its controls and reacts
 		Given I open the site "sap.uxap/HeaderContent"
 		Then I should see the button "nurse" at the "page header"
 		And I should see the button "2 Items" at the "page header"
-		And no errors occurred
-
-	Scenario: sap.uxap/HeaderContent reacts to press the button 'nurse' at the 'page header'
-		Given I open the site "sap.uxap/HeaderContent"
 		When I press the button "nurse" at the "page header"
 		Then no errors occurred

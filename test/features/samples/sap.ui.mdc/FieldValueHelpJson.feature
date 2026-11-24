@@ -2,15 +2,14 @@
 @smoke
 Feature: Sample sap.ui.mdc/FieldValueHelpJson
 
-	Scenario: sap.ui.mdc/FieldValueHelpJson opens and shows its controls
+	Scenario: sap.ui.mdc/FieldValueHelpJson shows its controls and reacts
 		Given I open the site "sap.ui.mdc/FieldValueHelpJson"
 		Then I should see the title "Office Location"
 		And I should see the input "Building"
 		And I should see the button "Show Value Help"
 		And I expect that the input "ID" is "read only"
-		And no errors occurred
-
-	Scenario: sap.ui.mdc/FieldValueHelpJson reacts to press the button 'Show Value Help'
-		Given I open the site "sap.ui.mdc/FieldValueHelpJson"
 		When I press the button "Show Value Help"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

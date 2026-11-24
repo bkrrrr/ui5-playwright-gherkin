@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/ObjectHeaderActiveAttributes
 
-	Scenario: sap.m/ObjectHeaderActiveAttributes opens and shows its controls
+	Scenario: sap.m/ObjectHeaderActiveAttributes shows its controls
 		Given I open the site "sap.m/ObjectHeaderActiveAttributes"
 		Then I should see the title "Notebook Basic 15"
 		And I should see the link "Provide feedback"

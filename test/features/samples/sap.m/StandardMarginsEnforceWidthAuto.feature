@@ -2,14 +2,11 @@
 @smoke
 Feature: Sample sap.m/StandardMarginsEnforceWidthAuto
 
-	Scenario: sap.m/StandardMarginsEnforceWidthAuto opens and shows its controls
+	Scenario: sap.m/StandardMarginsEnforceWidthAuto shows its controls and reacts
 		Given I open the site "sap.m/StandardMarginsEnforceWidthAuto"
 		Then I should see the tab "Info"
 		And I should see the tab "Attachments"
 		And I should see the title "A Form"
+		When I press the tab "Attachments"
+		Then I expect that the tab "Attachments" is "selected"
 		And no errors occurred
-
-	Scenario: sap.m/StandardMarginsEnforceWidthAuto reacts to press the tab 'Info'
-		Given I open the site "sap.m/StandardMarginsEnforceWidthAuto"
-		When I press the tab "Info"
-		Then no errors occurred

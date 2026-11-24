@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.m/TableAlternateRowColors
 
-	Scenario: sap.m/TableAlternateRowColors opens and shows its controls
+	Scenario: sap.m/TableAlternateRowColors shows its controls and reacts
 		Given I open the site "sap.m/TableAlternateRowColors"
 		Then I should see the title "Products"
 		And I should see the row "HT-2001"
-		And no errors occurred
-
-	Scenario: sap.m/TableAlternateRowColors reacts to press the 1. row
-		Given I open the site "sap.m/TableAlternateRowColors"
 		When I press the 1. row
 		Then no errors occurred

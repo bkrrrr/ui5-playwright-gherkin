@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.ui.core/BusyIndicator
 
-	Scenario: sap.ui.core/BusyIndicator opens and shows its controls
+	Scenario: sap.ui.core/BusyIndicator shows its controls and reacts
 		Given I open the site "sap.ui.core/BusyIndicator"
 		Then I should see the title "Open BusyIndicator for four seconds (zero delay)"
-		And no errors occurred
-
-	Scenario: sap.ui.core/BusyIndicator reacts to press the 1. button
-		Given I open the site "sap.ui.core/BusyIndicator"
 		When I press the 1. button
 		Then no errors occurred

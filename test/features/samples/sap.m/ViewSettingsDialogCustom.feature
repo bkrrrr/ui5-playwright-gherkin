@@ -2,12 +2,11 @@
 @smoke
 Feature: Sample sap.m/ViewSettingsDialogCustom
 
-	Scenario: sap.m/ViewSettingsDialogCustom opens and shows its controls
+	Scenario: sap.m/ViewSettingsDialogCustom shows its controls and reacts
 		Given I open the site "sap.m/ViewSettingsDialogCustom"
 		Then I should see the button "Open with Custom Filter"
-		And no errors occurred
-
-	Scenario: sap.m/ViewSettingsDialogCustom reacts to press the button 'Open with Custom Filter'
-		Given I open the site "sap.m/ViewSettingsDialogCustom"
 		When I press the button "Open with Custom Filter"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

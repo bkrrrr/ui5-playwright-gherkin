@@ -2,19 +2,18 @@
 @smoke
 Feature: Sample sap.m/LinkSubtle
 
-	Scenario: sap.m/LinkSubtle opens and shows its controls
+	Scenario: sap.m/LinkSubtle shows its controls and reacts
 		Given I open the site "sap.m/LinkSubtle"
 		Then I should see the title "Products"
 		And I should see the link "Id Object Identifier HT-2001"
 		And I should see the row "HT-2001"
+		When I press the link "Id Object Identifier HT-2001"
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
 		And no errors occurred
 
-	Scenario: sap.m/LinkSubtle reacts to press the link 'Id Object Identifier HT-2001'
-		Given I open the site "sap.m/LinkSubtle"
-		When I press the link "Id Object Identifier HT-2001"
-		Then no errors occurred
-
-	Scenario: sap.m/LinkSubtle reacts to press the 1. row
+	Scenario: sap.m/LinkSubtle: press the 1. row
 		Given I open the site "sap.m/LinkSubtle"
 		When I press the 1. row
 		Then no errors occurred

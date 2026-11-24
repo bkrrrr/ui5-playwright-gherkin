@@ -2,25 +2,23 @@
 @smoke
 Feature: Sample sap.m/TokenizerBasic
 
-	Scenario: sap.m/TokenizerBasic opens and shows its controls
+	Scenario: sap.m/TokenizerBasic shows its controls and reacts
 		Given I open the site "sap.m/TokenizerBasic"
 		Then I should see the input "Insert token text"
 		And I should see the button "Add Token"
 		And I should see the checkbox "Editable"
 		And I should see the row "First token"
+		When I write "Test" into the input "Insert token text"
+		Then the value of the input "Insert token text" is "Test"
 		And no errors occurred
 
-	Scenario: sap.m/TokenizerBasic reacts to write 'Test' into 'Insert token text'
-		Given I open the site "sap.m/TokenizerBasic"
-		When I write "Test" into "Insert token text"
-		Then no errors occurred
-
-	Scenario: sap.m/TokenizerBasic reacts to press the button 'Add Token'
+	Scenario: sap.m/TokenizerBasic: press the button 'Add Token'
 		Given I open the site "sap.m/TokenizerBasic"
 		When I press the button "Add Token"
 		Then no errors occurred
 
-	Scenario: sap.m/TokenizerBasic reacts to press the 1. row
+	Scenario: sap.m/TokenizerBasic: press the checkbox 'Editable'
 		Given I open the site "sap.m/TokenizerBasic"
-		When I press the 1. row
-		Then no errors occurred
+		When I press the checkbox "Editable"
+		Then I expect that the checkbox "Editable" is "unchecked"
+		And no errors occurred

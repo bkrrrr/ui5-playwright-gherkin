@@ -2,15 +2,11 @@
 @smoke
 Feature: Sample sap.m/ToggleButton
 
-	Scenario: sap.m/ToggleButton opens and shows its controls
+	Scenario: sap.m/ToggleButton shows its controls and reacts
 		Given I open the site "sap.m/ToggleButton"
 		Then I should see the title "Title" at the "page header"
 		And I should see the button "edit" at the "page header"
 		And I expect that the button "home" at the "page header" is "disabled"
 		And I expect that the button "Disabled" is "disabled"
-		And no errors occurred
-
-	Scenario: sap.m/ToggleButton reacts to press the button 'edit' at the 'page header'
-		Given I open the site "sap.m/ToggleButton"
 		When I press the button "edit" at the "page header"
 		Then no errors occurred

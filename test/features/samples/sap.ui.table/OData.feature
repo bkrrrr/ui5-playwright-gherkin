@@ -2,19 +2,15 @@
 @smoke
 Feature: Sample sap.ui.table/OData
 
-	Scenario: sap.ui.table/OData opens and shows its controls
+	Scenario: sap.ui.table/OData shows its controls and reacts
 		Given I open the site "sap.ui.table/OData"
 		Then I should see the title "Products"
 		And I should see the button "Reinitialize Model"
 		And I should see the button "Show information"
-		And no errors occurred
-
-	Scenario: sap.ui.table/OData reacts to press the button 'Reinitialize Model'
-		Given I open the site "sap.ui.table/OData"
 		When I press the button "Reinitialize Model"
 		Then no errors occurred
 
-	Scenario: sap.ui.table/OData reacts to press the 1. row
+	Scenario: sap.ui.table/OData: press the 1. row
 		Given I open the site "sap.ui.table/OData"
 		When I press the 1. row
 		Then no errors occurred

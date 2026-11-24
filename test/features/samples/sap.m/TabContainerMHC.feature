@@ -2,25 +2,22 @@
 @smoke
 Feature: Sample sap.m/TabContainerMHC
 
-	Scenario: sap.m/TabContainerMHC opens and shows its controls
+	Scenario: sap.m/TabContainerMHC shows its controls and reacts
 		Given I open the site "sap.m/TabContainerMHC"
 		Then I should see the title "Product List" at the "page header"
 		And I should see the button "Add"
 		And I should see the checkbox "Select All"
 		And I should see the row "Notebook Basic 15"
-		And no errors occurred
-
-	Scenario: sap.m/TabContainerMHC reacts to press the button 'Add'
-		Given I open the site "sap.m/TabContainerMHC"
 		When I press the button "Add"
 		Then no errors occurred
 
-	Scenario: sap.m/TabContainerMHC reacts to press the 1. row
+	Scenario: sap.m/TabContainerMHC: press the checkbox 'Select All'
+		Given I open the site "sap.m/TabContainerMHC"
+		When I press the checkbox "Select All"
+		Then I expect that the checkbox "Select All" is "checked"
+		And no errors occurred
+
+	Scenario: sap.m/TabContainerMHC: press the 1. row
 		Given I open the site "sap.m/TabContainerMHC"
 		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.m/TabContainerMHC reacts to press the 1. checkbox
-		Given I open the site "sap.m/TabContainerMHC"
-		When I press the 1. checkbox
 		Then no errors occurred

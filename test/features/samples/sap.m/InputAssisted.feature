@@ -2,18 +2,18 @@
 @smoke
 Feature: Sample sap.m/InputAssisted
 
-	Scenario: sap.m/InputAssisted opens and shows its controls
+	Scenario: sap.m/InputAssisted shows its controls and reacts
 		Given I open the site "sap.m/InputAssisted"
 		Then I should see the input "Product"
 		And I should see the input "No typeahead"
+		When I write "Test" into the input "Product"
+		Then the value of the input "Product" is "Test"
 		And no errors occurred
 
-	Scenario: sap.m/InputAssisted reacts to write 'Test' into 'Product'
-		Given I open the site "sap.m/InputAssisted"
-		When I write "Test" into "Product"
-		Then no errors occurred
-
-	Scenario: sap.m/InputAssisted reacts to press the 1. button
+	Scenario: sap.m/InputAssisted: press the 1. button
 		Given I open the site "sap.m/InputAssisted"
 		When I press the 1. button
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

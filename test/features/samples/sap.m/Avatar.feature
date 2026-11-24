@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.m/Avatar
 
-	Scenario: sap.m/Avatar opens and shows its controls
+	Scenario: sap.m/Avatar shows its controls and reacts
 		Given I open the site "sap.m/Avatar"
 		Then I should see the button "Avatar ABC"
-		And no errors occurred
-
-	Scenario: sap.m/Avatar reacts to press the button 'Avatar ABC'
-		Given I open the site "sap.m/Avatar"
 		When I press the button "Avatar ABC"
 		Then no errors occurred

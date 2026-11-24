@@ -2,21 +2,14 @@
 @smoke
 Feature: Sample sap.ui.mdc/FieldValueHelpTypes
 
-	Scenario: sap.ui.mdc/FieldValueHelpTypes opens and shows its controls
+	Scenario: sap.ui.mdc/FieldValueHelpTypes shows its controls and reacts
 		Given I open the site "sap.ui.mdc/FieldValueHelpTypes"
 		Then I should see the title "Fields with ValueHelp"
 		And I should see the input "Field with only typeahead"
 		And I should see the input "Field with typeahead and dropdown"
 		And I should see the input "Field with only dialog (no typeahead)"
-		And no errors occurred
-
-	Scenario: sap.ui.mdc/FieldValueHelpTypes reacts to press the 1. combobox
-		Given I open the site "sap.ui.mdc/FieldValueHelpTypes"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
-
-	Scenario: sap.ui.mdc/FieldValueHelpTypes reacts to press the 1. button
-		Given I open the site "sap.ui.mdc/FieldValueHelpTypes"
 		When I press the 1. button
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

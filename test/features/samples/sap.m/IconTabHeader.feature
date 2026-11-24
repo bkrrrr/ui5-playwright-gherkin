@@ -2,13 +2,10 @@
 @smoke
 Feature: Sample sap.m/IconTabHeader
 
-	Scenario: sap.m/IconTabHeader opens and shows its controls
+	Scenario: sap.m/IconTabHeader shows its controls and reacts
 		Given I open the site "sap.m/IconTabHeader"
 		Then I should see the tab "Info"
 		And I should see the tab "Attachments (3)"
+		When I press the tab "Attachments (3)"
+		Then I expect that the tab "Attachments (3)" is "selected"
 		And no errors occurred
-
-	Scenario: sap.m/IconTabHeader reacts to press the tab 'Info'
-		Given I open the site "sap.m/IconTabHeader"
-		When I press the tab "Info"
-		Then no errors occurred

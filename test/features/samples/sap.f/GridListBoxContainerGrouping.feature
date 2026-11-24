@@ -2,27 +2,23 @@
 @smoke
 Feature: Sample sap.f/GridListBoxContainerGrouping
 
-	Scenario: sap.f/GridListBoxContainerGrouping opens and shows its controls
+	Scenario: sap.f/GridListBoxContainerGrouping shows its controls and reacts
 		Given I open the site "sap.f/GridListBoxContainerGrouping"
 		Then I should see the slider "Slider Handle"
 		And I should see the title "GridList with GridBoxLayout"
 		And I should see the input "Search"
 		And I should see the row "Group A"
+		When I press the slider "Slider Handle"
+		And I press "ArrowRight" key
+		Then no errors occurred
+
+	Scenario: sap.f/GridListBoxContainerGrouping: write 'Test' into the input 'Search'
+		Given I open the site "sap.f/GridListBoxContainerGrouping"
+		When I write "Test" into the input "Search"
+		Then the value of the input "Search" is "Test"
 		And no errors occurred
 
-	Scenario: sap.f/GridListBoxContainerGrouping reacts to press the 1. row
+	Scenario: sap.f/GridListBoxContainerGrouping: press the 1. row
 		Given I open the site "sap.f/GridListBoxContainerGrouping"
 		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.f/GridListBoxContainerGrouping reacts to press the 1. searchbox
-		Given I open the site "sap.f/GridListBoxContainerGrouping"
-		When I press the 1. searchbox
-		And I write "Test"
-		Then no errors occurred
-
-	Scenario: sap.f/GridListBoxContainerGrouping reacts to press the 1. slider
-		Given I open the site "sap.f/GridListBoxContainerGrouping"
-		When I press the 1. slider
-		And I press "ArrowRight" key
 		Then no errors occurred

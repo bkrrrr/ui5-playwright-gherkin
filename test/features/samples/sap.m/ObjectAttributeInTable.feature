@@ -2,18 +2,14 @@
 @smoke
 Feature: Sample sap.m/ObjectAttributeInTable
 
-	Scenario: sap.m/ObjectAttributeInTable opens and shows its controls
+	Scenario: sap.m/ObjectAttributeInTable shows its controls and reacts
 		Given I open the site "sap.m/ObjectAttributeInTable"
 		Then I should see the link "DelBont Industries"
 		And I should see the row "Power Projector 4713"
-		And no errors occurred
-
-	Scenario: sap.m/ObjectAttributeInTable reacts to press the link 'DelBont Industries'
-		Given I open the site "sap.m/ObjectAttributeInTable"
 		When I press the link "DelBont Industries"
 		Then no errors occurred
 
-	Scenario: sap.m/ObjectAttributeInTable reacts to press the 1. row
+	Scenario: sap.m/ObjectAttributeInTable: press the 1. row
 		Given I open the site "sap.m/ObjectAttributeInTable"
 		When I press the 1. row
 		Then no errors occurred

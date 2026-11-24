@@ -2,24 +2,22 @@
 @smoke
 Feature: Sample sap.f/SidePanelResizable
 
-	Scenario: sap.f/SidePanelResizable opens and shows its controls
+	Scenario: sap.f/SidePanelResizable shows its controls and reacts
 		Given I open the site "sap.f/SidePanelResizable"
 		Then I should see the button "Button 1"
 		And I should see the button "Button 2"
 		And I should see the button "Expand/Collapse"
-		And no errors occurred
-
-	Scenario: sap.f/SidePanelResizable reacts to press the button 'Button 1'
-		Given I open the site "sap.f/SidePanelResizable"
 		When I press the button "Button 1"
 		Then no errors occurred
 
-	Scenario: sap.f/SidePanelResizable reacts to press the 1. row
+	Scenario: sap.f/SidePanelResizable: press the 1. row
 		Given I open the site "sap.f/SidePanelResizable"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred
 
-	Scenario: sap.f/SidePanelResizable reacts to press the 1. switch
+	Scenario: sap.f/SidePanelResizable: press the 1. switch
 		Given I open the site "sap.f/SidePanelResizable"
 		When I press the 1. switch
-		Then no errors occurred
+		Then I expect that the 1. switch is "on"
+		And no errors occurred

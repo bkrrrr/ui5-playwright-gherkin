@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.uxap/ObjectPageSelectedSection
 
-	Scenario: sap.uxap/ObjectPageSelectedSection opens and shows its controls
+	Scenario: sap.uxap/ObjectPageSelectedSection shows its controls and reacts
 		Given I open the site "sap.uxap/ObjectPageSelectedSection"
 		Then I should see the title "Denise Smith" at the "page header"
 		And I should see the button "Edit" at the "page header"
@@ -11,19 +11,16 @@ Feature: Sample sap.uxap/ObjectPageSelectedSection
 		And I should see the link "DeniseSmith@sap.com" at the "page header"
 		And I should see the tab "2014 Goals Plan"
 		And I should see the tab "Personal"
-		And no errors occurred
-
-	Scenario: sap.uxap/ObjectPageSelectedSection reacts to press the button 'Edit' at the 'page header'
-		Given I open the site "sap.uxap/ObjectPageSelectedSection"
 		When I press the button "Edit" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageSelectedSection reacts to press the link 'DeniseSmith@sap.com' at the 'page header'
+	Scenario: sap.uxap/ObjectPageSelectedSection: press the link 'DeniseSmith@sap.com' at the 'page header'
 		Given I open the site "sap.uxap/ObjectPageSelectedSection"
 		When I press the link "DeniseSmith@sap.com" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageSelectedSection reacts to press the tab '2014 Goals Plan'
+	Scenario: sap.uxap/ObjectPageSelectedSection: press the tab '2014 Goals Plan'
 		Given I open the site "sap.uxap/ObjectPageSelectedSection"
 		When I press the tab "2014 Goals Plan"
-		Then no errors occurred
+		Then I expect that the tab "2014 Goals Plan" is "selected"
+		And no errors occurred

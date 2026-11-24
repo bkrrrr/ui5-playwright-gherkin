@@ -2,14 +2,10 @@
 @smoke
 Feature: Sample sap.ui.unified/CalendarCalendarType
 
-	Scenario: sap.ui.unified/CalendarCalendarType opens and shows its controls
+	Scenario: sap.ui.unified/CalendarCalendarType shows its controls and reacts
 		Given I open the site "sap.ui.unified/CalendarCalendarType"
 		Then I should see the button "Previous Month"
 		And I should see the button "Year 1448 AH, 2026"
 		And I should see the button "Next Month"
-		And no errors occurred
-
-	Scenario: sap.ui.unified/CalendarCalendarType reacts to press the button 'Previous Month'
-		Given I open the site "sap.ui.unified/CalendarCalendarType"
 		When I press the button "Previous Month"
 		Then no errors occurred

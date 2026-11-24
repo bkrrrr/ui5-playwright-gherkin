@@ -2,21 +2,18 @@
 @smoke
 Feature: Sample sap.m/SinglePlanningCalendarWithZoomInZoomOut
 
-	Scenario: sap.m/SinglePlanningCalendarWithZoomInZoomOut opens and shows its controls
+	Scenario: sap.m/SinglePlanningCalendarWithZoomInZoomOut shows its controls and reacts
 		Given I open the site "sap.m/SinglePlanningCalendarWithZoomInZoomOut"
 		Then I should see the title "My Calendar"
 		And I should see the button "Full Day"
 		And I should see the button "legend"
 		And I should see the button "Zoom In"
 		And I should see the row "Day"
-		And no errors occurred
-
-	Scenario: sap.m/SinglePlanningCalendarWithZoomInZoomOut reacts to press the button 'Full Day'
-		Given I open the site "sap.m/SinglePlanningCalendarWithZoomInZoomOut"
 		When I press the button "Full Day"
 		Then no errors occurred
 
-	Scenario: sap.m/SinglePlanningCalendarWithZoomInZoomOut reacts to press the 1. row
+	Scenario: sap.m/SinglePlanningCalendarWithZoomInZoomOut: press the 1. row
 		Given I open the site "sap.m/SinglePlanningCalendarWithZoomInZoomOut"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

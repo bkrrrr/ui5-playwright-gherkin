@@ -2,14 +2,10 @@
 @smoke
 Feature: Sample sap.m/VariantManagement
 
-	Scenario: sap.m/VariantManagement opens and shows its controls
+	Scenario: sap.m/VariantManagement shows its controls and reacts
 		Given I open the site "sap.m/VariantManagement"
 		Then I should see the title "Custom Toolbar with a header text"
 		And I should see the button "Toggle Modify View"
 		And I should see the button "View Entry2" at the "page header"
-		And no errors occurred
-
-	Scenario: sap.m/VariantManagement reacts to press the button 'Toggle Modify View'
-		Given I open the site "sap.m/VariantManagement"
 		When I press the button "Toggle Modify View"
 		Then no errors occurred

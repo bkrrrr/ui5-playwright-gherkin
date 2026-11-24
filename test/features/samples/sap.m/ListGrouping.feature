@@ -2,19 +2,15 @@
 @smoke
 Feature: Sample sap.m/ListGrouping
 
-	Scenario: sap.m/ListGrouping opens and shows its controls
+	Scenario: sap.m/ListGrouping shows its controls and reacts
 		Given I open the site "sap.m/ListGrouping"
 		Then I should see the title "Products"
 		And I should see the button "Enable / Disable Custom Context Menu"
 		And I should see the row "Alpha Printers"
-		And no errors occurred
-
-	Scenario: sap.m/ListGrouping reacts to press the button 'Enable / Disable Custom Context Menu'
-		Given I open the site "sap.m/ListGrouping"
 		When I press the button "Enable / Disable Custom Context Menu"
 		Then no errors occurred
 
-	Scenario: sap.m/ListGrouping reacts to press the 1. row
+	Scenario: sap.m/ListGrouping: press the 1. row
 		Given I open the site "sap.m/ListGrouping"
 		When I press the 1. row
 		Then no errors occurred

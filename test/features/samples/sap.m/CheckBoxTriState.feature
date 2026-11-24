@@ -2,12 +2,9 @@
 @smoke
 Feature: Sample sap.m/CheckBoxTriState
 
-	Scenario: sap.m/CheckBoxTriState opens and shows its controls
+	Scenario: sap.m/CheckBoxTriState shows its controls and reacts
 		Given I open the site "sap.m/CheckBoxTriState"
 		Then I should see the checkbox "select / deselect all"
+		When I press the checkbox "select / deselect all"
+		Then I expect that the checkbox "select / deselect all" is "checked"
 		And no errors occurred
-
-	Scenario: sap.m/CheckBoxTriState reacts to press the 1. checkbox
-		Given I open the site "sap.m/CheckBoxTriState"
-		When I press the 1. checkbox
-		Then no errors occurred

@@ -2,13 +2,10 @@
 @smoke
 Feature: Sample sap.m/DateTimePickerValueState
 
-	Scenario: sap.m/DateTimePickerValueState opens and shows its controls
+	Scenario: sap.m/DateTimePickerValueState shows its controls and reacts
 		Given I open the site "sap.m/DateTimePickerValueState"
 		Then I should see the input "DateTimePicker with valueState None"
 		And I should see the input "DateTimePicker with valueState Information"
+		When I write "Test" into the input "DateTimePicker with valueState None"
+		Then the value of the input "DateTimePicker with valueState None" is "Test"
 		And no errors occurred
-
-	Scenario: sap.m/DateTimePickerValueState reacts to write 'Test' into 'DateTimePicker with valueState None'
-		Given I open the site "sap.m/DateTimePickerValueState"
-		When I write "Test" into "DateTimePicker with valueState None"
-		Then no errors occurred

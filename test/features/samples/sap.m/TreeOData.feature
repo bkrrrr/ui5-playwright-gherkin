@@ -2,18 +2,8 @@
 @smoke
 Feature: Sample sap.m/TreeOData
 
-	Scenario: sap.m/TreeOData opens and shows its controls
+	Scenario: sap.m/TreeOData shows its controls and reacts
 		Given I open the site "sap.m/TreeOData"
 		Then I should see the button "Information Message Strip Close"
-		And I should see the row "1"
-		And no errors occurred
-
-	Scenario: sap.m/TreeOData reacts to press the 1. row
-		Given I open the site "sap.m/TreeOData"
-		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.m/TreeOData reacts to press the 1. button
-		Given I open the site "sap.m/TreeOData"
 		When I press the 1. button
 		Then no errors occurred

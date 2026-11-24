@@ -2,11 +2,8 @@
 @smoke
 Feature: Sample sap.m/Switch
 
-	Scenario: sap.m/Switch opens and shows its controls
-		Given I open the site "sap.m/Switch"
-		Then no errors occurred
-
-	Scenario: sap.m/Switch reacts to press the 1. switch
+	Scenario: sap.m/Switch shows its controls and reacts
 		Given I open the site "sap.m/Switch"
 		When I press the 1. switch
-		Then no errors occurred
+		Then I expect that the 1. switch is "off"
+		And no errors occurred

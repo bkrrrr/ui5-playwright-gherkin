@@ -2,24 +2,22 @@
 @smoke
 Feature: Sample sap.m/ListSelection
 
-	Scenario: sap.m/ListSelection opens and shows its controls
+	Scenario: sap.m/ListSelection shows its controls and reacts
 		Given I open the site "sap.m/ListSelection"
 		Then I should see the title "Products"
 		And I should see the row "Notebook Basic 15"
+		When I press the 1. row
+		Then I expect that the 1. row is "selected"
 		And no errors occurred
 
-	Scenario: sap.m/ListSelection reacts to press the 1. row
+	Scenario: sap.m/ListSelection: select 'No Selection' in the 1. combobox
 		Given I open the site "sap.m/ListSelection"
-		When I press the 1. row
-		Then no errors occurred
+		When I select "No Selection" in the 1. combobox
+		Then the value of the 1. combobox is "No Selection"
+		And no errors occurred
 
-	Scenario: sap.m/ListSelection reacts to press the 1. combobox
-		Given I open the site "sap.m/ListSelection"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
-
-	Scenario: sap.m/ListSelection reacts to press the 1. checkbox
+	Scenario: sap.m/ListSelection: press the 1. checkbox
 		Given I open the site "sap.m/ListSelection"
 		When I press the 1. checkbox
-		Then no errors occurred
+		Then I expect that the 1. checkbox is "checked"
+		And no errors occurred

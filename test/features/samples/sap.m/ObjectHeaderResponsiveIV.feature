@@ -2,24 +2,29 @@
 @smoke
 Feature: Sample sap.m/ObjectHeaderResponsiveIV
 
-	Scenario: sap.m/ObjectHeaderResponsiveIV opens and shows its controls
+	Scenario: sap.m/ObjectHeaderResponsiveIV shows its controls and reacts
 		Given I open the site "sap.m/ObjectHeaderResponsiveIV"
 		Then I should see the title "Notebook Basic 19FlaggedFavorite Related Options"
 		And I should see the link "Notebook Basic 19"
 		And I should see the button "Related Options"
+		When I press the link "Notebook Basic 19"
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
 		And no errors occurred
 
-	Scenario: sap.m/ObjectHeaderResponsiveIV reacts to press the link 'Notebook Basic 19'
-		Given I open the site "sap.m/ObjectHeaderResponsiveIV"
-		When I press the link "Notebook Basic 19"
-		Then no errors occurred
-
-	Scenario: sap.m/ObjectHeaderResponsiveIV reacts to press the button 'Related Options'
+	Scenario: sap.m/ObjectHeaderResponsiveIV: press the button 'Related Options'
 		Given I open the site "sap.m/ObjectHeaderResponsiveIV"
 		When I press the button "Related Options"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred
 
-	Scenario: sap.m/ObjectHeaderResponsiveIV reacts to press the 1. tab
+	Scenario: sap.m/ObjectHeaderResponsiveIV: press the 1. tab
 		Given I open the site "sap.m/ObjectHeaderResponsiveIV"
 		When I press the 1. tab
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

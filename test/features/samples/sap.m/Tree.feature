@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.m/Tree
 
-	Scenario: sap.m/Tree opens and shows its controls
+	Scenario: sap.m/Tree shows its controls and reacts
 		Given I open the site "sap.m/Tree"
 		Then I should see the row "Node1"
-		And no errors occurred
-
-	Scenario: sap.m/Tree reacts to press the 1. row
-		Given I open the site "sap.m/Tree"
 		When I press the 1. row
 		Then no errors occurred

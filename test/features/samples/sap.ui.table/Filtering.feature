@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.ui.table/Filtering
 
-	Scenario: sap.ui.table/Filtering opens and shows its controls
+	Scenario: sap.ui.table/Filtering shows its controls and reacts
 		Given I open the site "sap.ui.table/Filtering"
 		Then I should see the title "Products"
 		And I should see the button "Show available products only"
@@ -10,20 +10,16 @@ Feature: Sample sap.ui.table/Filtering
 		And I should see the button "Clear all filters"
 		And I should see the input "Filter"
 		And I should see the row "Notebook Basic 15"
-		And no errors occurred
-
-	Scenario: sap.ui.table/Filtering reacts to press the button 'Show available products only'
-		Given I open the site "sap.ui.table/Filtering"
 		When I press the button "Show available products only"
 		Then no errors occurred
 
-	Scenario: sap.ui.table/Filtering reacts to press the 1. row
+	Scenario: sap.ui.table/Filtering: write 'Test' into the input 'Filter'
+		Given I open the site "sap.ui.table/Filtering"
+		When I write "Test" into the input "Filter"
+		Then the value of the input "Filter" is "Test"
+		And no errors occurred
+
+	Scenario: sap.ui.table/Filtering: press the 1. row
 		Given I open the site "sap.ui.table/Filtering"
 		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.ui.table/Filtering reacts to press the 1. searchbox
-		Given I open the site "sap.ui.table/Filtering"
-		When I press the 1. searchbox
-		And I write "Test"
 		Then no errors occurred

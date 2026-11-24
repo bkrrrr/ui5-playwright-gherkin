@@ -2,27 +2,23 @@
 @smoke
 Feature: Sample sap.ui.mdc/FieldTypes
 
-	Scenario: sap.ui.mdc/FieldTypes opens and shows its controls
+	Scenario: sap.ui.mdc/FieldTypes shows its controls and reacts
 		Given I open the site "sap.ui.mdc/FieldTypes"
 		Then I should see the title "Fields"
 		And I should see the button "Edit"
 		And I should see the input "string Field"
 		And I should see the input "integer Field"
 		And I should see the input "boolean Field"
-		And no errors occurred
-
-	Scenario: sap.ui.mdc/FieldTypes reacts to press the button 'Edit'
-		Given I open the site "sap.ui.mdc/FieldTypes"
 		When I press the button "Edit"
 		Then no errors occurred
 
-	Scenario: sap.ui.mdc/FieldTypes reacts to write 'Test' into 'string Field'
+	Scenario: sap.ui.mdc/FieldTypes: write 'Test' into the input 'string Field'
 		Given I open the site "sap.ui.mdc/FieldTypes"
-		When I write "Test" into "string Field"
-		Then no errors occurred
+		When I write "Test" into the input "string Field"
+		Then the value of the input "string Field" is "Test"
+		And no errors occurred
 
-	Scenario: sap.ui.mdc/FieldTypes reacts to press the 1. combobox
+	Scenario: sap.ui.mdc/FieldTypes: select '(Not Selected)' in the input 'boolean Field'
 		Given I open the site "sap.ui.mdc/FieldTypes"
-		When I press the 1. combobox
-		And I press "Escape" key
+		When I select "(Not Selected)" in the input "boolean Field"
 		Then no errors occurred

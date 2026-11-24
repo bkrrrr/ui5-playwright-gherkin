@@ -2,19 +2,16 @@
 @smoke
 Feature: Sample sap.m/MultiInputFilteringSuggestions
 
-	Scenario: sap.m/MultiInputFilteringSuggestions opens and shows its controls
+	Scenario: sap.m/MultiInputFilteringSuggestions shows its controls and reacts
 		Given I open the site "sap.m/MultiInputFilteringSuggestions"
 		Then I should see the input "MultiInput with suggestion list items"
 		And I should see the input "MultiInput with suggestion table"
 		And I should see the link "link"
+		When I write "Test" into the input "MultiInput with suggestion list items"
+		Then the value of the input "MultiInput with suggestion list items" is "Test"
 		And no errors occurred
 
-	Scenario: sap.m/MultiInputFilteringSuggestions reacts to write 'Test' into 'MultiInput with suggestion list items'
-		Given I open the site "sap.m/MultiInputFilteringSuggestions"
-		When I write "Test" into "MultiInput with suggestion list items"
-		Then no errors occurred
-
-	Scenario: sap.m/MultiInputFilteringSuggestions reacts to press the link 'link'
+	Scenario: sap.m/MultiInputFilteringSuggestions: press the link 'link'
 		Given I open the site "sap.m/MultiInputFilteringSuggestions"
 		When I press the link "link"
 		Then no errors occurred

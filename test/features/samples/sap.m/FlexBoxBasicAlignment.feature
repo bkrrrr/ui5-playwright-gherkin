@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.m/FlexBoxBasicAlignment
 
-	Scenario: sap.m/FlexBoxBasicAlignment opens and shows its controls
+	Scenario: sap.m/FlexBoxBasicAlignment shows its controls and reacts
 		Given I open the site "sap.m/FlexBoxBasicAlignment"
 		Then I should see the title "Upper left"
-		And no errors occurred
-
-	Scenario: sap.m/FlexBoxBasicAlignment reacts to press the 1. button
-		Given I open the site "sap.m/FlexBoxBasicAlignment"
 		When I press the 1. button
 		Then no errors occurred

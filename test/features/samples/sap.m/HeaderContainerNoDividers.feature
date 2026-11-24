@@ -2,18 +2,14 @@
 @smoke
 Feature: Sample sap.m/HeaderContainerNoDividers
 
-	Scenario: sap.m/HeaderContainerNoDividers opens and shows its controls
+	Scenario: sap.m/HeaderContainerNoDividers shows its controls and reacts
 		Given I open the site "sap.m/HeaderContainerNoDividers"
 		Then I should see the button "Next"
 		And I should see the row "M"
-		And no errors occurred
-
-	Scenario: sap.m/HeaderContainerNoDividers reacts to press the button 'Next'
-		Given I open the site "sap.m/HeaderContainerNoDividers"
 		When I press the button "Next"
 		Then no errors occurred
 
-	Scenario: sap.m/HeaderContainerNoDividers reacts to press the 1. row
+	Scenario: sap.m/HeaderContainerNoDividers: press the 1. row
 		Given I open the site "sap.m/HeaderContainerNoDividers"
 		When I press the 1. row
 		Then no errors occurred

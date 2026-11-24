@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.m/IllustratedMessageEVR
 
-	Scenario: sap.m/IllustratedMessageEVR opens and shows its controls
+	Scenario: sap.m/IllustratedMessageEVR shows its controls and reacts
 		Given I open the site "sap.m/IllustratedMessageEVR"
 		Then I should see the title "You’ve not added any activities yet"
 		And I should see the button "Add Activity"
-		And no errors occurred
-
-	Scenario: sap.m/IllustratedMessageEVR reacts to press the button 'Add Activity'
-		Given I open the site "sap.m/IllustratedMessageEVR"
 		When I press the button "Add Activity"
 		Then no errors occurred

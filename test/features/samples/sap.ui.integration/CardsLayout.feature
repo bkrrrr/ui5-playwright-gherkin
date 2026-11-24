@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.ui.integration/CardsLayout
 
-	Scenario: sap.ui.integration/CardsLayout opens and shows its controls
+	Scenario: sap.ui.integration/CardsLayout shows its controls and reacts
 		Given I open the site "sap.ui.integration/CardsLayout"
 		Then I should see the button "Logo" at the "page header"
 		And I should see the button "Drone Hive " at the "page header"
@@ -13,19 +13,16 @@ Feature: Sample sap.ui.integration/CardsLayout
 		And I should see the link "Mobile: +1 202 34869-0"
 		And I should see the input "Peach Valley"
 		And I should see the row "Updated"
-		And no errors occurred
-
-	Scenario: sap.ui.integration/CardsLayout reacts to press the button 'Logo' at the 'page header'
-		Given I open the site "sap.ui.integration/CardsLayout"
 		When I press the button "Logo" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.ui.integration/CardsLayout reacts to press the tab 'Home'
+	Scenario: sap.ui.integration/CardsLayout: press the tab 'Team Distribution'
 		Given I open the site "sap.ui.integration/CardsLayout"
-		When I press the tab "Home"
-		Then no errors occurred
+		When I press the tab "Team Distribution"
+		Then I expect that the tab "Team Distribution" is "selected"
+		And no errors occurred
 
-	Scenario: sap.ui.integration/CardsLayout reacts to press the link 'Mobile: +1 202 34869-0'
+	Scenario: sap.ui.integration/CardsLayout: press the link 'Mobile: +1 202 34869-0'
 		Given I open the site "sap.ui.integration/CardsLayout"
 		When I press the link "Mobile: +1 202 34869-0"
 		Then no errors occurred

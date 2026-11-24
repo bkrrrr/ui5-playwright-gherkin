@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.uxap/ObjectPageBeforeNavigate
 
-	Scenario: sap.uxap/ObjectPageBeforeNavigate opens and shows its controls
+	Scenario: sap.uxap/ObjectPageBeforeNavigate shows its controls and reacts
 		Given I open the site "sap.uxap/ObjectPageBeforeNavigate"
 		Then I should see the title "Denise Smith" at the "page header"
 		And I should see the button "Edit" at the "page header"
@@ -11,19 +11,16 @@ Feature: Sample sap.uxap/ObjectPageBeforeNavigate
 		And I should see the link "DeniseSmith@sap.com" at the "page header"
 		And I should see the tab "2014 Goals Plan"
 		And I should see the tab "Personal"
-		And no errors occurred
-
-	Scenario: sap.uxap/ObjectPageBeforeNavigate reacts to press the button 'Edit' at the 'page header'
-		Given I open the site "sap.uxap/ObjectPageBeforeNavigate"
 		When I press the button "Edit" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageBeforeNavigate reacts to press the link 'DeniseSmith@sap.com' at the 'page header'
+	Scenario: sap.uxap/ObjectPageBeforeNavigate: press the link 'DeniseSmith@sap.com' at the 'page header'
 		Given I open the site "sap.uxap/ObjectPageBeforeNavigate"
 		When I press the link "DeniseSmith@sap.com" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageBeforeNavigate reacts to press the tab '2014 Goals Plan'
+	Scenario: sap.uxap/ObjectPageBeforeNavigate: press the tab 'Personal'
 		Given I open the site "sap.uxap/ObjectPageBeforeNavigate"
-		When I press the tab "2014 Goals Plan"
-		Then no errors occurred
+		When I press the tab "Personal"
+		Then I expect that the tab "Personal" is "selected"
+		And no errors occurred

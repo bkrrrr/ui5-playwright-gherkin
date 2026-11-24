@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.ui.mdc/FilterbarTypes
 
-	Scenario: sap.ui.mdc/FilterbarTypes opens and shows its controls
+	Scenario: sap.ui.mdc/FilterbarTypes shows its controls and reacts
 		Given I open the site "sap.ui.mdc/FilterbarTypes"
 		Then I should see the input "Name (String)" at the "page header"
 		And I should see the input "Height (Integer)" at the "page header"
@@ -12,20 +12,17 @@ Feature: Sample sap.ui.mdc/FilterbarTypes
 		And I should see the button "Pin Header" at the "page header"
 		And I should see the title "Conditions"
 		And I should see the slider "Slider Handle"
+		When I write "Test" into the input "Height (Integer)" at the "page header"
+		Then the value of the input "Height (Integer)" at the "page header" is "Test"
 		And no errors occurred
 
-	Scenario: sap.ui.mdc/FilterbarTypes reacts to write 'Test' into 'Height (Integer)'
-		Given I open the site "sap.ui.mdc/FilterbarTypes"
-		When I write "Test" into "Height (Integer)"
-		Then no errors occurred
-
-	Scenario: sap.ui.mdc/FilterbarTypes reacts to press the button 'Go' at the 'page header'
+	Scenario: sap.ui.mdc/FilterbarTypes: press the button 'Go' at the 'page header'
 		Given I open the site "sap.ui.mdc/FilterbarTypes"
 		When I press the button "Go" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.ui.mdc/FilterbarTypes reacts to press the 1. combobox
+	Scenario: sap.ui.mdc/FilterbarTypes: press the slider 'Slider Handle'
 		Given I open the site "sap.ui.mdc/FilterbarTypes"
-		When I press the 1. combobox
-		And I press "Escape" key
+		When I press the slider "Slider Handle"
+		And I press "ArrowRight" key
 		Then no errors occurred

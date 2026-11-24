@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.m/StandardListItemIcon
 
-	Scenario: sap.m/StandardListItemIcon opens and shows its controls
+	Scenario: sap.m/StandardListItemIcon shows its controls and reacts
 		Given I open the site "sap.m/StandardListItemIcon"
 		Then I should see the title "Products"
 		And I should see the row "HT-2001"
-		And no errors occurred
-
-	Scenario: sap.m/StandardListItemIcon reacts to press the 1. row
-		Given I open the site "sap.m/StandardListItemIcon"
 		When I press the 1. row
 		Then no errors occurred

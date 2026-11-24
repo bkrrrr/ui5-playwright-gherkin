@@ -2,12 +2,11 @@
 @smoke
 Feature: Sample sap.m/IllustratedMessageInDialog
 
-	Scenario: sap.m/IllustratedMessageInDialog opens and shows its controls
+	Scenario: sap.m/IllustratedMessageInDialog shows its controls and reacts
 		Given I open the site "sap.m/IllustratedMessageInDialog"
 		Then I should see the button "Open Dialog"
-		And no errors occurred
-
-	Scenario: sap.m/IllustratedMessageInDialog reacts to press the button 'Open Dialog'
-		Given I open the site "sap.m/IllustratedMessageInDialog"
 		When I press the button "Open Dialog"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

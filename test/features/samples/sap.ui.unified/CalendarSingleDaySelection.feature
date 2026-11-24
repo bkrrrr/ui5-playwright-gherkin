@@ -2,14 +2,10 @@
 @smoke
 Feature: Sample sap.ui.unified/CalendarSingleDaySelection
 
-	Scenario: sap.ui.unified/CalendarSingleDaySelection opens and shows its controls
+	Scenario: sap.ui.unified/CalendarSingleDaySelection shows its controls and reacts
 		Given I open the site "sap.ui.unified/CalendarSingleDaySelection"
 		Then I should see the button "Previous Month"
 		And I should see the button "Year 2026"
 		And I should see the button "Next Month"
-		And no errors occurred
-
-	Scenario: sap.ui.unified/CalendarSingleDaySelection reacts to press the button 'Previous Month'
-		Given I open the site "sap.ui.unified/CalendarSingleDaySelection"
 		When I press the button "Previous Month"
 		Then no errors occurred

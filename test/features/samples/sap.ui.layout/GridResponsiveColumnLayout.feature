@@ -2,20 +2,16 @@
 @smoke
 Feature: Sample sap.ui.layout/GridResponsiveColumnLayout
 
-	Scenario: sap.ui.layout/GridResponsiveColumnLayout opens and shows its controls
+	Scenario: sap.ui.layout/GridResponsiveColumnLayout shows its controls and reacts
 		Given I open the site "sap.ui.layout/GridResponsiveColumnLayout"
 		Then I should see the button "Reveal Grid"
 		And I should see the slider "Slider Handle"
 		And I should see the title "Grid with ResponsiveColumnLayout"
-		And no errors occurred
-
-	Scenario: sap.ui.layout/GridResponsiveColumnLayout reacts to press the button 'Reveal Grid'
-		Given I open the site "sap.ui.layout/GridResponsiveColumnLayout"
 		When I press the button "Reveal Grid"
 		Then no errors occurred
 
-	Scenario: sap.ui.layout/GridResponsiveColumnLayout reacts to press the 1. slider
+	Scenario: sap.ui.layout/GridResponsiveColumnLayout: press the slider 'Slider Handle'
 		Given I open the site "sap.ui.layout/GridResponsiveColumnLayout"
-		When I press the 1. slider
+		When I press the slider "Slider Handle"
 		And I press "ArrowRight" key
 		Then no errors occurred

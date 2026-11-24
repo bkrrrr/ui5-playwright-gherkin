@@ -2,12 +2,9 @@
 @smoke
 Feature: Sample sap.ui.codeeditor/CodeEditor
 
-	Scenario: sap.ui.codeeditor/CodeEditor opens and shows its controls
+	Scenario: sap.ui.codeeditor/CodeEditor shows its controls and reacts
 		Given I open the site "sap.ui.codeeditor/CodeEditor"
 		Then I should see the input "Cursor at row 1"
+		When I write "Test" into the input "Cursor at row 1"
+		Then the value of the input "Cursor at row 1" is "Test"
 		And no errors occurred
-
-	Scenario: sap.ui.codeeditor/CodeEditor reacts to write 'Test' into 'Cursor at row 1'
-		Given I open the site "sap.ui.codeeditor/CodeEditor"
-		When I write "Test" into "Cursor at row 1"
-		Then no errors occurred

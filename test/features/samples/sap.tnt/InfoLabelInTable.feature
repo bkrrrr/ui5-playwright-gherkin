@@ -2,20 +2,16 @@
 @smoke
 Feature: Sample sap.tnt/InfoLabelInTable
 
-	Scenario: sap.tnt/InfoLabelInTable opens and shows its controls
+	Scenario: sap.tnt/InfoLabelInTable shows its controls and reacts
 		Given I open the site "sap.tnt/InfoLabelInTable"
 		Then I should see the title "Products"
 		And I should see the input "Popin layout options"
 		And I should see the row "ITelO Vault"
+		When I select "Block" in the input "Popin layout options"
+		Then the value of the input "Popin layout options" is "Block"
 		And no errors occurred
 
-	Scenario: sap.tnt/InfoLabelInTable reacts to press the 1. row
+	Scenario: sap.tnt/InfoLabelInTable: press the 1. row
 		Given I open the site "sap.tnt/InfoLabelInTable"
 		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.tnt/InfoLabelInTable reacts to press the 1. combobox
-		Given I open the site "sap.tnt/InfoLabelInTable"
-		When I press the 1. combobox
-		And I press "Escape" key
 		Then no errors occurred

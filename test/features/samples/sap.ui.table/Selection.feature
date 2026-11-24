@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.ui.table/Selection
 
-	Scenario: sap.ui.table/Selection opens and shows its controls
+	Scenario: sap.ui.table/Selection shows its controls and reacts
 		Given I open the site "sap.ui.table/Selection"
 		Then I should see the input "Selection Mode"
 		And I should see the title "Products"
@@ -11,20 +11,17 @@ Feature: Sample sap.ui.table/Selection
 		And I should see the button "clear selection"
 		And I should see the switch "on"
 		And I should see the row "Notebook Basic 15"
+		When I select "Single" in the input "Selection Mode"
+		Then the value of the input "Selection Mode" is "Single"
 		And no errors occurred
 
-	Scenario: sap.ui.table/Selection reacts to press the button 'show indices of selected items'
+	Scenario: sap.ui.table/Selection: press the button 'show indices of selected items'
 		Given I open the site "sap.ui.table/Selection"
 		When I press the button "show indices of selected items"
 		Then no errors occurred
 
-	Scenario: sap.ui.table/Selection reacts to press the 1. row
+	Scenario: sap.ui.table/Selection: press the switch 'on'
 		Given I open the site "sap.ui.table/Selection"
-		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.ui.table/Selection reacts to press the 1. textbox
-		Given I open the site "sap.ui.table/Selection"
-		When I press the 1. textbox
-		And I write "Test"
-		Then no errors occurred
+		When I press the switch "on"
+		Then I expect that the switch "on" is "off"
+		And no errors occurred

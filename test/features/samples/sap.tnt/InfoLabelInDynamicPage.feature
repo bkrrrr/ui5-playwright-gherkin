@@ -2,15 +2,11 @@
 @smoke
 Feature: Sample sap.tnt/InfoLabelInDynamicPage
 
-	Scenario: sap.tnt/InfoLabelInDynamicPage opens and shows its controls
+	Scenario: sap.tnt/InfoLabelInDynamicPage shows its controls and reacts
 		Given I open the site "sap.tnt/InfoLabelInDynamicPage"
 		Then I should see the title "Delivery order" at the "page header"
 		And I should see the button "Edit" at the "page header"
 		And I should see the button "Delete" at the "page header"
 		And I should see the button "Copy" at the "page header"
-		And no errors occurred
-
-	Scenario: sap.tnt/InfoLabelInDynamicPage reacts to press the button 'Edit' at the 'page header'
-		Given I open the site "sap.tnt/InfoLabelInDynamicPage"
 		When I press the button "Edit" at the "page header"
 		Then no errors occurred

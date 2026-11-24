@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.ui.layout/BlockLayoutDefault
 
-	Scenario: sap.ui.layout/BlockLayoutDefault opens and shows its controls
+	Scenario: sap.ui.layout/BlockLayoutDefault shows its controls and reacts
 		Given I open the site "sap.ui.layout/BlockLayoutDefault"
 		Then I should see the slider "Parent width Slider Handle"
 		And I should see the title "Left aligned heading"
@@ -10,19 +10,18 @@ Feature: Sample sap.ui.layout/BlockLayoutDefault
 		And I should see the input "Name on card"
 		And I should see the input "Card number"
 		And I should see the row "Default"
+		When I press the slider "Parent width Slider Handle"
+		And I press "ArrowRight" key
+		Then no errors occurred
+
+	Scenario: sap.ui.layout/BlockLayoutDefault: press the radio 'Option 1'
+		Given I open the site "sap.ui.layout/BlockLayoutDefault"
+		When I press the radio "Option 1"
+		Then I expect that the radio "Option 1" is "selected"
 		And no errors occurred
 
-	Scenario: sap.ui.layout/BlockLayoutDefault reacts to write 'Test' into 'Name on card'
+	Scenario: sap.ui.layout/BlockLayoutDefault: write 'Test' into the input 'Name on card'
 		Given I open the site "sap.ui.layout/BlockLayoutDefault"
-		When I write "Test" into "Name on card"
-		Then no errors occurred
-
-	Scenario: sap.ui.layout/BlockLayoutDefault reacts to press the 1. row
-		Given I open the site "sap.ui.layout/BlockLayoutDefault"
-		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.ui.layout/BlockLayoutDefault reacts to press the 1. radio
-		Given I open the site "sap.ui.layout/BlockLayoutDefault"
-		When I press the 1. radio
-		Then no errors occurred
+		When I write "Test" into the input "Name on card"
+		Then the value of the input "Name on card" is "Test"
+		And no errors occurred

@@ -2,22 +2,18 @@
 @smoke
 Feature: Sample sap.uxap/ObjectPageHeaderContentPriorities
 
-	Scenario: sap.uxap/ObjectPageHeaderContentPriorities opens and shows its controls
+	Scenario: sap.uxap/ObjectPageHeaderContentPriorities shows its controls and reacts
 		Given I open the site "sap.uxap/ObjectPageHeaderContentPriorities"
 		Then I should see the title "Denise Smith" at the "page header"
 		And I should see the button "Edit" at the "page header"
 		And I should see the button "Delete" at the "page header"
 		And I should see the button "Copy" at the "page header"
 		And I should see the slider "Rating Tooltip" at the "page header"
-		And no errors occurred
-
-	Scenario: sap.uxap/ObjectPageHeaderContentPriorities reacts to press the button 'Edit' at the 'page header'
-		Given I open the site "sap.uxap/ObjectPageHeaderContentPriorities"
 		When I press the button "Edit" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageHeaderContentPriorities reacts to press the 1. slider
+	Scenario: sap.uxap/ObjectPageHeaderContentPriorities: press the slider 'Rating Tooltip' at the 'page header'
 		Given I open the site "sap.uxap/ObjectPageHeaderContentPriorities"
-		When I press the 1. slider
+		When I press the slider "Rating Tooltip" at the "page header"
 		And I press "ArrowRight" key
 		Then no errors occurred

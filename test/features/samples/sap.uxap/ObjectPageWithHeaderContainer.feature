@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.uxap/ObjectPageWithHeaderContainer
 
-	Scenario: sap.uxap/ObjectPageWithHeaderContainer opens and shows its controls
+	Scenario: sap.uxap/ObjectPageWithHeaderContainer shows its controls and reacts
 		Given I open the site "sap.uxap/ObjectPageWithHeaderContainer"
 		Then I should see the title "Object Page Header with Header Container" at the "page header"
 		And I should see the button "Edit" at the "page header"
@@ -12,19 +12,16 @@ Feature: Sample sap.uxap/ObjectPageWithHeaderContainer
 		And I should see the tab "2014 Goals Plan"
 		And I should see the tab "Personal"
 		And I should see the row "Order Details"
-		And no errors occurred
-
-	Scenario: sap.uxap/ObjectPageWithHeaderContainer reacts to press the button 'Edit' at the 'page header'
-		Given I open the site "sap.uxap/ObjectPageWithHeaderContainer"
 		When I press the button "Edit" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageWithHeaderContainer reacts to press the link 'Order Details' at the 'page header'
+	Scenario: sap.uxap/ObjectPageWithHeaderContainer: press the link 'Order Details' at the 'page header'
 		Given I open the site "sap.uxap/ObjectPageWithHeaderContainer"
 		When I press the link "Order Details" at the "page header"
 		Then no errors occurred
 
-	Scenario: sap.uxap/ObjectPageWithHeaderContainer reacts to press the tab '2014 Goals Plan'
+	Scenario: sap.uxap/ObjectPageWithHeaderContainer: press the tab 'Personal'
 		Given I open the site "sap.uxap/ObjectPageWithHeaderContainer"
-		When I press the tab "2014 Goals Plan"
-		Then no errors occurred
+		When I press the tab "Personal"
+		Then I expect that the tab "Personal" is "selected"
+		And no errors occurred

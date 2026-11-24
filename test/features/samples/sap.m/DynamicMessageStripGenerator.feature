@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.m/DynamicMessageStripGenerator
 
-	Scenario: sap.m/DynamicMessageStripGenerator opens and shows its controls
+	Scenario: sap.m/DynamicMessageStripGenerator shows its controls and reacts
 		Given I open the site "sap.m/DynamicMessageStripGenerator"
 		Then I should see the button "Generate MessageStrip"
-		And no errors occurred
-
-	Scenario: sap.m/DynamicMessageStripGenerator reacts to press the button 'Generate MessageStrip'
-		Given I open the site "sap.m/DynamicMessageStripGenerator"
 		When I press the button "Generate MessageStrip"
 		Then no errors occurred

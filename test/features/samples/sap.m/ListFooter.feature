@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.m/ListFooter
 
-	Scenario: sap.m/ListFooter opens and shows its controls
+	Scenario: sap.m/ListFooter shows its controls and reacts
 		Given I open the site "sap.m/ListFooter"
 		Then I should see the title "Products"
 		And I should see the row "Notebook Basic 15"
-		And no errors occurred
-
-	Scenario: sap.m/ListFooter reacts to press the 1. row
-		Given I open the site "sap.m/ListFooter"
 		When I press the 1. row
 		Then no errors occurred

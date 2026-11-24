@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.m/SearchFieldSuggestions
 
-	Scenario: sap.m/SearchFieldSuggestions opens and shows its controls
+	Scenario: sap.m/SearchFieldSuggestions shows its controls and reacts
 		Given I open the site "sap.m/SearchFieldSuggestions"
 		Then I should see the input "Search for..."
+		When I write "Test" into the input "Search for..."
+		Then the value of the input "Search for..." is "Test"
 		And no errors occurred
-
-	Scenario: sap.m/SearchFieldSuggestions reacts to press the 1. searchbox
-		Given I open the site "sap.m/SearchFieldSuggestions"
-		When I press the 1. searchbox
-		And I write "Test"
-		Then no errors occurred

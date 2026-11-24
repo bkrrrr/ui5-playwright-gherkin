@@ -2,15 +2,11 @@
 @smoke
 Feature: Sample sap.f/ShellBarWithMenuButton
 
-	Scenario: sap.f/ShellBarWithMenuButton opens and shows its controls
+	Scenario: sap.f/ShellBarWithMenuButton shows its controls and reacts
 		Given I open the site "sap.f/ShellBarWithMenuButton"
 		Then I should see the button "Navigate Back" at the "page header"
 		And I should see the button "Menu" at the "page header"
 		And I should see the button "Logo" at the "page header"
 		And I should see the title "Application Title" at the "page header"
-		And no errors occurred
-
-	Scenario: sap.f/ShellBarWithMenuButton reacts to press the button 'Menu' at the 'page header'
-		Given I open the site "sap.f/ShellBarWithMenuButton"
 		When I press the button "Menu" at the "page header"
 		Then no errors occurred

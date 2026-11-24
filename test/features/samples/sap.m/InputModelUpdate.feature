@@ -2,19 +2,15 @@
 @smoke
 Feature: Sample sap.m/InputModelUpdate
 
-	Scenario: sap.m/InputModelUpdate opens and shows its controls
+	Scenario: sap.m/InputModelUpdate shows its controls and reacts
 		Given I open the site "sap.m/InputModelUpdate"
 		Then I should see the title "Late binding of Input (oData v2)" at the "page header"
 		And I should see the button "Bind Input in 3 seconds"
-		And no errors occurred
-
-	Scenario: sap.m/InputModelUpdate reacts to press the button 'Bind Input in 3 seconds'
-		Given I open the site "sap.m/InputModelUpdate"
 		When I press the button "Bind Input in 3 seconds"
 		Then no errors occurred
 
-	Scenario: sap.m/InputModelUpdate reacts to press the 1. textbox
+	Scenario: sap.m/InputModelUpdate: write 'Test' into the 1. textbox
 		Given I open the site "sap.m/InputModelUpdate"
-		When I press the 1. textbox
-		And I write "Test"
-		Then no errors occurred
+		When I write "Test" into the 1. textbox
+		Then the value of the 1. textbox is "Test"
+		And no errors occurred

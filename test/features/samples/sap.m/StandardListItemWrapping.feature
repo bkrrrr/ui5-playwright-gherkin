@@ -2,25 +2,22 @@
 @smoke
 Feature: Sample sap.m/StandardListItemWrapping
 
-	Scenario: sap.m/StandardListItemWrapping opens and shows its controls
+	Scenario: sap.m/StandardListItemWrapping shows its controls and reacts
 		Given I open the site "sap.m/StandardListItemWrapping"
 		Then I should see the title "Wrapping texts"
 		And I should see the button "Toggle Wrapping"
 		And I should see the button "Toggle Inverted"
 		And I should see the row "Short title"
-		And no errors occurred
-
-	Scenario: sap.m/StandardListItemWrapping reacts to press the button 'Toggle Wrapping'
-		Given I open the site "sap.m/StandardListItemWrapping"
 		When I press the button "Toggle Wrapping"
 		Then no errors occurred
 
-	Scenario: sap.m/StandardListItemWrapping reacts to press the 1. row
+	Scenario: sap.m/StandardListItemWrapping: press the 1. row
 		Given I open the site "sap.m/StandardListItemWrapping"
 		When I press the 1. row
 		Then no errors occurred
 
-	Scenario: sap.m/StandardListItemWrapping reacts to press the 1. checkbox
+	Scenario: sap.m/StandardListItemWrapping: press the 1. checkbox
 		Given I open the site "sap.m/StandardListItemWrapping"
 		When I press the 1. checkbox
-		Then no errors occurred
+		Then I expect that the 1. checkbox is "checked"
+		And no errors occurred

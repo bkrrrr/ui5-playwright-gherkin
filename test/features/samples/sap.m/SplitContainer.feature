@@ -2,20 +2,17 @@
 @smoke
 Feature: Sample sap.m/SplitContainer
 
-	Scenario: sap.m/SplitContainer opens and shows its controls
+	Scenario: sap.m/SplitContainer shows its controls and reacts
 		Given I open the site "sap.m/SplitContainer"
 		Then I should see the title "Master 1" at the "page header"
 		And I should see the button "Navigation"
 		And I should see the button "Go to Detail page 2"
 		And I should see the row "To Master2"
-		And no errors occurred
-
-	Scenario: sap.m/SplitContainer reacts to press the button 'Navigation'
-		Given I open the site "sap.m/SplitContainer"
 		When I press the button "Navigation"
 		Then no errors occurred
 
-	Scenario: sap.m/SplitContainer reacts to press the 1. row
+	Scenario: sap.m/SplitContainer: press the 1. row
 		Given I open the site "sap.m/SplitContainer"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

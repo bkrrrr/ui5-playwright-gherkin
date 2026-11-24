@@ -2,20 +2,18 @@
 @smoke
 Feature: Sample sap.m/CarouselWithMorePages
 
-	Scenario: sap.m/CarouselWithMorePages opens and shows its controls
+	Scenario: sap.m/CarouselWithMorePages shows its controls and reacts
 		Given I open the site "sap.m/CarouselWithMorePages"
 		Then I should see the title "Carousel With customLayout aggregation Sample" at the "page header"
 		And I should see the input "Number of pages to display"
 		And I should see the switch "Scroll mode - visible pages:"
 		And I should see the row "Notebook Basic 15"
+		When I press the switch "Scroll mode - visible pages:"
+		Then I expect that the switch "Scroll mode - visible pages:" is "on"
 		And no errors occurred
 
-	Scenario: sap.m/CarouselWithMorePages reacts to press the 1. row
+	Scenario: sap.m/CarouselWithMorePages: press the 1. row
 		Given I open the site "sap.m/CarouselWithMorePages"
 		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.m/CarouselWithMorePages reacts to press the 1. switch
-		Given I open the site "sap.m/CarouselWithMorePages"
-		When I press the 1. switch
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

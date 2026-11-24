@@ -2,7 +2,7 @@
 @smoke
 Feature: Sample sap.m/FacetFilterSimple
 
-	Scenario: sap.m/FacetFilterSimple opens and shows its controls
+	Scenario: sap.m/FacetFilterSimple shows its controls and reacts
 		Given I open the site "sap.m/FacetFilterSimple"
 		Then I should see the button "Category"
 		And I should see the button "SupplierName"
@@ -11,20 +11,20 @@ Feature: Sample sap.m/FacetFilterSimple
 		And I should see the input "Popin layout options"
 		And I should see the checkbox "ColumnHeaders"
 		And I should see the row "Accessories"
+		When I press the button "Category"
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
 		And no errors occurred
 
-	Scenario: sap.m/FacetFilterSimple reacts to press the button 'Category'
+	Scenario: sap.m/FacetFilterSimple: select 'Block' in the input 'Popin layout options'
 		Given I open the site "sap.m/FacetFilterSimple"
-		When I press the button "Category"
-		Then no errors occurred
+		When I select "Block" in the input "Popin layout options"
+		Then the value of the input "Popin layout options" is "Block"
+		And no errors occurred
 
-	Scenario: sap.m/FacetFilterSimple reacts to press the 1. row
+	Scenario: sap.m/FacetFilterSimple: press the checkbox 'ColumnHeaders'
 		Given I open the site "sap.m/FacetFilterSimple"
-		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.m/FacetFilterSimple reacts to press the 1. combobox
-		Given I open the site "sap.m/FacetFilterSimple"
-		When I press the 1. combobox
-		And I press "Escape" key
-		Then no errors occurred
+		When I press the checkbox "ColumnHeaders"
+		Then I expect that the checkbox "ColumnHeaders" is "checked"
+		And no errors occurred

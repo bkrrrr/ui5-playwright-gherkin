@@ -2,26 +2,23 @@
 @smoke
 Feature: Sample sap.m/LabelProperties
 
-	Scenario: sap.m/LabelProperties opens and shows its controls
+	Scenario: sap.m/LabelProperties shows its controls and reacts
 		Given I open the site "sap.m/LabelProperties"
 		Then I should see the title "Properties"
 		And I should see the switch "Display Only"
 		And I should see the slider "Container Width Slider Handle"
+		When I press the switch "Display Only"
+		Then I expect that the switch "Display Only" is "off"
 		And no errors occurred
 
-	Scenario: sap.m/LabelProperties reacts to press the 1. textbox
+	Scenario: sap.m/LabelProperties: press the slider 'Container Width Slider Handle'
 		Given I open the site "sap.m/LabelProperties"
-		When I press the 1. textbox
-		And I write "Test"
-		Then no errors occurred
-
-	Scenario: sap.m/LabelProperties reacts to press the 1. switch
-		Given I open the site "sap.m/LabelProperties"
-		When I press the 1. switch
-		Then no errors occurred
-
-	Scenario: sap.m/LabelProperties reacts to press the 1. slider
-		Given I open the site "sap.m/LabelProperties"
-		When I press the 1. slider
+		When I press the slider "Container Width Slider Handle"
 		And I press "ArrowRight" key
 		Then no errors occurred
+
+	Scenario: sap.m/LabelProperties: write 'Test' into the 1. textbox
+		Given I open the site "sap.m/LabelProperties"
+		When I write "Test" into the 1. textbox
+		Then the value of the 1. textbox is "Test"
+		And no errors occurred

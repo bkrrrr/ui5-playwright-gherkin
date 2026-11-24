@@ -2,13 +2,10 @@
 @smoke
 Feature: Sample sap.m/IconTabSeparator
 
-	Scenario: sap.m/IconTabSeparator opens and shows its controls
+	Scenario: sap.m/IconTabSeparator shows its controls and reacts
 		Given I open the site "sap.m/IconTabSeparator"
 		Then I should see the tab " Positive"
 		And I should see the tab " Neutral"
-		And no errors occurred
-
-	Scenario: sap.m/IconTabSeparator reacts to press the tab ' Positive'
-		Given I open the site "sap.m/IconTabSeparator"
 		When I press the tab " Positive"
-		Then no errors occurred
+		Then I expect that the tab " Positive" is "selected"
+		And no errors occurred

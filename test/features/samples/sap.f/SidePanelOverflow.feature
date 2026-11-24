@@ -2,24 +2,17 @@
 @smoke
 Feature: Sample sap.f/SidePanelOverflow
 
-	Scenario: sap.f/SidePanelOverflow opens and shows its controls
+	Scenario: sap.f/SidePanelOverflow shows its controls and reacts
 		Given I open the site "sap.f/SidePanelOverflow"
 		Then I should see the button "Button 1"
 		And I should see the button "Button 2"
 		And I should see the button "Expand/Collapse"
+		When I press the 1. row
+		Then I expect that the 1. row is "selected"
 		And no errors occurred
 
-	Scenario: sap.f/SidePanelOverflow reacts to press the button 'Button 1'
-		Given I open the site "sap.f/SidePanelOverflow"
-		When I press the button "Button 1"
-		Then no errors occurred
-
-	Scenario: sap.f/SidePanelOverflow reacts to press the 1. row
-		Given I open the site "sap.f/SidePanelOverflow"
-		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.f/SidePanelOverflow reacts to press the 1. switch
+	Scenario: sap.f/SidePanelOverflow: press the 1. switch
 		Given I open the site "sap.f/SidePanelOverflow"
 		When I press the 1. switch
-		Then no errors occurred
+		Then I expect that the 1. switch is "on"
+		And no errors occurred

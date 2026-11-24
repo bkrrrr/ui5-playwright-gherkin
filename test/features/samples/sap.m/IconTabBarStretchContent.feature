@@ -2,19 +2,16 @@
 @smoke
 Feature: Sample sap.m/IconTabBarStretchContent
 
-	Scenario: sap.m/IconTabBarStretchContent opens and shows its controls
+	Scenario: sap.m/IconTabBarStretchContent shows its controls and reacts
 		Given I open the site "sap.m/IconTabBarStretchContent"
 		Then I should see the tab "Products"
 		And I should see the tab "Attachments"
 		And I should see the row "Notebook Basic 15"
+		When I press the tab "Attachments"
+		Then I expect that the tab "Attachments" is "selected"
 		And no errors occurred
 
-	Scenario: sap.m/IconTabBarStretchContent reacts to press the tab 'Products'
-		Given I open the site "sap.m/IconTabBarStretchContent"
-		When I press the tab "Products"
-		Then no errors occurred
-
-	Scenario: sap.m/IconTabBarStretchContent reacts to press the 1. row
+	Scenario: sap.m/IconTabBarStretchContent: press the 1. row
 		Given I open the site "sap.m/IconTabBarStretchContent"
 		When I press the 1. row
 		Then no errors occurred

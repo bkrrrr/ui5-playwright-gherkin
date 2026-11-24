@@ -2,14 +2,10 @@
 @smoke
 Feature: Sample sap.f/ShellBarProductSwitch
 
-	Scenario: sap.f/ShellBarProductSwitch opens and shows its controls
+	Scenario: sap.f/ShellBarProductSwitch shows its controls and reacts
 		Given I open the site "sap.f/ShellBarProductSwitch"
 		Then I should see the button "Joule" at the "page header"
 		And I should see the button "Profile" at the "page header"
 		And I should see the button "My Products" at the "page header"
-		And no errors occurred
-
-	Scenario: sap.f/ShellBarProductSwitch reacts to press the button 'Joule' at the 'page header'
-		Given I open the site "sap.f/ShellBarProductSwitch"
 		When I press the button "Joule" at the "page header"
 		Then no errors occurred

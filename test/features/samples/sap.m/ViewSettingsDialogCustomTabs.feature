@@ -2,13 +2,12 @@
 @smoke
 Feature: Sample sap.m/ViewSettingsDialogCustomTabs
 
-	Scenario: sap.m/ViewSettingsDialogCustomTabs opens and shows its controls
+	Scenario: sap.m/ViewSettingsDialogCustomTabs shows its controls and reacts
 		Given I open the site "sap.m/ViewSettingsDialogCustomTabs"
 		Then I should see the button "Open View Settings Dialog with several tabs"
 		And I should see the button "Open View Settings Dialog with single custom tab"
-		And no errors occurred
-
-	Scenario: sap.m/ViewSettingsDialogCustomTabs reacts to press the button 'Open View Settings Dialog with several tabs'
-		Given I open the site "sap.m/ViewSettingsDialogCustomTabs"
 		When I press the button "Open View Settings Dialog with several tabs"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

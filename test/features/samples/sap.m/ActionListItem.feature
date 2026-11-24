@@ -2,13 +2,10 @@
 @smoke
 Feature: Sample sap.m/ActionListItem
 
-	Scenario: sap.m/ActionListItem opens and shows its controls
+	Scenario: sap.m/ActionListItem shows its controls and reacts
 		Given I open the site "sap.m/ActionListItem"
 		Then I should see the title "Actions"
 		And I should see the row "Reject"
-		And no errors occurred
-
-	Scenario: sap.m/ActionListItem reacts to press the 1. row
-		Given I open the site "sap.m/ActionListItem"
 		When I press the 1. row
-		Then no errors occurred
+		Then I expect that the 1. row is "selected"
+		And no errors occurred

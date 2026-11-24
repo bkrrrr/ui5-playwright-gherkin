@@ -2,13 +2,10 @@
 @smoke
 Feature: Sample sap.ui.core/TypeFileSize
 
-	Scenario: sap.ui.core/TypeFileSize opens and shows its controls
+	Scenario: sap.ui.core/TypeFileSize shows its controls and reacts
 		Given I open the site "sap.ui.core/TypeFileSize"
 		Then I should see the title "FileSize Input"
 		And I should see the input "FileSize"
+		When I write "Test" into the input "FileSize"
+		Then the value of the input "FileSize" is "Test"
 		And no errors occurred
-
-	Scenario: sap.ui.core/TypeFileSize reacts to write 'Test' into 'FileSize'
-		Given I open the site "sap.ui.core/TypeFileSize"
-		When I write "Test" into "FileSize"
-		Then no errors occurred

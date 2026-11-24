@@ -2,12 +2,11 @@
 @smoke
 Feature: Sample sap.m/MessagePopover
 
-	Scenario: sap.m/MessagePopover opens and shows its controls
+	Scenario: sap.m/MessagePopover shows its controls and reacts
 		Given I open the site "sap.m/MessagePopover"
 		Then I should see the button "2" at the "page footer"
-		And no errors occurred
-
-	Scenario: sap.m/MessagePopover reacts to press the button '2' at the 'page footer'
-		Given I open the site "sap.m/MessagePopover"
 		When I press the button "2" at the "page footer"
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

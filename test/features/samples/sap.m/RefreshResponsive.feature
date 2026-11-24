@@ -2,19 +2,15 @@
 @smoke
 Feature: Sample sap.m/RefreshResponsive
 
-	Scenario: sap.m/RefreshResponsive opens and shows its controls
+	Scenario: sap.m/RefreshResponsive shows its controls and reacts
 		Given I open the site "sap.m/RefreshResponsive"
 		Then I should see the input "Search" at the "page header"
 		And I should see the row "Notebook Basic 15"
+		When I write "Test" into the input "Search" at the "page header"
+		Then the value of the input "Search" at the "page header" is "Test"
 		And no errors occurred
 
-	Scenario: sap.m/RefreshResponsive reacts to press the 1. row
+	Scenario: sap.m/RefreshResponsive: press the 1. row
 		Given I open the site "sap.m/RefreshResponsive"
 		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.m/RefreshResponsive reacts to press the 1. searchbox
-		Given I open the site "sap.m/RefreshResponsive"
-		When I press the 1. searchbox
-		And I write "Test"
 		Then no errors occurred

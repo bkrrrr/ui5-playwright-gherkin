@@ -2,15 +2,11 @@
 @smoke
 Feature: Sample sap.ui.layout/DynamicSideContentEqualSplit
 
-	Scenario: sap.ui.layout/DynamicSideContentEqualSplit opens and shows its controls
+	Scenario: sap.ui.layout/DynamicSideContentEqualSplit shows its controls and reacts
 		Given I open the site "sap.ui.layout/DynamicSideContentEqualSplit"
 		Then I should see the title "Main content"
 		And I expect that the button "Toggle" at the "page footer" is "disabled"
 		And I should see the slider "Slider Handle" at the "page footer"
-		And no errors occurred
-
-	Scenario: sap.ui.layout/DynamicSideContentEqualSplit reacts to press the 1. slider
-		Given I open the site "sap.ui.layout/DynamicSideContentEqualSplit"
-		When I press the 1. slider
+		When I press the slider "Slider Handle" at the "page footer"
 		And I press "ArrowRight" key
 		Then no errors occurred

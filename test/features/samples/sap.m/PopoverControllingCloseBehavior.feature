@@ -2,26 +2,25 @@
 @smoke
 Feature: Sample sap.m/PopoverControllingCloseBehavior
 
-	Scenario: sap.m/PopoverControllingCloseBehavior opens and shows its controls
+	Scenario: sap.m/PopoverControllingCloseBehavior shows its controls and reacts
 		Given I open the site "sap.m/PopoverControllingCloseBehavior"
 		Then I should see the title "Header" at the "page header"
 		And I should see the checkbox "Select All"
 		And I should see the link "ID (Example feature) HT-2001"
 		And I should see the row "HT-2001"
+		When I press the checkbox "Select All"
+		Then I expect that the checkbox "Select All" is "checked"
 		And no errors occurred
 
-	Scenario: sap.m/PopoverControllingCloseBehavior reacts to press the link 'ID (Example feature) HT-2001'
+	Scenario: sap.m/PopoverControllingCloseBehavior: press the link 'ID (Example feature) HT-2001'
 		Given I open the site "sap.m/PopoverControllingCloseBehavior"
 		When I press the link "ID (Example feature) HT-2001"
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred
 
-	Scenario: sap.m/PopoverControllingCloseBehavior reacts to press the 1. row
+	Scenario: sap.m/PopoverControllingCloseBehavior: press the 1. row
 		Given I open the site "sap.m/PopoverControllingCloseBehavior"
 		When I press the 1. row
-		Then no errors occurred
-
-	Scenario: sap.m/PopoverControllingCloseBehavior reacts to press the 1. textbox
-		Given I open the site "sap.m/PopoverControllingCloseBehavior"
-		When I press the 1. textbox
-		And I write "Test"
 		Then no errors occurred

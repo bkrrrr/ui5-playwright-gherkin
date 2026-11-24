@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.m/GenericTileStates
 
-	Scenario: sap.m/GenericTileStates opens and shows its controls
+	Scenario: sap.m/GenericTileStates shows its controls and reacts
 		Given I open the site "sap.m/GenericTileStates"
 		Then I should see the button "Previous"
 		And I should see the button "Next"
-		And no errors occurred
-
-	Scenario: sap.m/GenericTileStates reacts to press the button 'Previous'
-		Given I open the site "sap.m/GenericTileStates"
 		When I press the button "Previous"
 		Then no errors occurred

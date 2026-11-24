@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.ui.core/ControlBusyIndicator
 
-	Scenario: sap.ui.core/ControlBusyIndicator opens and shows its controls
+	Scenario: sap.ui.core/ControlBusyIndicator shows its controls and reacts
 		Given I open the site "sap.ui.core/ControlBusyIndicator"
 		Then I should see the button "Toggle Busy State of Both Controls"
 		And I should see the title "Default BusyIndicator (No Delay)"
-		And no errors occurred
-
-	Scenario: sap.ui.core/ControlBusyIndicator reacts to press the button 'Toggle Busy State of Both Controls'
-		Given I open the site "sap.ui.core/ControlBusyIndicator"
 		When I press the button "Toggle Busy State of Both Controls"
 		Then no errors occurred

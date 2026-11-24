@@ -2,12 +2,11 @@
 @smoke
 Feature: Sample sap.f/ProductSwitchNavigation
 
-	Scenario: sap.f/ProductSwitchNavigation opens and shows its controls
+	Scenario: sap.f/ProductSwitchNavigation shows its controls and reacts
 		Given I open the site "sap.f/ProductSwitchNavigation"
 		Then I should see the button "Open Product Switch"
-		And no errors occurred
-
-	Scenario: sap.f/ProductSwitchNavigation reacts to press the button 'Open Product Switch'
-		Given I open the site "sap.f/ProductSwitchNavigation"
 		When I press the button "Open Product Switch"
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

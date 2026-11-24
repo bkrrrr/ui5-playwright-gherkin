@@ -2,12 +2,11 @@
 @smoke
 Feature: Sample sap.m/DialogSearch
 
-	Scenario: sap.m/DialogSearch opens and shows its controls
+	Scenario: sap.m/DialogSearch shows its controls and reacts
 		Given I open the site "sap.m/DialogSearch"
 		Then I should see the button "Show Dialog with Search"
-		And no errors occurred
-
-	Scenario: sap.m/DialogSearch reacts to press the button 'Show Dialog with Search'
-		Given I open the site "sap.m/DialogSearch"
 		When I press the button "Show Dialog with Search"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

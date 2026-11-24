@@ -2,25 +2,21 @@
 @smoke
 Feature: Sample sap.m/TableColumnWidth
 
-	Scenario: sap.m/TableColumnWidth opens and shows its controls
+	Scenario: sap.m/TableColumnWidth shows its controls and reacts
 		Given I open the site "sap.m/TableColumnWidth"
 		Then I should see the title "Products (Correct Usage)"
 		And I should see the checkbox "Strict Layout"
 		And I should see the row "Notebook Basic 15"
+		When I press the checkbox "Strict Layout"
+		Then I expect that the checkbox "Strict Layout" is "checked"
 		And no errors occurred
 
-	Scenario: sap.m/TableColumnWidth reacts to press the 1. row
+	Scenario: sap.m/TableColumnWidth: press the 1. row
 		Given I open the site "sap.m/TableColumnWidth"
 		When I press the 1. row
 		Then no errors occurred
 
-	Scenario: sap.m/TableColumnWidth reacts to press the 1. textbox
+	Scenario: sap.m/TableColumnWidth: press the 1. button
 		Given I open the site "sap.m/TableColumnWidth"
-		When I press the 1. textbox
-		And I write "Test"
-		Then no errors occurred
-
-	Scenario: sap.m/TableColumnWidth reacts to press the 1. checkbox
-		Given I open the site "sap.m/TableColumnWidth"
-		When I press the 1. checkbox
+		When I press the 1. button
 		Then no errors occurred

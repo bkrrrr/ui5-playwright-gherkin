@@ -2,13 +2,10 @@
 @smoke
 Feature: Sample sap.ui.core/TypeCurrency
 
-	Scenario: sap.ui.core/TypeCurrency opens and shows its controls
+	Scenario: sap.ui.core/TypeCurrency shows its controls and reacts
 		Given I open the site "sap.ui.core/TypeCurrency"
 		Then I should see the title "Input"
 		And I should see the input "One field"
+		When I write "Test" into the input "One field"
+		Then the value of the input "One field" is "Test"
 		And no errors occurred
-
-	Scenario: sap.ui.core/TypeCurrency reacts to write 'Test' into 'One field'
-		Given I open the site "sap.ui.core/TypeCurrency"
-		When I write "Test" into "One field"
-		Then no errors occurred

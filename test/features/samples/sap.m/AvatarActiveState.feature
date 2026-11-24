@@ -2,12 +2,11 @@
 @smoke
 Feature: Sample sap.m/AvatarActiveState
 
-	Scenario: sap.m/AvatarActiveState opens and shows its controls
+	Scenario: sap.m/AvatarActiveState shows its controls and reacts
 		Given I open the site "sap.m/AvatarActiveState"
 		Then I should see the button "Avatar"
-		And no errors occurred
-
-	Scenario: sap.m/AvatarActiveState reacts to press the button 'Avatar'
-		Given I open the site "sap.m/AvatarActiveState"
 		When I press the button "Avatar"
-		Then no errors occurred
+		Then I should see a popover
+		When I press "Escape" key
+		Then I should not see a popover
+		And no errors occurred

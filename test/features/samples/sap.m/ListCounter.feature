@@ -2,13 +2,9 @@
 @smoke
 Feature: Sample sap.m/ListCounter
 
-	Scenario: sap.m/ListCounter opens and shows its controls
+	Scenario: sap.m/ListCounter shows its controls and reacts
 		Given I open the site "sap.m/ListCounter"
 		Then I should see the title "Products"
 		And I should see the row "Notebook Basic 15"
-		And no errors occurred
-
-	Scenario: sap.m/ListCounter reacts to press the 1. row
-		Given I open the site "sap.m/ListCounter"
 		When I press the 1. row
 		Then no errors occurred

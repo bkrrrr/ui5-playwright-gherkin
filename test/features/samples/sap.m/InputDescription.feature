@@ -2,18 +2,14 @@
 @smoke
 Feature: Sample sap.m/InputDescription
 
-	Scenario: sap.m/InputDescription opens and shows its controls
+	Scenario: sap.m/InputDescription shows its controls and reacts
 		Given I open the site "sap.m/InputDescription"
 		Then I should see the button "Clear"
-		And no errors occurred
-
-	Scenario: sap.m/InputDescription reacts to press the button 'Clear'
-		Given I open the site "sap.m/InputDescription"
 		When I press the button "Clear"
 		Then no errors occurred
 
-	Scenario: sap.m/InputDescription reacts to press the 1. textbox
+	Scenario: sap.m/InputDescription: write 'Test' into the 1. textbox
 		Given I open the site "sap.m/InputDescription"
-		When I press the 1. textbox
-		And I write "Test"
-		Then no errors occurred
+		When I write "Test" into the 1. textbox
+		Then the value of the 1. textbox is "Test"
+		And no errors occurred

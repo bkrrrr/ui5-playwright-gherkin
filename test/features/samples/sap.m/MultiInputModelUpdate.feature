@@ -2,12 +2,7 @@
 @smoke
 Feature: Sample sap.m/MultiInputModelUpdate
 
-	Scenario: sap.m/MultiInputModelUpdate opens and shows its controls
+	Scenario: sap.m/MultiInputModelUpdate shows its controls and reacts
 		Given I open the site "sap.m/MultiInputModelUpdate"
-		Then no errors occurred
-
-	Scenario: sap.m/MultiInputModelUpdate reacts to press the 1. textbox
-		Given I open the site "sap.m/MultiInputModelUpdate"
-		When I press the 1. textbox
-		And I write "Test"
+		When I write "Test" into the 1. textbox
 		Then no errors occurred

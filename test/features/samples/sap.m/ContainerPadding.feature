@@ -2,12 +2,11 @@
 @smoke
 Feature: Sample sap.m/ContainerPadding
 
-	Scenario: sap.m/ContainerPadding opens and shows its controls
+	Scenario: sap.m/ContainerPadding shows its controls and reacts
 		Given I open the site "sap.m/ContainerPadding"
 		Then I should see the button "Show Dialog with content padding"
-		And no errors occurred
-
-	Scenario: sap.m/ContainerPadding reacts to press the button 'Show Dialog with content padding'
-		Given I open the site "sap.m/ContainerPadding"
 		When I press the button "Show Dialog with content padding"
-		Then no errors occurred
+		Then I should see a dialog
+		When I press "Escape" key
+		Then I should not see a dialog
+		And no errors occurred

@@ -2,26 +2,23 @@
 @smoke
 Feature: Sample sap.m/UploadSet
 
-	Scenario: sap.m/UploadSet opens and shows its controls
+	Scenario: sap.m/UploadSet shows its controls and reacts
 		Given I open the site "sap.m/UploadSet"
 		Then I should see the button "Upload selected"
 		And I should see the button "Download selected"
 		And I expect that the button "Upload a new version" is "disabled"
 		And I should see the link "Business Plan Agenda.doc"
 		And I should see the row "Business Plan Agenda.doc"
-		And no errors occurred
-
-	Scenario: sap.m/UploadSet reacts to press the link 'Business Plan Agenda.doc'
-		Given I open the site "sap.m/UploadSet"
 		When I press the link "Business Plan Agenda.doc"
 		Then no errors occurred
 
-	Scenario: sap.m/UploadSet reacts to press the 1. row
+	Scenario: sap.m/UploadSet: press the 1. row
 		Given I open the site "sap.m/UploadSet"
 		When I press the 1. row
 		Then no errors occurred
 
-	Scenario: sap.m/UploadSet reacts to press the 1. checkbox
+	Scenario: sap.m/UploadSet: press the 1. checkbox
 		Given I open the site "sap.m/UploadSet"
 		When I press the 1. checkbox
-		Then no errors occurred
+		Then I expect that the 1. checkbox is "checked"
+		And no errors occurred

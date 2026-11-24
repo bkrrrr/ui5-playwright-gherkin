@@ -2,14 +2,10 @@
 @smoke
 Feature: Sample sap.m/ImageContent
 
-	Scenario: sap.m/ImageContent opens and shows its controls
+	Scenario: sap.m/ImageContent shows its controls and reacts
 		Given I open the site "sap.m/ImageContent"
 		Then I should see the button "Icon"
 		And I should see the button "Profile image"
 		And I should see the button "Logo"
-		And no errors occurred
-
-	Scenario: sap.m/ImageContent reacts to press the button 'Icon'
-		Given I open the site "sap.m/ImageContent"
 		When I press the button "Icon"
 		Then no errors occurred

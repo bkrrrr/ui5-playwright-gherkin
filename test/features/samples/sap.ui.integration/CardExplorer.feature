@@ -2,12 +2,8 @@
 @smoke
 Feature: Sample sap.ui.integration/CardExplorer
 
-	Scenario: sap.ui.integration/CardExplorer opens and shows its controls
+	Scenario: sap.ui.integration/CardExplorer shows its controls and reacts
 		Given I open the site "sap.ui.integration/CardExplorer"
 		Then I should see the link "Visit the Card Explorer"
-		And no errors occurred
-
-	Scenario: sap.ui.integration/CardExplorer reacts to press the link 'Visit the Card Explorer'
-		Given I open the site "sap.ui.integration/CardExplorer"
 		When I press the link "Visit the Card Explorer"
 		Then no errors occurred
