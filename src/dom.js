@@ -29,35 +29,51 @@ export async function waitForNotBusy(page, { timeout = DEFAULT_TIMEOUT } = {}) {
 // Areas: named parts of a page that steps can be scoped to ("at the 'page footer'").
 // ---------------------------------------------------------------------------------
 
-const AREAS = {
-	page: (root) => root,
-	view: (root) => root.locator(".sapUiView").first(),
-	"page header": (root) => root.locator(
-		".sapFDynamicPageTitleWrapper, .sapFDynamicPageHeader, .sapMPageHeader, .sapMPageSubHeader, " +
-		".sapUxAPObjectPageHeader, .sapMSemanticPageHeader, [role=banner]"),
-	"page title": (root) => root.locator(".sapFDynamicPageTitleWrapper, .sapMPageHeader, [role=banner]"),
-	"page footer": (root) => root.locator(".sapFDynamicPageFooter, .sapMPageFooter, .sapMSemanticPageFooter, [role=contentinfo]"),
-	"page content": (root) => root.locator(".sapFDynamicPageContent, section.sapMPageEnableScrolling, .sapMPageEnableScrolling, [role=main]"),
-	toolbar: (root) => root.locator("[role=toolbar], .sapMTB"),
-	"table toolbar": (root) => root.locator(".sapMListHdrTBar, .sapMListInfoTBar, .sapUiTableHdr"),
-	"tab bar": (root) => root.locator("[role=tablist]"),
-	table: (root) => root.locator("[role=grid], [role=treegrid], table"),
-	list: (root) => root.locator("[role=list], [role=listbox], [role=tree], ul.sapMListUl"),
-	form: (root) => root.locator(".sapUiForm, .sapUiSimpleForm, [role=form]"),
-	dialog: (root, page) => page.locator(".sapMDialog:visible, [role=dialog]:visible, [role=alertdialog]:visible").last(),
-	popover: (root, page) => page.locator(".sapMPopover:visible").last(),
-	"message toast": (root, page) => page.locator(".sapMMessageToast"),
-	"message popover": (root, page) => page.locator(".sapMMsgPopover:visible, .sapMMsgView:visible").last()
+/**
+ * Page areas as CSS selectors, across UI5 page controls: sap.m.Page, sap.f.DynamicPage
+ * (also semantic pages), sap.uxap.ObjectPageLayout, sap.tnt.ToolPage, plus ARIA landmarks.
+ */
+export const AREA_SELECTORS = {
+	"page header": ".sapFDynamicPageTitleWrapper, .sapFDynamicPageHeader, .sapMPageHeader, .sapMPageSubHeader, " +
+		".sapUxAPObjectPageHeaderTitle, .sapUxAPObjectPageHeaderContent, .sapMSemanticPageHeader, .sapTntToolPageHeader, [role=banner]",
+	"page title": ".sapFDynamicPageTitleWrapper, .sapMPageHeader, .sapUxAPObjectPageHeaderTitle, [role=banner]",
+	"page footer": ".sapFDynamicPageFooter, .sapMPageFooter, .sapMSemanticPageFooter, .sapUxAPObjectPageFooter, [role=contentinfo]",
+	"page content": ".sapFDynamicPageContent, .sapMPageEnableScrolling, .sapUxAPObjectPageContainer, .sapTntToolPageMain, [role=main]",
+	navigation: ".sapTntSideNavigation, .sapUxAPAnchorBar, [role=navigation]",
+	toolbar: "[role=toolbar], .sapMTB",
+	"table toolbar": ".sapMListHdrTBar, .sapMListInfoTBar, .sapUiTableHdr, .sapUiTableExt",
+	"tab bar": "[role=tablist]",
+	table: "[role=grid], [role=treegrid], table",
+	list: "[role=list], [role=listbox], [role=tree], ul.sapMListUl",
+	form: ".sapUiForm, .sapUiSimpleForm, [role=form]"
 };
-AREAS.header = AREAS["page header"];
-AREAS.footer = AREAS["page footer"];
-AREAS.content = AREAS["page content"];
-AREAS["table header"] = AREAS["table toolbar"];
+/** Areas outside the page: popups, found anywhere in the document. */
+const POPUP_SELECTORS = {
+	dialog: ".sapMDialog:visible, [role=dialog]:visible, [role=alertdialog]:visible",
+	popover: ".sapMPopover:visible",
+	"message toast": ".sapMMessageToast",
+	"message popover": ".sapMMsgPopover:visible, .sapMMsgView:visible"
+};
+const ALIASES = { header: "page header", footer: "page footer", content: "page content", "table header": "table toolbar" };
+
+function knownArea(root, page, key) {
+	key = ALIASES[key] || key;
+	if (key === "page") {
+		return root;
+	}
+	if (key === "view") {
+		return root.locator(".sapUiView").first();
+	}
+	if (POPUP_SELECTORS[key]) {
+		return page.locator(POPUP_SELECTORS[key]).last();
+	}
+	return AREA_SELECTORS[key] ? root.locator(AREA_SELECTORS[key]) : null;
+}
 
 /** Roles that name a region of a page; used for areas given by their title. */
 const REGION_ROLES = ["dialog", "alertdialog", "region", "group", "toolbar", "form", "navigation", "grid", "list", "listbox", "tablist", "banner", "contentinfo", "complementary", "tabpanel"];
 
-export const areaNames = () => Object.keys(AREAS);
+export const areaNames = () => ["page", "view", ...Object.keys(AREA_SELECTORS), ...Object.keys(POPUP_SELECTORS), ...Object.keys(ALIASES)];
 
 /**
  * Resolves an area name to a visible locator. Known names ("page footer", "dialog",
@@ -66,10 +82,10 @@ export const areaNames = () => Object.keys(AREAS);
  */
 export async function area(page, root, name, { timeout = DEFAULT_TIMEOUT } = {}) {
 	const key = name.trim().toLowerCase();
-	const known = AREAS[key];
+	const known = knownArea(root, page, key);
 	const candidates = known
 		// all visible matches: a page can have a header and a sub-header, both "page header"
-		? [known(root, page).locator("visible=true")]
+		? [known.locator("visible=true")]
 		: REGION_ROLES.map((role) => root.getByRole(role, { name, exact: true }))
 			.concat(REGION_ROLES.map((role) => root.getByRole(role, { name })));
 	return firstVisible(candidates, { timeout, what: `area "${name}"`, keepAll: !!known });
@@ -157,10 +173,24 @@ export async function control(root, word, text, options = {}) {
 	return firstVisible(controlCandidates(root, word, text), { what: `${word} "${text}"`, ...options });
 }
 
+/** All visible elements of a kind ("button", "row" ...). */
+export function ofKind(root, word) {
+	const w = word.toLowerCase().replace(/[^a-z]/g, "");
+	if (/^(row|item|listitem)$/.test(w)) {
+		return rows(root);
+	}
+	if (TEXT_WORDS.has(w)) {
+		return root.getByText(/\S/).locator("visible=true");
+	}
+	return (CONTROL_ROLES[w] || [w]).map((role) => root.getByRole(role)).reduce((a, b) => a.or(b)).locator("visible=true");
+}
+
 /** The n-th (1-based) visible control of a kind, e.g. the 2. row or the 1. button. */
 export async function nthControl(root, word, n, { timeout = DEFAULT_TIMEOUT } = {}) {
 	const w = word.toLowerCase().replace(/[^a-z]/g, "");
-	const locators = w === "row" ? [rows(root)] : (CONTROL_ROLES[w] || [w]).map((role) => root.getByRole(role));
+	const locators = w === "row" ? [rows(root)]
+		: TEXT_WORDS.has(w) ? [root.getByText(/\S/)]
+			: (CONTROL_ROLES[w] || [w]).map((role) => root.getByRole(role));
 	const deadline = Date.now() + timeout;
 	do {
 		for (const loc of locators) {

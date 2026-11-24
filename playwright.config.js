@@ -6,7 +6,7 @@ const PORT = Number(process.env.PORT || 8765);
 const CI = !!process.env.CI;
 
 const testDir = defineUi5BddConfig({
-	features: "test/features/**/*.feature",
+	features: process.env.FEATURES || "test/features/**/*.feature",
 	steps: "test/steps/*.js"
 });
 
@@ -15,7 +15,7 @@ export default defineConfig({
 	fullyParallel: true,
 	forbidOnly: CI,
 	retries: CI ? 1 : 0,
-	workers: CI ? 4 : undefined,
+	workers: CI ? 2 : undefined,
 	timeout: 60_000,
 	expect: { timeout: 10_000 },
 	reporter: CI

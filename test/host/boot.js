@@ -1,8 +1,18 @@
 sap.ui.define(["sap/ui/core/ComponentContainer"], (ComponentContainer) => {
 	"use strict";
-	const id = new URLSearchParams(window.location.search).get("id");
-	const folder = sap.ui.require.toUrl("sap/m/sample/" + id) + "/";
-	document.title = id + " - UI5 sample host";
+	// sample.html?id=Button (sap.m) or sample.html?id=sap.f/DynamicPageFreeStyle
+	const param = new URLSearchParams(window.location.search).get("id");
+	const [lib, id] = param.includes("/") ? param.split("/") : ["sap.m", param];
+	const libPath = lib.replace(/\./g, "/");
+	const folder = "test-resources/" + libPath + "/demokit/sample/" + id + "/";
+	document.title = param + " - UI5 sample host";
+	// samples are named <lib>.sample.<Name> (sap.ui.mdc: <lib>.demokit.sample.<Name>)
+	sap.ui.loader.config({
+		paths: {
+			[libPath + "/sample"]: "test-resources/" + libPath + "/demokit/sample",
+			[libPath + "/demokit/sample"]: "test-resources/" + libPath + "/demokit/sample"
+		}
+	});
 
 	// Like the demo kit: a sample either runs on its own page ("iframe" in its manifest)
 	// or is a component placed in a container. For an OPA sample we host the app it tests.
@@ -12,8 +22,11 @@ sap.ui.define(["sap/ui/core/ComponentContainer"], (ComponentContainer) => {
 			window.location.replace(folder + (own.includes(".qunit.") ? "applicationUnderTest/index.html" : own));
 			return;
 		}
+		// some samples reuse another sample's component: its id says which
+		const appId = manifest["sap.app"]?.id || "";
+		const name = appId.endsWith("." + id) ? appId : lib + ".sample." + id;
 		new ComponentContainer({
-			name: "sap.m.sample." + id,
+			name: name,
 			manifest: true,
 			height: "100%",
 			async: true,

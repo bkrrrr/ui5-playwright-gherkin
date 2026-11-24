@@ -1,45 +1,107 @@
 import { expect } from "@playwright/test";
 import { Then } from "../fixtures.js";
-import { area, cells, columnIndex, control, controlCandidates, field, nthControl, rows } from "../dom.js";
+import { cells, columnIndex, nthControl, ofKind, rows } from "../dom.js";
+import { ANY, LOCATIONS, TARGETS, candidates, define, locate, resolve } from "./grammar.js";
 
-// Steps that check. They wait (up to the expect timeout) for the expected state.
+// Steps that check. They wait (up to the expect timeout) for what they expect.
+// See grammar.js for targets and locations.
 
-/** @example Then I should see the button "Save" */
-Then("I should see the {word} {string}", async ({ ui5 }, word, text) => {
-	await control(await ui5.scope(), word, text);
+/**
+ * @example Then I should see the button "Save" at the "page footer"
+ * @example Then I should see the text "Saved" at the "message toast"
+ * @example Then I should see a dialog
+ */
+define(Then, { before: "I should see ", targets: [...TARGETS, ANY] }, async ({ ui5 }, ref) => {
+	await resolve(ui5, ref);
 });
 
-/** @example Then I should see the button "Save" at the "page footer" */
-Then("I should see the {word} {string} at the {string}", async ({ ui5 }, word, text, areaName) => {
-	await control(await ui5.area(areaName), word, text);
-});
-
-async function notVisible(root, word, text) {
+/** @example Then I should not see the button "Save" @example Then I should not see a dialog */
+define(Then, { before: "I should not see ", targets: [...TARGETS, ANY] }, async ({ ui5 }, ref) => {
 	await expect.poll(async () => {
-		for (const candidate of controlCandidates(root, word, text)) {
+		let root;
+		try {
+			root = await locate(ui5, ref.location);
+		} catch {
+			return 0; // the location itself is gone
+		}
+		if (ref.target.kind === "nth") {
+			const n = await nthControl(root, ref.target.word, ref.target.n, { timeout: 1 }).then(() => 1, () => 0);
+			return n;
+		}
+		for (const candidate of candidates(root, ref.target)) {
 			if (await candidate.locator("visible=true").count()) {
-				return "visible";
+				return 1;
 			}
 		}
-		return "not visible";
-	}, { message: `${word} "${text}" is not visible` }).toBe("not visible");
+		return 0;
+	}, { message: `${ref.describe} is not visible` }).toBe(0);
+});
+
+/**
+ * States: enabled, disabled, visible, hidden, checked, unchecked, on, off, selected,
+ * not selected, pressed, expanded, collapsed, focused, editable, read only; value states
+ * Error, Warning, Success, Information; any other word is a UI5 look (emphasized ...).
+ * @example Then I expect that the button "Save" is "disabled"
+ * @example Then I expect that the 2. row is "selected"
+ * @example Then I expect that "Email" is "Error"
+ */
+define(Then, { before: "I expect that ", after: " is {string}" }, async ({ ui5 }, ref, state) => {
+	const inputish = /^(error|warning|success|information|editable|read ?only)$/i.test(state) && ref.target.kind === "text";
+	const target = await resolve(ui5, ref, { input: inputish });
+	await expect.poll(() => stateOf(target, state), { message: `${ref.describe} is ${state}` }).toBe(true);
+});
+
+/** Value of an input, or the shown text of a Select. @example Then the value of "Name" is "Jane Doe" */
+define(Then, { before: "the value of ", after: " is {string}" }, async ({ ui5 }, ref, value) => {
+	const input = await resolve(ui5, ref, { input: true });
+	await expect.poll(() => input.evaluate((el) => (el.matches("input,textarea") ? el.value : el.innerText).trim()),
+		{ message: `value of ${ref.describe}` }).toBe(value);
+});
+
+/** Counts visible elements of a kind; rows and items count data rows. @example Then I should see 5 rows at the "table" */
+for (const location of LOCATIONS) {
+	const step = async ({ ui5 }, n, words, ...args) => {
+		const root = await locate(ui5, location.parse(args));
+		const word = words.replace(/(xes|ches|shes|sses)$/, (m) => m.slice(0, -2)).replace(/s$/, "");
+		await expect(ofKind(root, word), `${n} ${words}`).toHaveCount(n);
+	};
+	Object.defineProperty(step, "length", { value: 3 + location.size }); // for playwright-bdd's argument check
+	Then(`I should see {int} {word}${location.expr}`, step);
 }
 
-/** @example Then I should not see the button "Save" */
-Then("I should not see the {word} {string}", async ({ ui5 }, word, text) => {
-	await notVisible(await ui5.scope(), word, text);
-});
-
-/** @example Then I should not see the button "Save" at the "page footer" */
-Then("I should not see the {word} {string} at the {string}", async ({ ui5 }, word, text, areaName) => {
-	await notVisible(await ui5.area(areaName), word, text);
-});
-
-/** @example Then I should see the page title "Products" */
-Then("I should see the page title {string}", async ({ ui5 }, title) => {
-	const header = await ui5.area("page title");
-	await control(header, "title", title);
-});
+/**
+ * Cells by column header; $row is the 1-based row, $highlight the row's highlight
+ * (Error, Warning, Success, Information).
+ * @example
+ *   Then I should see the rows
+ *     | $row | Product           | Price  |
+ *     | 1    | Notebook Basic 15 | 956.00 |
+ */
+for (const location of LOCATIONS.slice(0, 2)) {
+	const step = async ({ ui5 }, ...args) => {
+		const dataTable = args.pop();
+		const root = await locate(ui5, location.parse(args));
+		const table = (await root.locator("[role=grid], [role=treegrid], table").locator("visible=true").count())
+			? root.locator("[role=grid], [role=treegrid], table").locator("visible=true").first()
+			: root;
+		for (const expected of dataTable.hashes()) {
+			const row = rows(table).nth(Number(expected.$row) - 1);
+			for (const [key, value] of Object.entries(expected)) {
+				if (key === "$row" || value === "") {
+					continue;
+				}
+				if (key === "$highlight") {
+					await expect(row.locator(`.sapMLIBHighlight${value}`), `row ${expected.$row} highlight`).toHaveCount(1);
+					continue;
+				}
+				const cell = cells(row).nth(await columnIndex(table, key));
+				await expect(cell, `row ${expected.$row}, column "${key}"`).toContainText(value);
+			}
+		}
+	};
+	Object.defineProperty(step, "length", { value: 2 + location.size }); // fixtures, location, data table
+	Then(`I should see the rows${location.expr}`, step);
+}
 
 // --- states -------------------------------------------------------------------------
 
@@ -65,6 +127,7 @@ async function stateOf(locator, state) {
 		case "focused": return locator.evaluate((el) => el.contains(document.activeElement));
 		case "editable": return !(await isDisabled(locator)) && !(await isReadOnly(locator));
 		case "readonly": return isReadOnly(locator);
+		case "error": case "warning": case "success": case "information": return (await valueState(locator)) === s;
 		default: return hasLook(locator, state);
 	}
 }
@@ -98,6 +161,23 @@ async function isSelected(locator) {
 		/(^|\s)sap\w*(Selected|Pressed|Active)(\s|$)/.test(el.className));
 }
 
+/**
+ * Value state as UI5 renders it: a class like sapMInputBaseContentWrapperError on the
+ * field or a wrapper around it (aria-invalid for errors).
+ */
+async function valueState(locator) {
+	return locator.evaluate((el) => {
+		const states = ["Error", "Warning", "Success", "Information"];
+		for (let node = el, depth = 0; node && depth < 6; node = node.parentElement, depth++) {
+			const hit = states.find((v) => new RegExp(`(^|\\s)sapM\\w*(State|Wrapper)${v}(\\s|$)`).test(node.className));
+			if (hit) {
+				return hit.toLowerCase();
+			}
+		}
+		return el.getAttribute("aria-invalid") === "true" ? "error" : "none";
+	});
+}
+
 /** e.g. "emphasized" -> a UI5 class ending in "Emphasized" on the element or inside it. */
 async function hasLook(locator, look) {
 	const word = look.replace(/(^|\s)(\w)/g, (_, s, c) => c.toUpperCase());
@@ -106,156 +186,6 @@ async function hasLook(locator, look) {
 		return re.test(el.className) || [...el.querySelectorAll("*")].some((d) => re.test(d.className?.baseVal ?? d.className));
 	}, word);
 }
-
-async function expectState(locator, state, what) {
-	await expect.poll(() => stateOf(locator, state), { message: `${what} is ${state}` }).toBe(true);
-}
-
-/** @example Then I expect that the button "Save" is "disabled" */
-Then("I expect that the {word} {string} is {string}", async ({ ui5 }, word, text, state) => {
-	const target = await control(await ui5.scope(), word, text);
-	await expectState(target, state, `${word} "${text}"`);
-});
-
-/** @example Then I expect that the button "Save" at the "page footer" is "enabled" */
-Then("I expect that the {word} {string} at the {string} is {string}", async ({ ui5 }, word, text, areaName, state) => {
-	const target = await control(await ui5.area(areaName), word, text);
-	await expectState(target, state, `${word} "${text}"`);
-});
-
-/** The control the last step acted on. @example Then the pressed button is "emphasized" */
-Then("the pressed {word} is {string}", async ({ ui5 }, word, state) => {
-	if (!ui5.last) {
-		throw new Error("no control was pressed before");
-	}
-	await expectState(ui5.last, state, `the pressed ${word}`);
-});
-
-/** @example Then I expect that the 2. row is "selected" */
-Then("I expect that the {int}. {word} is {string}", async ({ ui5 }, n, word, state) => {
-	await expectState(await nthControl(await ui5.scope(), word, n), state, `${n}. ${word}`);
-});
-
-// --- inputs -------------------------------------------------------------------------
-
-/** Value of an input, or the shown text of a Select. @example Then the value of "Name" is "Jane Doe" */
-Then("the value of {string} is {string}", async ({ ui5 }, label, value) => {
-	const input = await field(await ui5.scope(), label);
-	// an <input> has a value; a UI5 Select shows its value as text
-	await expect.poll(() => input.evaluate((el) => (el.matches("input,textarea") ? el.value : el.innerText).trim()),
-		{ message: `value of "${label}"` }).toBe(value);
-});
-
-const VALUE_STATES = ["Error", "Warning", "Success", "Information"];
-
-/**
- * Value state as UI5 renders it: a class like sapMInputBaseContentWrapperError on the
- * field's wrapper (aria-invalid for errors).
- * @example Then the value-state of "Email" is "Error"
- */
-Then("the value-state of {string} is {string}", async ({ ui5 }, label, state) => {
-	const input = await field(await ui5.scope(), label);
-	const wanted = state.charAt(0).toUpperCase() + state.slice(1).toLowerCase();
-	await expect.poll(() => input.evaluate((el, states) => {
-		for (let node = el, depth = 0; node && depth < 6; node = node.parentElement, depth++) {
-			const hit = states.find((s) => new RegExp(`(^|\\s)sapM\\w*(State|Wrapper)${s}(\\s|$)`).test(node.className));
-			if (hit) {
-				return hit;
-			}
-		}
-		return el.getAttribute("aria-invalid") === "true" ? "Error" : "None";
-	}, VALUE_STATES), { message: `value-state of "${label}"` }).toBe(wanted);
-});
-
-// --- popups -------------------------------------------------------------------------
-
-function popup(page, word) {
-	return word === "popover"
-		? page.locator(".sapMPopover:visible")
-		: page.locator(".sapMDialog:visible, [role=dialog]:visible, [role=alertdialog]:visible");
-}
-
-/** @example Then a dialog with the title "Confirm" is open */
-Then("a {word} with the title {string} is open", async ({ page }, word, title) => {
-	const open = popup(page, word).last();
-	await expect(open).toBeVisible();
-	// the title is a heading in the popup's header, and part of the popup's accessible name
-	const heading = open.getByRole("heading", { name: title }).or(open.locator(".sapMTitle, .sapMDialogTitle").filter({ hasText: title }));
-	const named = page.getByRole("dialog", { name: title }).or(page.getByRole("alertdialog", { name: title }));
-	await expect(heading.or(named).first()).toBeVisible();
-});
-
-/** @example Then a popover with the content "Saved" is open */
-Then("a {word} with the content {string} is open", async ({ page }, word, content) => {
-	await expect(popup(page, word).last()).toContainText(content);
-});
-
-/** @example Then no dialog is open */
-Then("no {word} is open", async ({ page }, word) => {
-	await expect(popup(page, word)).toHaveCount(0);
-});
-
-/** @example Then I should see a message toast */
-Then("I should see a message toast", async ({ page }) => {
-	await expect(page.locator(".sapMMessageToast").last()).toBeVisible();
-});
-
-/** @example Then I should see a message toast with the text "Saved" */
-Then("I should see a message toast with the text {string}", async ({ page }, text) => {
-	await expect(page.locator(".sapMMessageToast").filter({ hasText: text }).last()).toBeVisible();
-});
-
-// --- tables and lists -----------------------------------------------------------------
-
-async function container(ui5, word) {
-	return area(ui5.page, await ui5.scope(), word.toLowerCase() === "list" ? "list" : "table");
-}
-
-/** Counts data rows/items. @example Then I see a table with 5 rows */
-Then("I see a {word} with {int} row(s)", async ({ ui5 }, word, n) => {
-	await expect(rows(await container(ui5, word))).toHaveCount(n);
-});
-
-/** @example Then I see a list with 3 items */
-Then("I see a {word} with {int} item(s)", async ({ ui5 }, word, n) => {
-	await expect(rows(await container(ui5, word))).toHaveCount(n);
-});
-
-/** @example Then the 1. row contains "HT-1000" */
-Then("the {int}. row contains {string}", async ({ ui5 }, n, text) => {
-	await expect(await nthControl(await ui5.scope(), "row", n)).toContainText(text);
-});
-
-/** @example Then I should see a row containing "HT-1000" */
-Then("I should see a row containing {string}", async ({ ui5 }, text) => {
-	await expect(rows(await ui5.scope()).filter({ hasText: text }).first()).toBeVisible();
-});
-
-/**
- * Checks cells by column header. $row is the 1-based row; $highlight checks the
- * row's highlight (Error, Warning, Success, Information).
- * @example
- *   Then some table rows should be
- *     | $row | Product   | Price  |
- *     | 1    | Notebook  | 956.00 |
- */
-Then("some table row(s) should be", async ({ ui5 }, dataTable) => {
-	const table = await container(ui5, "table");
-	for (const expected of dataTable.hashes()) {
-		const row = rows(table).nth(Number(expected.$row) - 1);
-		for (const [key, value] of Object.entries(expected)) {
-			if (key === "$row" || value === "") {
-				continue;
-			}
-			if (key === "$highlight") {
-				await expect(row.locator(`.sapMLIBHighlight${value}`), `row ${expected.$row} highlight`).toHaveCount(1);
-				continue;
-			}
-			const cell = cells(row).nth(await columnIndex(table, key));
-			await expect(cell, `row ${expected.$row}, column "${key}"`).toContainText(value);
-		}
-	}
-});
 
 // --- page -------------------------------------------------------------------------
 

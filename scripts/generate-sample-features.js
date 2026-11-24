@@ -12,37 +12,52 @@
 //   node scripts/generate-sample-features.js Button Table
 //
 // The list of samples comes from the OpenUI5 repository at the pinned UI5 version and
-// is kept in test/samples.json (delete it to refresh).
+// is kept in test/samples.json (delete it to refresh). Arguments: "Button" (sap.m) or "sap.f/DynamicPageFreeStyle".
 
 import { chromium } from "@playwright/test";
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
+import { cpus } from "node:os";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import * as dom from "../src/dom.js";
 
 const UI5_VERSION = process.env.UI5_VERSION || "1.154.0";
 const PORT = 8799;
+const WORKERS = Number(process.env.WORKERS || cpus().length);
 const root = fileURLToPath(new URL("..", import.meta.url));
 const listFile = `${root}test/samples.json`;
-const outDir = `${root}test/features/samples/`;
+const outDir = `${root}test/features/samples/`; // one folder per library
 const snapDir = process.env.SNAPSHOT_DIR; // optional: keep the accessibility trees
 
+/** All samples as "<library>/<Sample>", from test/samples.json (refreshed from GitHub when missing). */
 async function sampleList() {
-	if (existsSync(listFile)) {
-		return JSON.parse(await readFile(listFile, "utf8")).samples;
+	if (!existsSync(listFile)) {
+		const libs = {};
+		const api = "https://api.github.com/repos/UI5/openui5";
+		const src = await (await fetch(`${api}/contents/src?ref=${UI5_VERSION}`)).json();
+		await Promise.all(src.filter((e) => e.type === "dir").map(async ({ name: lib }) => {
+			const dir = `src/${lib}/test/${lib.replaceAll(".", "/")}/demokit/sample`;
+			const entries = await (await fetch(`${api}/contents/${dir}?ref=${UI5_VERSION}`)).json();
+			if (!Array.isArray(entries)) {
+				return;
+			}
+			const names = [];
+			await Promise.all(entries.filter((e) => e.type === "dir").map(async ({ name }) => {
+				const url = `https://sdk.openui5.org/${UI5_VERSION}/test-resources/${lib.replaceAll(".", "/")}/demokit/sample/${name}/manifest.json`;
+				if ((await fetch(url, { method: "HEAD" })).ok) {
+					names.push(name); // folders without a manifest are shared data or test pages
+				}
+			}));
+			if (names.length) {
+				libs[lib] = names.sort((x, y) => x.toLowerCase().localeCompare(y.toLowerCase()));
+			}
+		}));
+		const sorted = Object.fromEntries(Object.entries(libs).sort());
+		await writeFile(listFile, JSON.stringify({ ui5: UI5_VERSION, libraries: sorted }, null, "\t") + "\n");
 	}
-	const api = `https://api.github.com/repos/UI5/openui5/contents/src/sap.m/test/sap/m/demokit/sample?ref=${UI5_VERSION}`;
-	const dirs = (await (await fetch(api)).json()).filter((e) => e.type === "dir").map((e) => e.name);
-	const samples = [];
-	for (const name of dirs) {
-		const res = await fetch(`https://sdk.openui5.org/${UI5_VERSION}/test-resources/sap/m/demokit/sample/${name}/Component.js`, { method: "HEAD" });
-		if (res.ok) {
-			samples.push(name);
-		}
-	}
-	await writeFile(listFile, JSON.stringify({ ui5: UI5_VERSION, source: api, samples }, null, "\t") + "\n");
-	return samples;
+	const { libraries } = JSON.parse(await readFile(listFile, "utf8"));
+	return Object.entries(libraries).flatMap(([lib, names]) => names.map((name) => `${lib}/${name}`));
 }
 
 // --- reading the accessibility tree ---------------------------------------------
@@ -51,7 +66,9 @@ async function sampleList() {
 function parse(snapshot) {
 	const nodes = [];
 	const stack = [];
-	for (const line of snapshot.split("\n")) {
+	for (const raw of snapshot.split("\n")) {
+		// YAML quotes lines that contain ": ", e.g. - 'button "Show (Growing: True)"'
+		const line = raw.replace(/^(\s*- )'(.*)'(:?)$/, (_, a, b, c) => a + b.replace(/''/g, "'") + c);
 		const m = line.match(/^(\s*)- (\w+)(?: "((?:[^"\\]|\\.)*)")?((?: \[[^\]]+\])*)/);
 		if (!m) {
 			continue;
@@ -70,19 +87,20 @@ function parse(snapshot) {
 	return nodes;
 }
 
-const usable = (name) => name && name.length <= 60 && !/["\n\\]|__|\{|\}/.test(name) && /\p{L}/u.test(name);
+// names that change with time or layout make flaky steps: dates and times, "94 more"
+// (tokens that do not fit), and the overflow button of a toolbar
+const CHANGING = /\d{1,2}:\d{2}|\b(january|february|march|april|may|june|july|august|september|october|november|december)\b|\d+ more$|^(additional options|more)$/i;
+const usable = (name) => name && name.length <= 60 && !/["\n\t\\]|__|\{|\}/.test(name) && (/\p{L}/u.test(name) || /^\d{1,3}$/.test(name)) && !CHANGING.test(name);
 
-function areaOf(node) {
-	if (node.ancestors.some((r) => r === "dialog" || r === "alertdialog")) {
-		return null; // dialogs open at start are rare; leave them out
-	}
-	if (node.ancestors.includes("banner")) {
-		return "page header";
-	}
-	if (node.ancestors.includes("contentinfo")) {
-		return "page footer";
-	}
-	return "";
+/** The page area an element is in, asked the way the steps define areas; null inside a dialog. */
+async function areaOf(element) {
+	return element.evaluate((el, areas) => {
+		if (el.closest(".sapMDialog, .sapMPopover, [role=dialog], [role=alertdialog]")) {
+			return null; // dialogs open at start are rare; leave them out
+		}
+		const found = ["page footer", "page header"].find((name) => el.closest(areas[name]));
+		return found || "";
+	}, dom.AREA_SELECTORS);
 }
 
 // Named controls a user sees, as "I should see the <word> ..." (and how many of each).
@@ -95,13 +113,15 @@ const WORDS = {
 const DONT_PRESS = /back|delete|remove|close|logout|sign out|upload|download|print|share|e-?mail|full ?screen|open sap|homepage/i;
 // unnamed controls are used by position: "I press the 1. combobox"; what to do after pressing
 const BY_POSITION = [
-	["textbox", ["I type \"Test\""]],
-	["searchbox", ["I type \"Test\""]],
+	["textbox", ["I write \"Test\""]],
+	["searchbox", ["I write \"Test\""]],
 	["combobox", ["I press \"Escape\" key"]],
 	["switch", []],
 	["checkbox", []],
 	["radio", []],
-	["slider", ["I press \"ArrowRight\" key"]]
+	["slider", ["I press \"ArrowRight\" key"]],
+	["tab", []],
+	["button", []]
 ];
 
 const isDisabled = (el) => el.disabled === true || el.getAttribute("aria-disabled") === "true" ||
@@ -127,35 +147,45 @@ async function steps(page, nodes) {
 	const actions = [];
 	for (const node of nodes) {
 		const [word, max] = WORDS[node.role] || [];
-		const area = areaOf(node);
-		if (!word || area === null || !usable(node.name) || counts.get(key(node)) > 1 || (seen.get(node.role) || 0) >= max) {
+		if (!word || !usable(node.name) || counts.get(key(node)) > 1 || (seen.get(node.role) || 0) >= max) {
 			continue;
 		}
-		const found = await resolve(page, area, (root) => dom.control(root, word, node.name, { timeout: 1500 }));
+		// find it on the page, then say where it is, then check the step finds it there too
+		const anywhere = await resolve(page, "", (root) => dom.control(root, word, node.name, { timeout: 1500 }));
+		const area = anywhere && await areaOf(anywhere);
+		const found = area === null || !anywhere ? null : area
+			? await resolve(page, area, (root) => dom.control(root, word, node.name, { timeout: 1500 }))
+			: anywhere;
 		if (!found) {
 			continue;
 		}
 		seen.set(node.role, (seen.get(node.role) || 0) + 1);
 		const at = area ? ` at the "${area}"` : "";
 		const disabled = await found.evaluate(isDisabled);
-		checks.push(disabled
-			? `I expect that the ${word} "${node.name}"${at} is "disabled"`
-			: `I should see the ${word} "${node.name}"${at}`);
+		const readOnly = disabled && await found.evaluate((el) => {
+			const input = el.matches("input,textarea") ? el : el.querySelector("input,textarea");
+			return !el.disabled && !input?.disabled && (el.getAttribute("aria-readonly") === "true" || !!input?.readOnly);
+		});
+		checks.push(readOnly
+			? `I expect that the ${word} "${node.name}"${at} is "read only"`
+			: disabled
+				? `I expect that the ${word} "${node.name}"${at} is "disabled"`
+				: `I should see the ${word} "${node.name}"${at}`);
 		const external = await found.evaluate((el) => /^https?:/.test(el.getAttribute("href") || ""));
 		if (!disabled && !external && ["button", "link", "tab"].includes(node.role) && !DONT_PRESS.test(node.name) &&
 			!actions.some((a) => a.kind === node.role)) {
 			actions.push({ kind: node.role, steps: [`I press the ${word} "${node.name}"${at}`] });
 		}
 		if (!disabled && word === "input" && node.role === "textbox" && !actions.some((a) => a.kind === "write")) {
-			actions.push({ kind: "write", steps: [`I write into "${node.name}": "Test"`] });
+			actions.push({ kind: "write", steps: [`I write "Test" into "${node.name}"`] });
 		}
 	}
 	// a row of a list or table, by its text
 	const rows = dom.rows(page.locator("body"));
-	const texts = (await rows.evaluateAll((els) => els.slice(0, 5).map((el) => el.innerText))).flatMap((t) => t.split("\n").map((l) => l.trim()));
+	const texts = (await rows.evaluateAll((els) => els.slice(0, 5).map((el) => el.innerText))).flatMap((t) => t.split(/[\n\t]/).map((l) => l.trim()));
 	const rowText = texts.find(usable);
 	if (rowText) {
-		checks.push(`I should see a row containing "${rowText}"`);
+		checks.push(`I should see the row "${rowText}"`);
 	}
 	if (texts.length) {
 		actions.push({ kind: "row", steps: ["I press the 1. row"] });
@@ -197,11 +227,11 @@ async function tryAction(context, name, action) {
 				await dom.userClick(await dom.nthControl(body, m[2], Number(m[1])));
 			} else if ((m = step.match(/^I press the (\w+) "(.+)"$/))) {
 				await dom.userClick(await dom.control(body, m[1], m[2]));
-			} else if ((m = step.match(/^I write into "(.+)": "(.+)"$/))) {
-				const input = await dom.field(body, m[1]);
-				await input.fill(m[2]);
+			} else if ((m = step.match(/^I write "(.+)" into "(.+)"$/))) {
+				const input = await dom.field(body, m[2]);
+				await input.fill(m[1]);
 				await input.blur();
-			} else if ((m = step.match(/^I type "(.+)"$/))) {
+			} else if ((m = step.match(/^I write "(.+)"$/))) {
 				await page.keyboard.type(m[1]);
 			} else if ((m = step.match(/^I press "(.+)" key$/))) {
 				await page.keyboard.press(m[1]);
@@ -238,10 +268,13 @@ function feature(name, { checks, actions }) {
 // --- main --------------------------------------------------------------------------
 
 const only = process.argv.slice(2);
-const samples = only.length ? only : await sampleList();
+const samples = only.length ? only.map((s) => (s.includes("/") ? s : `sap.m/${s}`)) : await sampleList();
 const server = spawn(process.execPath, [`${root}test/host/server.js`], { env: { ...process.env, PORT: String(PORT) }, stdio: "ignore" });
 await new Promise((resolve) => setTimeout(resolve, 500));
 await mkdir(outDir, { recursive: true });
+for (const lib of new Set(samples.map((s) => s.split("/")[0]))) {
+	await mkdir(outDir + lib, { recursive: true });
+}
 if (snapDir) {
 	await mkdir(snapDir, { recursive: true });
 }
@@ -263,7 +296,7 @@ async function worker() {
 			await page.waitForTimeout(500);
 			const snapshot = await page.locator("body").ariaSnapshot();
 			if (snapDir) {
-				await writeFile(`${snapDir}/${name}.yml`, snapshot);
+				await writeFile(`${snapDir}/${name.replace("/", "__")}.yml`, snapshot);
 			}
 			const found = await steps(page, parse(snapshot));
 			for (const action of [...found.actions]) {
@@ -287,7 +320,7 @@ async function worker() {
 	}
 	await context.close();
 }
-await Promise.all(Array.from({ length: 8 }, worker));
+await Promise.all(Array.from({ length: WORKERS }, worker));
 await browser.close();
 server.kill();
 if (!only.length) {

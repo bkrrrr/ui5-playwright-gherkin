@@ -1,36 +1,36 @@
-Feature: Pressing controls
-	The press steps find a control by a word and its text, the way a user names it.
+Feature: Pressing
+	One verb, every target: the <word> "<text>", the <n>. <word>, or just "<text>".
 
-	Scenario: Press a button and see a message toast
+	Scenario: Press a button, see the message toast
 		Given I open the site "Button"
 		When I press the button "Accept"
-		Then I should see a message toast with the text "Pressed"
+		Then I should see the text "Pressed" at the "message toast"
 		And no errors occurred
 
 	Scenario: Press anything by its text
 		Given I open the site "Button"
 		When I press "Reject"
-		Then I should see a message toast
+		Then I should see a text at the "message toast"
 
 	Scenario: Press a link that opens a dialog, close it with a key
 		Given I open the site "Link"
 		When I press the link "Open message box"
-		Then a dialog with the title "Alert" is open
+		Then I should see the title "Alert" at the "dialog"
 		When I press "Escape" key
-		Then no dialog is open
+		Then I should not see a dialog
 
-	Scenario: Confirm a dialog at the dialog area
+	Scenario: Press in a dialog
 		Given I open the site "Link"
 		When I press the link "Open message box"
 		And I press the button "OK" at the "dialog"
-		Then no dialog is open
+		Then I should not see a dialog
 
-	Scenario: The pressed control keeps its look
+	Scenario: Press by position
 		Given I open the site "Button"
-		When I press the button "Emphasized" at the "page footer"
-		Then the pressed button is "emphasized"
+		When I press the 2. button at the "page footer"
+		Then I should see a text at the "message toast"
 
-	Scenario: Hover over a control
+	Scenario: Hover
 		Given I open the site "Button"
 		When I hover over the button "Accept"
 		Then I expect that the button "Accept" is "visible"

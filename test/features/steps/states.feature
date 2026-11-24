@@ -1,4 +1,5 @@
-Feature: States of controls
+Feature: States
+	I expect that <target> is "<state>"
 
 	Scenario: Enabled and disabled
 		Given I open the site "Button"
@@ -31,3 +32,13 @@ Feature: States of controls
 		When I press the tab "51 Heavy"
 		Then I expect that the tab "51 Heavy" is "selected"
 		And I expect that the tab "123 Products" is "not selected"
+
+	Scenario: Value states
+		Given I open the site "MultiInputValueStates"
+		Then I expect that "MultiInput with value state 'Error'" is "Error"
+		And I expect that "MultiInput with value state 'Warning'" is "Warning"
+		And I expect that "MultiInput with value state 'Success'" is "Success"
+
+	Scenario: Looks
+		Given I open the site "Button"
+		Then I expect that the button "Emphasized" at the "page footer" is "emphasized"
