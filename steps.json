@@ -100,8 +100,12 @@
 			"does": "counts; rows/items count what the table reports (title counter, growing trigger, aria-rowcount)"
 		},
 		{
-			"step": "Then I should see the rows<location>",
-			"does": "data table of cells by column header; $row (1-based), $highlight"
+			"step": "Then I should see rows<location>",
+			"does": "data table: rows like these exist, cells by column header; $row pins a line to that row (1-based), $highlight; also \"the rows\""
+		},
+		{
+			"step": "Then I should see the columns<location>",
+			"does": "data table of visible column headers in order; a first column phone/tablet/desktop checks each at that window size"
 		},
 		{
 			"step": "Then the URL should contain \"<text>\"",
@@ -435,8 +439,10 @@
 		"Then I should see {int} {word} at the {string}",
 		"Then I should see {int} {word} in the {int}. row",
 		"Then I should see {int} {word} in the row {string}",
-		"Then I should see the rows",
-		"Then I should see the rows at the {string}",
+		"Then I should see (the )rows",
+		"Then I should see (the )rows at the {string}",
+		"Then I should see the columns",
+		"Then I should see the columns at the {string}",
 		"Then the URL should contain {string}",
 		"Then no errors occurred"
 	]

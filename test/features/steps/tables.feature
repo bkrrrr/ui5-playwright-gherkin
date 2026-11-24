@@ -8,6 +8,10 @@ Feature: Tables and lists
 			| $row | Product           | Supplier          | Price    |
 			| 1    | Notebook Basic 15 | Very Best Screens | 956.00   |
 			| 2    | Notebook Basic 17 | Very Best Screens | 1,249.00 |
+		And I should see rows
+			| Product           | Price  | Supplier          |
+			| Notebook Basic 17 | 1,249  | Very Best Screens |
+			| Notebook Basic 15 | 956.00 |                   |
 		And I should see the text "HT-1000" in the 1. row
 		And I should see the row "HT-1001"
 
@@ -29,3 +33,12 @@ Feature: Tables and lists
 		Then I should see the row "Notebook Basic 15"
 		When I press the 2. row
 		Then no errors occurred
+
+	Scenario: Columns per screen size
+		Given I open the site "Table"
+		Then I should see the columns
+			| Desktop | Product | Supplier | Dimensions | Weight | Price |
+			| Tablet  | Product | Supplier | Dimensions | Weight | Price |
+			| Phone   | Product | Price    |            |        |       |
+		And I should see the columns
+			| Product | Supplier | Dimensions | Weight | Price |

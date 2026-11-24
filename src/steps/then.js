@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import { Then } from "../fixtures.js";
-import { cells, columnIndex, nthControl, ofKind, rowCount, rows } from "../dom.js";
+import { cells, columnIndex, nthControl, ofKind, rowCount, rows, waitForSettled } from "../dom.js";
 import { ANY, LOCATIONS, TARGETS, candidates, define, locate, resolve, rootOf } from "./grammar.js";
 import { stateOf, valueOf } from "../states.js";
 export { STATES } from "../states.js";
@@ -80,12 +80,32 @@ for (const location of LOCATIONS) {
 }
 
 /**
- * Cells by column header; $row is the 1-based row, $highlight the row's highlight
- * (Error, Warning, Success, Information).
+ * Waits until some row of the table has all the expected cells (by column header, the cell
+ * contains the text) and, if given, the highlight. Which row does not matter.
+ */
+async function expectSomeRow(table, expected) {
+	const wanted = Object.entries(expected).filter(([k, v]) => k !== "$row" && v !== "");
+	const columns = {};
+	for (const [key] of wanted.filter(([k]) => k !== "$highlight")) {
+		columns[key] = await columnIndex(table, key);
+	}
+	const describe = wanted.map(([k, v]) => `${k}: ${v}`).join(", ");
+	await expect.poll(() => rows(table).evaluateAll((els, { wanted, columns }) => els.some((row) => {
+		const cells = [...row.children].filter((c) => c.matches("[role=gridcell], td:not(.sapMListTblHighlightCell):not(.sapMListTblNavigatedCell):not(.sapMListTblSelCol):not(.sapMListTblDummyCell)"));
+		return wanted.every(([key, value]) => key === "$highlight"
+			? !!row.querySelector(`.sapMLIBHighlight${value}`)
+			: (cells[columns[key]]?.innerText || "").includes(value));
+	}), { wanted, columns }), { message: `a row with ${describe}` }).toBe(true);
+}
+
+/**
+ * Rows like these exist: each line is found in some row, cells by column header (the cell
+ * contains the text). $row pins the line to that row (1-based); $highlight checks the row's
+ * highlight (Error, Warning, Success, Information). "the" is optional.
  * @example
- *   Then I should see the rows
- *     | $row | Product           | Price  |
- *     | 1    | Notebook Basic 15 | 956.00 |
+ *   Then I should see rows
+ *     | Product           | Price  |
+ *     | Notebook Basic 15 | 956.00 |
  */
 for (const location of LOCATIONS.slice(0, 2)) {
 	const step = async ({ ui5 }, ...args) => {
@@ -95,6 +115,10 @@ for (const location of LOCATIONS.slice(0, 2)) {
 			? root.locator("[role=grid], [role=treegrid], table").locator("visible=true").first()
 			: root;
 		for (const expected of dataTable.hashes()) {
+			if (!expected.$row) {
+				await expectSomeRow(table, expected);
+				continue;
+			}
 			const row = rows(table).nth(Number(expected.$row) - 1);
 			for (const [key, value] of Object.entries(expected)) {
 				if (key === "$row" || value === "") {
@@ -110,9 +134,53 @@ for (const location of LOCATIONS.slice(0, 2)) {
 		}
 	};
 	Object.defineProperty(step, "length", { value: 2 + location.size }); // fixtures, location, data table
-	Then(`I should see the rows${location.expr}`, step);
+	Then(`I should see (the )rows${location.expr}`, step);
 }
 
+
+/** The first visible table in root, or root itself when it is one. */
+async function tableIn(root) {
+	const tables = root.locator("[role=grid], [role=treegrid], table").locator("visible=true");
+	return (await tables.count()) ? tables.first() : root;
+}
+
+/**
+ * Visible column headers, in order. With a device in the first column, each row is checked
+ * at that window size (phone, tablet, desktop; responsive tables move columns into a pop-in
+ * on small screens), and the window size is restored afterwards. Empty cells are ignored.
+ * @example
+ *   Then I should see the columns
+ *     | Desktop | Product | Supplier | Price |
+ *     | Phone   | Product | Price    |       |
+ */
+for (const location of LOCATIONS.slice(0, 2)) {
+	const step = async ({ ui5, page }, ...args) => {
+		const dataTable = args.pop();
+		const devices = Object.fromEntries(Object.entries(ui5.deviceSizes).map(([k, v]) => [k.toLowerCase(), v]));
+		const original = page.viewportSize();
+		try {
+			for (const row of dataTable.raw()) {
+				const device = devices[row[0].trim().toLowerCase()];
+				if (device) {
+					await page.setViewportSize(device);
+					await waitForSettled(page);
+				}
+				const expected = (device ? row.slice(1) : row).map((c) => c.trim()).filter(Boolean);
+				const table = await tableIn(await locate(ui5, location.parse(args)));
+				await expect.poll(async () => (await table.locator("[role=columnheader]:visible, th:visible").allInnerTexts())
+					.map((t) => t.replace(/\s+/g, " ").trim()).filter(Boolean),
+				{ message: `columns${device ? " on a " + row[0].trim() : ""}` }).toEqual(expected);
+			}
+		} finally {
+			if (original) {
+				await page.setViewportSize(original);
+				await waitForSettled(page);
+			}
+		}
+	};
+	Object.defineProperty(step, "length", { value: 2 + location.size }); // fixtures, location, data table
+	Then(`I should see the columns${location.expr}`, step);
+}
 
 // --- page -------------------------------------------------------------------------
 

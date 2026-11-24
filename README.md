@@ -129,18 +129,26 @@ A few steps outside the pattern:
 | `When I press "<key>" key` | `Enter`, `Escape`, `Tab`, `ArrowDown`, `Control+A` … |
 | `When I look at the "<area>"` / `When I look at the whole page` | following steps look only at that area |
 | `Then I should see <n> <words>` (+ location) | counts: `I should see 3 buttons at the "toolbar"`; rows count what the table reports: the counter in its title ("Products (123)"), the growing trigger ("More [ 20 / 123 ]") or `aria-rowcount` (sap.ui.table renders only the visible rows), else the rendered rows |
-| `Then I should see the rows` (+ `at the "<area>"`) | cells by column header, see below |
+| `Then I should see rows` (+ `at the "<area>"`) | rows like these exist, cells by column header, see below |
+| `Then I should see the columns` (+ `at the "<area>"`) | visible column headers in order; with a first column `phone`/`tablet`/`desktop`, each row is checked at that window size |
 | `Then the URL should contain "<text>"` | |
 | `Then no errors occurred` | no uncaught JavaScript error since the site was opened |
 | `When I debug` | opens the Playwright inspector |
 
 ```gherkin
-Then I should see the rows
-	| $row | Product           | Price  | $highlight |
-	| 1    | Notebook Basic 15 | 956.00 | Success    |
+Then I should see rows
+	| Product           | Price  | $highlight |
+	| Notebook Basic 15 | 956.00 | Success    |
 ```
 
-`$row` is 1-based; `$highlight` is the row's highlight.
+Each line must match some row, wherever it is: by column header, the cell contains the text; empty
+cells are not checked. Add `$row` (1-based) to pin a line to that row; `$highlight` is the row's highlight.
+
+```gherkin
+Then I should see the columns
+	| Desktop | Product | Supplier | Price |
+	| Phone   | Product | Price    |       |
+```
 
 **States:** `enabled`, `disabled`, `visible`, `hidden`, `checked`, `unchecked`, `on`, `off`, `selected`,
 `not selected`, `pressed`, `expanded`, `collapsed`, `focused`, `editable`, `read only`; value states

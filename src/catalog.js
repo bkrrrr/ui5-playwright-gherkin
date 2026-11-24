@@ -29,7 +29,8 @@ export const FIXED = [
 	{ step: "When I look at the whole page", does: "ends I look at" },
 	{ step: "When I debug", does: "opens the Playwright inspector" },
 	{ step: "Then I should see <n> <words><location>", does: "counts; rows/items count what the table reports (title counter, growing trigger, aria-rowcount)" },
-	{ step: "Then I should see the rows<location>", does: "data table of cells by column header; $row (1-based), $highlight" },
+	{ step: "Then I should see rows<location>", does: "data table: rows like these exist, cells by column header; $row pins a line to that row (1-based), $highlight; also \"the rows\"" },
+	{ step: "Then I should see the columns<location>", does: "data table of visible column headers in order; a first column phone/tablet/desktop checks each at that window size" },
 	{ step: "Then the URL should contain \"<text>\"", does: "" },
 	{ step: "Then no errors occurred", does: "no uncaught JavaScript error since the site was opened" }
 ];
