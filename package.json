@@ -22,7 +22,7 @@
     "gherkin",
     "bdd"
   ],
-  "license": "Apache-2.0",
+  "license": "UNLICENSED",
   "type": "module",
   "devDependencies": {
     "@cucumber/cucumber-expressions": "19.0.0",
@@ -49,5 +49,6 @@
   },
   "engines": {
     "node": ">=20"
-  }
+  },
+  "private": true
 }

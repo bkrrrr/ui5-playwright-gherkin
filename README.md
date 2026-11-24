@@ -67,8 +67,9 @@ Run with `npx bddgen && npx playwright test`.
 
 `defineUi5BddConfig({ reuseContext: true })` lets the tests of a worker share one browser context: each
 test still opens its own page with a full page load, but the browser keeps UI5's files in its cache.
-Cookies, localStorage and sessionStorage are cleared after each test. Serve UI5 with cache headers
-(a fixed UI5 version can be cached forever) for this to pay off.
+Cookies, localStorage and sessionStorage are cleared after each test. It pays off when UI5 comes over
+the network, as in end-to-end tests against a real system; served from localhost, starting UI5 on each
+page load is the cost and the cache saves little. Other state (IndexedDB, service workers) is not cleared.
 
 Your own steps use the same fixtures:
 
@@ -219,3 +220,8 @@ npm run serve          # the sample host on http://localhost:8765/sample.html?id
 
 CI (`.github/workflows/ci.yml`) lints, checks that every feature step has a definition, runs the step
 features and unit tests, and runs the sample features in six shards.
+
+## License
+
+Proprietary, all rights reserved; see [LICENSE](LICENSE). The package is marked private, so npm will not
+publish it.
