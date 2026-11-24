@@ -138,10 +138,12 @@ Then("I expect that the {int}. {word} is {string}", async ({ ui5 }, n, word, sta
 
 // --- inputs -------------------------------------------------------------------------
 
-/** @example Then the value of "Name" is "Jane Doe" */
+/** Value of an input, or the shown text of a Select. @example Then the value of "Name" is "Jane Doe" */
 Then("the value of {string} is {string}", async ({ ui5 }, label, value) => {
 	const input = await field(await ui5.scope(), label);
-	await expect(input).toHaveValue(value);
+	// an <input> has a value; a UI5 Select shows its value as text
+	await expect.poll(() => input.evaluate((el) => (el.matches("input,textarea") ? el.value : el.innerText).trim()),
+		{ message: `value of "${label}"` }).toBe(value);
 });
 
 const VALUE_STATES = ["Error", "Warning", "Success", "Information"];
@@ -177,7 +179,10 @@ function popup(page, word) {
 Then("a {word} with the title {string} is open", async ({ page }, word, title) => {
 	const open = popup(page, word).last();
 	await expect(open).toBeVisible();
-	await expect(open.getByRole("heading", { name: title }).or(open.locator(".sapMTitle, .sapMDialogTitle").filter({ hasText: title })).first()).toBeVisible();
+	// the title is a heading in the popup's header, and part of the popup's accessible name
+	const heading = open.getByRole("heading", { name: title }).or(open.locator(".sapMTitle, .sapMDialogTitle").filter({ hasText: title }));
+	const named = page.getByRole("dialog", { name: title }).or(page.getByRole("alertdialog", { name: title }));
+	await expect(heading.or(named).first()).toBeVisible();
 });
 
 /** @example Then a popover with the content "Saved" is open */

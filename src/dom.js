@@ -68,10 +68,11 @@ export async function area(page, root, name, { timeout = DEFAULT_TIMEOUT } = {})
 	const key = name.trim().toLowerCase();
 	const known = AREAS[key];
 	const candidates = known
-		? [visibleFirst(known(root, page))]
+		// all visible matches: a page can have a header and a sub-header, both "page header"
+		? [known(root, page).locator("visible=true")]
 		: REGION_ROLES.map((role) => root.getByRole(role, { name, exact: true }))
 			.concat(REGION_ROLES.map((role) => root.getByRole(role, { name })));
-	return firstVisible(candidates, { timeout, what: `area "${name}"` });
+	return firstVisible(candidates, { timeout, what: `area "${name}"`, keepAll: !!known });
 }
 
 // ---------------------------------------------------------------------------------
@@ -191,13 +192,28 @@ export async function field(root, label, options = {}) {
 	], { what: `input "${label}"`, ...options });
 }
 
+/**
+ * Clicks like a user: parts of one UI5 control can cover each other (an icon or a label
+ * over a Select's button), so when the click lands on another part, click the control's
+ * root element, which is what the user sees and clicks.
+ */
+export async function userClick(locator) {
+	try {
+		await locator.click({ timeout: 5_000 });
+	} catch (e) {
+		if (!/intercepts pointer events/.test(e.message)) {
+			throw e;
+		}
+		await locator.locator("xpath=ancestor-or-self::*[@data-sap-ui][1]").click({ timeout: 5_000 });
+	}
+}
+
 const NOT_DATA = ":not(.sapMListTblHeader):not(.sapMListNoData):not(.sapMGrowingListTrigger):not(.sapMListTblSubRow):not(.sapUiTableColHdrTr)";
 
-/** Data rows of tables and lists (no column header rows, no "no data" rows). */
+/** Data rows of tables and lists in root, or of root itself (no header rows, no "no data" rows). */
 export function rows(root) {
 	return root.locator([
-		"[role=grid] [role=row]", "[role=treegrid] [role=row]", "table tbody > tr",
-		"[role=list] > [role=listitem]", "[role=listbox] > [role=option]", "[role=tree] [role=treeitem]", "ul.sapMListUl > li"
+		"[role=row]", "tbody > tr", "[role=listitem]", "[role=option]", "[role=treeitem]", "ul.sapMListUl > li"
 	].map((s) => s + NOT_DATA).join(", "))
 		.filter({ hasNot: root.page().locator("[role=columnheader]") })
 		.locator("visible=true");
@@ -229,22 +245,18 @@ export function cells(row) {
 // Utilities
 // ---------------------------------------------------------------------------------
 
-function visibleFirst(locator) {
-	return locator.locator("visible=true").first();
-}
-
 /**
  * Polls a list of locators in priority order and returns the first one that has a
  * visible match. Lets steps say "button 'Save'" without caring whether UI5 exposes
  * that text as accessible name, as tooltip or as plain text.
  */
-export async function firstVisible(candidates, { timeout = DEFAULT_TIMEOUT, what = "element" } = {}) {
+export async function firstVisible(candidates, { timeout = DEFAULT_TIMEOUT, what = "element", keepAll = false } = {}) {
 	const deadline = Date.now() + timeout;
 	do {
 		for (const candidate of candidates) {
 			const visible = candidate.locator("visible=true");
 			if (await visible.count() > 0) {
-				return visible.first();
+				return keepAll ? visible : visible.first();
 			}
 		}
 		await sleep(100);

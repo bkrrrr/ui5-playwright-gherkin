@@ -1,5 +1,6 @@
+import { expect } from "@playwright/test";
 import { When } from "../fixtures.js";
-import { anyCandidates, columnIndex, cells, control, controlCandidates, field, firstVisible, nthControl, rows, waitForNotBusy } from "../dom.js";
+import { anyCandidates, columnIndex, cells, control, controlCandidates, field, firstVisible, nthControl, rows, userClick, waitForNotBusy } from "../dom.js";
 
 // Steps that act. Every step that names a control has variants to narrow where to look:
 //   ... at the "page footer"           an area (see README for the list) or a titled region
@@ -7,16 +8,7 @@ import { anyCandidates, columnIndex, cells, control, controlCandidates, field, f
 //   ... in the row containing "HT-1000"
 
 async function press(ui5, locator) {
-	try {
-		await locator.click({ timeout: 5_000 });
-	} catch (e) {
-		if (!/intercepts pointer events/.test(e.message)) {
-			throw e;
-		}
-		// Parts of one UI5 control can cover each other (an icon over the Select's
-		// button). A user clicks what they see: the control, so click its root element.
-		await locator.locator("xpath=ancestor-or-self::*[@data-sap-ui][1]").click({ timeout: 5_000 });
-	}
+	await userClick(locator);
 	ui5.last = locator;
 	await waitForNotBusy(ui5.page);
 }
@@ -94,7 +86,7 @@ When("I hover over the {word} {string}", async ({ ui5 }, word, text) => {
 });
 
 async function write(ui5, input, value) {
-	await input.click();
+	await userClick(input);
 	await input.fill(value);
 	ui5.last = input;
 }
@@ -132,7 +124,7 @@ When("I search {string}", async ({ ui5 }, value) => {
 
 async function select(ui5, root, label, value) {
 	const box = await field(root, label);
-	await box.click();
+	await userClick(box);
 	const listbox = ui5.page.locator("[role=listbox]:visible, .sapMSelectList:visible");
 	if (!(await listbox.count())) {
 		// ComboBox, MultiComboBox: the list opens with F4 (or the arrow, which is not focusable).
@@ -144,7 +136,11 @@ async function select(ui5, root, label, value) {
 		popup.getByRole("option", { name: value }),
 		popup.getByRole("option").filter({ hasText: value })
 	], { what: `option "${value}" of "${label}"` });
-	await choice.click();
+	await userClick(choice);
+	// single selection closes the list; wait until it is gone so later steps don't look into it
+	if (!(await box.evaluate((el) => !!el.closest(".sapMMultiComboBox")))) {
+		await expect(popup).toBeHidden();
+	}
 	ui5.last = box;
 	await waitForNotBusy(ui5.page);
 }
