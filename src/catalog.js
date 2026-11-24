@@ -48,7 +48,7 @@ export function catalog() {
 	return {
 		rules: RULES,
 		verbs: VERBS,
-		targets: [...TARGETS, ANY].map((t) => t.expr.replace("{word}", "<word>").replace("{string}", "\"<text>\"").replace("{int}", "<n>")),
+		targets: [...TARGETS, ANY].map((t) => t.expr.replace("a/an", "a (or an)").replace("{word}", "<word>").replace("{string}", "\"<text>\"").replace("{int}", "<n>")),
 		locations: LOCATIONS.map((l) => l.expr.trim().replace("{string}", "\"<text or area>\"").replace("{int}", "<n>") || "(none)"),
 		fixed: FIXED,
 		words: words(),

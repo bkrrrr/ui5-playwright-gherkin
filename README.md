@@ -97,7 +97,7 @@ Every verb works with every target and every location.
 | `the <word> "<text>"` | a control of a kind with that text or label: `the button "Save"`, `the tab "Items"`, `the row "HT-1000"` |
 | `the <n>. <word>` | by position: `the 2. row`, `the 1. input`, `the 3. button` |
 | `"<text>"` | anything with that text or label: `"Save"`, `"Email"` |
-| `a <word>` | any of a kind (only with *see* / *not see*): `a dialog`, `a text` |
+| `a <word>` / `an <word>` | any of a kind (only with *see* / *not see*): `a dialog`, `an option` |
 
 | Locations | |
 |---|---|

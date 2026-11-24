@@ -20,7 +20,8 @@ Feature: Pressing
 	Scenario: Press a link that opens a dialog, close it with a key
 		Given I open the site "Link"
 		When I press the link "Open message box"
-		Then I should see the title "Alert" at the "dialog"
+		Then I should see a dialog
+		And I should see the title "Alert" at the "dialog"
 		When I press "Escape" key
 		Then I should not see a dialog
 

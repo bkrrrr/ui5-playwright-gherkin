@@ -17,8 +17,8 @@ export const TARGETS = [
 	{ expr: "the {int}. {word}", parse: ([n, word]) => ({ kind: "nth", n, word }), size: 2 },
 	{ expr: "{string}", parse: ([text]) => ({ kind: "text", text }), size: 1 }
 ];
-/** "a dialog", "a row": any element of a kind; only for seeing and not seeing. */
-export const ANY = { expr: "a {word}", parse: ([word]) => ({ kind: "nth", n: 1, word }), size: 1 };
+/** "a dialog", "an option": any element of a kind; only for seeing and not seeing. */
+export const ANY = { expr: "a/an {word}", parse: ([word]) => ({ kind: "nth", n: 1, word }), size: 1 };
 
 export const LOCATIONS = [
 	{ expr: "", parse: () => ({ kind: "scope" }), size: 0 },

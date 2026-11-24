@@ -28,3 +28,11 @@ Feature: Writing and selecting
 		And I write "Notebook Basic"
 		And I press "Enter" key
 		Then I should see 4 rows
+
+	Scenario: An open suggestion list does not change where steps look
+		Given I open the site "SearchFieldSuggestions"
+		When I press the searchbox "Search for..."
+		And I write "a"
+		Then I should see an option
+		And the value of "Search for..." is "a"
+		And I should see the text "Suggestions Search:"
