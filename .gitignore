@@ -1,6 +1,4 @@
 node_modules/
-# reference project with wdio examples, not part of this package
-tm-core-ui/
 .features-gen/
 test-results/
 playwright-report/

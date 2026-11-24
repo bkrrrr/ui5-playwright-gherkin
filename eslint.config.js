@@ -2,7 +2,7 @@ import js from "@eslint/js";
 import globals from "globals";
 
 export default [
-	{ ignores: ["node_modules/", ".features-gen/", ".ui5-cache/", "tm-core-ui/", "playwright-report/", "test-results/"] },
+	{ ignores: ["node_modules/", ".features-gen/", ".ui5-cache/", "playwright-report/", "test-results/"] },
 	js.configs.recommended,
 	{
 		files: ["**/*.js"],
