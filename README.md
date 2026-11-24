@@ -166,6 +166,8 @@ come from [the OpenUI5 repository](https://github.com/UI5/openui5), listed in `t
   is tried first. Regenerate with `npm run features:samples` (`WORKERS=n` sets the parallel browsers).
   - Samples with nothing a user can interact with get no feature: `skipped` in `test/samples.json`.
   - Interactions that make the sample itself throw are left out: `sampleErrors` in `test/samples.json`.
+  - Samples that do not load at this UI5 version (broken in the SDK) are listed with their error: `notLoading`.
+  - OPA/QUnit samples are test pages, not apps, and are skipped.
 
 ```sh
 npm test               # everything

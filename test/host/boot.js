@@ -25,6 +25,8 @@ sap.ui.define(["sap/ui/core/ComponentContainer"], (ComponentContainer) => {
 		// some samples reuse another sample's component: its id says which
 		const appId = manifest["sap.app"]?.id || "";
 		const name = appId.endsWith("." + id) ? appId : lib + ".sample." + id;
+		// the component's namespace may be outside its library (mdc.sample.X): it lives in this folder
+		sap.ui.loader.config({ paths: { [name.replace(/\./g, "/")]: folder.slice(0, -1) } });
 		new ComponentContainer({
 			name: name,
 			manifest: true,
