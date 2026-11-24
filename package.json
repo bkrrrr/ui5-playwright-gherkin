@@ -1,0 +1,48 @@
+{
+  "name": "ui5-playwright-gherkin",
+  "version": "0.1.0",
+  "description": "Gherkin (Cucumber) steps for testing SAPUI5/OpenUI5 apps with Playwright, driving the UI through the DOM only",
+  "main": "./src/index.js",
+  "scripts": {
+    "bddgen": "bddgen",
+    "test": "bddgen && playwright test",
+    "test:samples": "bddgen && playwright test --grep @smoke",
+    "serve": "node test/host/server.js",
+    "features:samples": "node scripts/generate-sample-features.js",
+    "lint": "eslint .",
+    "test:steps": "bddgen && playwright test --grep-invert @smoke"
+  },
+  "keywords": [
+    "ui5",
+    "openui5",
+    "sapui5",
+    "playwright",
+    "cucumber",
+    "gherkin",
+    "bdd"
+  ],
+  "license": "Apache-2.0",
+  "type": "module",
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@playwright/test": "1.64.1",
+    "eslint": "9.39.5",
+    "globals": "17.13.0",
+    "playwright-bdd": "9.2.1"
+  },
+  "exports": {
+    ".": "./src/index.js",
+    "./steps/*": "./src/steps/*.js",
+    "./dom": "./src/dom.js"
+  },
+  "files": [
+    "src"
+  ],
+  "peerDependencies": {
+    "@playwright/test": ">=1.50",
+    "playwright-bdd": ">=8"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html style="height:100%">
+<head>
+	<meta charset="utf-8">
+	<title>UI5 sample host</title>
+	<!--
+		Hosts one sap.m demo kit sample the way the demo kit does: the sample is a
+		component placed in a ComponentContainer. resources/ and test-resources/ are
+		proxied by server.js to the OpenUI5 SDK, so samples' relative paths work.
+		Usage: sample.html?id=Button  (folder name under sap/m/demokit/sample)
+	-->
+	<script id="sap-ui-bootstrap" src="resources/sap-ui-core.js"
+		data-sap-ui-theme="sap_horizon"
+		data-sap-ui-compat-version="edge"
+		data-sap-ui-async="true"
+		data-sap-ui-resource-roots='{
+			"sap.m.sample": "test-resources/sap/m/demokit/sample",
+			"sap.ui.demo.mock": "test-resources/sap/ui/documentation/sdk",
+			"ui5host": "./"
+		}'
+		data-sap-ui-on-init="module:ui5host/boot"></script>
+</head>
+<!-- the demo kit shows samples in a scrolling page; samples without their own scrolling rely on it -->
+<body class="sapUiBody" style="height:100%;margin:0">
+	<div id="content" style="height:100%;overflow:auto"></div>
+</body>
+</html>
