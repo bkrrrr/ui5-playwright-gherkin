@@ -208,6 +208,36 @@ async function steps(page, nodes) {
 }
 
 /**
+ * Keeps the checks that hold in a second, fresh load of the sample too, so states a sample
+ * shows only for a moment while loading (an error image before its data arrives) are left out.
+ */
+async function stableChecks(context, name, checks) {
+	const page = await context.newPage();
+	try {
+		await page.goto(`http://localhost:${PORT}/sample.html?id=${name}`);
+		await dom.waitForUi5(page);
+		await page.waitForTimeout(1000);
+		const kept = [];
+		for (const step of checks) {
+			const m = step.match(/^I (?:should see|expect that) the (\w+) "(.+?)"(?: at the "(.+?)")?(?: is "(.+)")?$/);
+			if (!m) {
+				kept.push(step);
+				continue;
+			}
+			const [, word, text, area] = m;
+			const found = await resolve(page, area || "", (root) =>
+				word === "row" ? dom.firstVisible([dom.rows(root).filter({ hasText: text })], { timeout: 3000 }) : dom.control(root, word, text, { timeout: 3000 }));
+			if (found) {
+				kept.push(step);
+			}
+		}
+		return kept;
+	} finally {
+		await page.close();
+	}
+}
+
+/**
  * Tries an interaction the way its steps do it. Returns the page errors it causes, so
  * interactions that break the sample itself are not turned into failing tests.
  */
@@ -265,14 +295,22 @@ function feature(name, { checks, actions }) {
 	return out.join("\n") + "\n";
 }
 
-/** A sample that is a test page: its "iframe" is a QUnit/OPA page. */
+/**
+ * Samples of UI5's own test tools (OPA, QUnit, test recorder, support assistant, gherkin)
+ * are another testing approach, not apps: they are skipped.
+ */
+const TEST_TOOL_NAME = /^opa|qunit|testrecorder|supportassistant|gherkin/i;
+const TEST_TOOL_FILE = /\.qunit\.|(^|\/)opa|journeys?\/|(^|\/)test\/|testsuite|gherkin|\.feature$/i;
+
 async function isTestPage(name) {
 	const [lib, id] = name.split("/");
+	if (TEST_TOOL_NAME.test(id)) {
+		return true;
+	}
 	const folder = `http://localhost:${PORT}/test-resources/${lib.replaceAll(".", "/")}/demokit/sample/${id}/`;
 	const manifest = await (await fetch(folder + "manifest.json")).json().catch(() => ({}));
-	const iframe = manifest["sap.ui5"]?.config?.sample?.iframe || "";
-	// OPA samples show OPA itself: their apps change text over time and stay busy on purpose
-	return iframe.includes(".qunit.");
+	const sample = manifest["sap.ui5"]?.config?.sample || {};
+	return TEST_TOOL_FILE.test(sample.iframe || "") || (sample.files || []).some((f) => TEST_TOOL_FILE.test(f));
 }
 
 // --- main --------------------------------------------------------------------------
@@ -318,6 +356,7 @@ async function worker() {
 				await writeFile(`${snapDir}/${name.replace("/", "__")}.yml`, snapshot);
 			}
 			const found = await steps(page, parse(snapshot));
+			found.checks = await stableChecks(context, name, found.checks);
 			for (const action of [...found.actions]) {
 				const errors = await tryAction(context, name, action);
 				if (errors.length) {
@@ -344,13 +383,17 @@ async function worker() {
 await Promise.all(Array.from({ length: WORKERS }, worker));
 await browser.close();
 server.kill();
-if (!only.length) {
+// test/samples.json: a full run replaces the lists, a run on some samples updates their entries
+{
 	const list = JSON.parse(await readFile(listFile, "utf8"));
-	list.skipped = skipped.sort();
-	// interactions left out because the sample itself throws or does not react as a user expects
-	list.sampleErrors = Object.fromEntries(Object.entries(sampleErrors).sort());
+	const done = new Set(samples);
+	const keep = (entries) => (only.length ? Object.fromEntries(Object.entries(entries || {}).filter(([k]) => !done.has(k))) : {});
+	const keepList = (names) => (only.length ? (names || []).filter((n) => !done.has(n)) : []);
+	list.skipped = [...keepList(list.skipped), ...skipped].sort();
+	// interactions left out because the sample itself throws when used
+	list.sampleErrors = Object.fromEntries(Object.entries({ ...keep(list.sampleErrors), ...sampleErrors }).sort());
 	// samples that do not load at this UI5 version (broken in the SDK itself), with the first error
-	list.notLoading = Object.fromEntries(Object.entries(notLoading).sort());
+	list.notLoading = Object.fromEntries(Object.entries({ ...keep(list.notLoading), ...notLoading }).sort());
 	await writeFile(listFile, JSON.stringify(list, null, "\t") + "\n");
 }
 console.log(`${samples.length - failed.length - skipped.length} features written to test/features/samples/`);
