@@ -22,7 +22,7 @@
     "gherkin",
     "bdd"
   ],
-  "license": "UNLICENSED",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",
   "devDependencies": {
     "@cucumber/cucumber-expressions": "19.0.0",
@@ -41,7 +41,8 @@
   },
   "files": [
     "src",
-    "steps.json"
+    "steps.json",
+    "LICENSE.md"
   ],
   "peerDependencies": {
     "@playwright/test": ">=1.50",
@@ -49,6 +50,5 @@
   },
   "engines": {
     "node": ">=20"
-  },
-  "private": true
+  }
 }

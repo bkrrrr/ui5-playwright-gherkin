@@ -223,5 +223,10 @@ features and unit tests, and runs the sample features in six shards.
 
 ## License
 
-Proprietary, all rights reserved; see [LICENSE](LICENSE). The package is marked private, so npm will not
-publish it.
+[PolyForm Noncommercial 1.0.0](LICENSE.md): free to use, change and share for any noncommercial purpose:
+personal use, hobby projects, research, education, charities and public bodies.
+
+**Commercial use needs a separate license from the author.** Using the package at or for a company, in a
+paid product or in paid services counts as commercial. Ask the author for a commercial license.
+
+Not affiliated with or endorsed by SAP. SAP, SAPUI5 and OpenUI5 are trademarks of SAP SE.
