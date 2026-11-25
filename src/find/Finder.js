@@ -1,0 +1,129 @@
+// Finding one element among ranked candidates, the way a user would mean it.
+//
+// Rule of this package: we never call into UI5 (no sap.ui.getCore(), no RecordReplay, no OPA).
+// Elements are found like a user finds them: by ARIA role, accessible name, label and text.
+
+export const DEFAULT_TIMEOUT = 10_000;
+
+export class Finder {
+	/**
+	 * Polls candidate locators in priority order (exact name, part of the name, containing
+	 * text ...) and returns the first visible match. Lets steps say `the button "Save"`
+	 * without caring whether UI5 exposes the text as accessible name, tooltip or text.
+	 *
+	 * strict: the best candidate must match one element; when it matches several (two
+	 * "Delete" buttons) this fails and says how to pick one, instead of acting on a guess.
+	 * explain: async () => string, added to the "not found" message (what is visible instead).
+	 *
+	 * @param {import("@playwright/test").Locator[]} candidates
+	 * @returns {Promise<import("@playwright/test").Locator>}
+	 */
+	static async first(candidates, { timeout = DEFAULT_TIMEOUT, what = "element", strict = false, explain } = {}) {
+		const deadline = Date.now() + timeout;
+		do {
+			for (const candidate of candidates) {
+				const visible = candidate.locator("visible=true");
+				if (!(await visible.count())) {
+					continue;
+				}
+				const meant = await meaningful(visible);
+				if (!meant.length) {
+					continue; // only aria-hidden helpers match
+				}
+				if (strict && meant.length > 1) {
+					throw new Error(ambiguous(what, meant));
+				}
+				return visible.nth(meant[0].index);
+			}
+			await sleep(100);
+		} while (Date.now() < deadline);
+		const hint = explain ? await explain().catch(() => "") : "";
+		throw new Error(`${what} not found (waited ${timeout} ms).${hint ? " " + hint : ""}`);
+	}
+
+	/** Like first(), but returns all visible matches of the first candidate that has any. */
+	static async all(candidates, { timeout = DEFAULT_TIMEOUT, what = "element" } = {}) {
+		const deadline = Date.now() + timeout;
+		do {
+			for (const candidate of candidates) {
+				const visible = candidate.locator("visible=true");
+				if (await visible.count()) {
+					return visible;
+				}
+			}
+			await sleep(100);
+		} while (Date.now() < deadline);
+		throw new Error(`${what} not found (waited ${timeout} ms).`);
+	}
+
+	/** Is any candidate visible right now? */
+	static async anyVisible(candidates) {
+		for (const candidate of candidates) {
+			if (await candidate.locator("visible=true").count()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * For error messages: names of visible elements of these roles (any visible text when no
+	 * roles), closest to the wanted text first: `Visible buttons: "Save", "Send" ...`.
+	 */
+	static async visibleNames(root, roles, wanted = "") {
+		const locator = roles.length
+			? roles.map((role) => root.getByRole(role)).reduce((a, b) => a.or(b))
+			: root.locator("button, a, label, span, div").filter({ hasText: /\S/ });
+		const names = await locator.locator("visible=true").evaluateAll((els) => els.slice(0, 300)
+			.map((el) => (el.getAttribute("aria-label") || el.innerText || el.getAttribute("title") || "").replace(/\s+/g, " ").trim())
+			.filter((name) => name && name.length < 80)).catch(() => []);
+		const unique = [...new Set(names)];
+		const target = wanted.toLowerCase();
+		unique.sort((a, b) => distance(a.toLowerCase(), target) - distance(b.toLowerCase(), target));
+		const kind = roles.length ? roles.join("/") + "s" : "texts";
+		return unique.length
+			? `Visible ${kind}: ${unique.slice(0, 12).map((n) => `"${n}"`).join(", ")}`
+			: `No visible ${kind} here.`;
+	}
+}
+
+/**
+ * The matches a user means: not hidden from assistive technology (UI5 keeps aria-hidden
+ * helper inputs next to its controls) and not inside another match (a label inside its
+ * button counts once). Returns their index among the matches and a short name.
+ */
+async function meaningful(locator) {
+	return locator.evaluateAll((els) => els.map((el, index) => ({ el, index }))
+		.filter(({ el }) => !el.closest("[aria-hidden=true]"))
+		.filter(({ el }, _, all) => !all.some((other) => other.el !== el && other.el.contains(el)))
+		.map(({ el, index }) => ({
+			index,
+			name: (el.innerText || el.getAttribute("aria-label") || el.value || "").replace(/\s+/g, " ").trim().slice(0, 40)
+		})));
+}
+
+function ambiguous(what, matches) {
+	const names = matches.slice(0, 6).map((m) => `"${m.name}"`).join(", ");
+	return `${what} is ambiguous: ${matches.length} visible elements match (${names}). Say which one: add a location ` +
+		`(at the "<area>", in the 2. row, in the row "<text>") or a position (the 2. <word>).`;
+}
+
+/** Edit distance, with a bonus for containing the wanted text, for "did you mean". */
+function distance(a, b) {
+	if (b && a.includes(b)) {
+		return a.length - b.length;
+	}
+	const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+	for (let i = 1; i <= a.length; i++) {
+		let previous = row[0];
+		row[0] = i;
+		for (let j = 1; j <= b.length; j++) {
+			const next = row[j];
+			row[j] = Math.min(row[j] + 1, row[j - 1] + 1, previous + (a[i - 1] === b[j - 1] ? 0 : 1));
+			previous = next;
+		}
+	}
+	return row[b.length] + 100;
+}
+
+export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

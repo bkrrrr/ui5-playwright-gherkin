@@ -1,0 +1,162 @@
+// The UI5 app under test as a scenario sees it: what is open, where steps look, and the
+// actions a user takes. One Ui5Page per scenario (the `ui5` fixture), like `this` in cucumber-js.
+
+import { expect } from "@playwright/test";
+import { Areas, OPEN_POPUPS } from "../find/Areas.js";
+import { Finder } from "../find/Finder.js";
+import { userClick } from "../find/click.js";
+import { Sites } from "./Sites.js";
+import { Waiting } from "./Waiting.js";
+
+export class Ui5Page {
+	/**
+	 * @param {import("@playwright/test").Page} page
+	 * @param {object} options
+	 * @param {Record<string, string>} [options.sites]        see Sites
+	 * @param {Record<string, {width: number, height: number}>} [options.deviceSizes]  for "phone", "tablet" ...
+	 * @param {string} [options.language]                      sap-language for every site
+	 */
+	constructor(page, { sites = {}, deviceSizes = {}, language } = {}) {
+		this.page = page;
+		this.sites = new Sites(sites, language);
+		this.deviceSizes = deviceSizes;
+		this.waiting = new Waiting(page);
+		/** The area steps look at after `I look at the "<area>"`. */
+		this.focusArea = null;
+		/** The control the last action used. */
+		this.last = null;
+		/** Uncaught page errors, for `Then no errors occurred`. */
+		this.errors = [];
+		page.on("pageerror", (error) => this.errors.push(error));
+	}
+
+	// --- where steps look ------------------------------------------------------------
+
+	/** Opens a site by name or URL and waits until UI5 shows it. */
+	async open(name, parameters = []) {
+		this.focusArea = null;
+		this.last = null;
+		await this.page.goto(this.sites.url(name, parameters));
+		await this.waiting.untilReady();
+	}
+
+	/**
+	 * Where steps look when they name no area: the open dialog or popover (not an input's
+	 * picker list), else the area looked at, else the page.
+	 */
+	async scope() {
+		const popup = this.page.locator(OPEN_POPUPS).last();
+		if (await popup.count()) {
+			return popup;
+		}
+		return this.focusArea ? this.#findArea(this.#body(), this.focusArea) : this.#body();
+	}
+
+	/** An area of the page, inside the area looked at when there is one (popups are anywhere). */
+	async area(name) {
+		const insideFocus = this.focusArea && !/^(page|dialog|popover|message)/i.test(name);
+		const within = insideFocus ? await this.#findArea(this.#body(), this.focusArea) : this.#body();
+		return this.#findArea(within, name);
+	}
+
+	/** Following steps look only at this area; null for the whole page. */
+	async lookAt(name) {
+		if (name) {
+			await this.area(name);
+		}
+		this.focusArea = name;
+	}
+
+	// --- actions ------------------------------------------------------------------------
+
+	async press(element) {
+		await userClick(element);
+		await this.#done(element);
+	}
+
+	async hover(element) {
+		await element.hover();
+		this.last = element;
+	}
+
+	/** Fills an input and leaves it: UI5 fires its change event when the field loses focus. */
+	async write(input, value) {
+		await userClick(input);
+		await input.fill(value);
+		await input.blur();
+		await this.#done(input);
+	}
+
+	/** Types into the focused field and keeps the focus (suggestions, search). */
+	async type(text) {
+		await this.page.keyboard.type(text);
+		await this.waiting.untilSettled();
+	}
+
+	async pressKey(key) {
+		await this.page.keyboard.press(key);
+		await this.waiting.untilSettled();
+	}
+
+	/** Opens a Select / ComboBox / MultiComboBox and picks the option. */
+	async select(box, value) {
+		await userClick(box);
+		if (!(await this.page.locator("[role=listbox]:visible").count())) {
+			await box.press("F4"); // ComboBox: the arrow is not focusable, F4 opens the list
+		}
+		const list = this.page.locator(".sapMPopover:visible, .sapMDialog:visible, .sapMSltPicker:visible").last();
+		const option = await Finder.first([
+			list.getByRole("option", { name: value, exact: true }),
+			list.getByRole("option", { name: value }),
+			list.getByRole("option").filter({ hasText: value })
+		], { what: `option "${value}"` });
+		await userClick(option);
+		const multiSelect = await box.evaluate((el) => !!el.closest(".sapMMultiComboBox"));
+		if (!multiSelect) {
+			await expect(list).toBeHidden(); // single selection closes the list
+		}
+		await this.#done(box);
+	}
+
+	// --- window size ------------------------------------------------------------------
+
+	/** Size of a device name ("phone", "Tablet" ...), or undefined. */
+	deviceSize(name) {
+		const key = Object.keys(this.deviceSizes).find((k) => k.toLowerCase() === name.trim().toLowerCase());
+		return key && this.deviceSizes[key];
+	}
+
+	/** Uses the window size of a device and reloads, as a user opening the app on it would. */
+	async useDevice(name) {
+		const size = this.deviceSize(name);
+		if (!size) {
+			throw new Error(`unknown device "${name}", known: ${Object.keys(this.deviceSizes).join(", ")}`);
+		}
+		await this.page.setViewportSize(size);
+		if (this.page.url().startsWith("http")) {
+			await this.page.reload();
+			await this.waiting.untilReady();
+		}
+	}
+
+	/** Resizes the window without reloading; responsive controls rearrange themselves. */
+	async resize(size) {
+		await this.page.setViewportSize(size);
+		await this.waiting.untilSettled();
+	}
+
+	// --- helpers --------------------------------------------------------------------------
+
+	async #done(element) {
+		this.last = element;
+		await this.waiting.untilSettled();
+	}
+
+	#body() {
+		return this.page.locator("body");
+	}
+
+	#findArea(within, name) {
+		return Areas.find(this.page, within, name);
+	}
+}

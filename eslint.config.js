@@ -6,7 +6,12 @@ export default [
 	js.configs.recommended,
 	{
 		files: ["**/*.js"],
-		languageOptions: { ecmaVersion: 2024, sourceType: "module", globals: globals.node }
+		languageOptions: { ecmaVersion: 2024, sourceType: "module", globals: globals.node },
+		rules: {
+			// readable code: lines up to 120 characters; long texts and patterns may stay on one line
+			"max-len": ["error", { code: 120, tabWidth: 4, ignoreStrings: true, ignoreTemplateLiterals: true,
+				ignoreRegExpLiterals: true, ignoreUrls: true, ignoreComments: false }]
+		}
 	},
 	{
 		// runs in the browser, inside UI5 (the sample host page, not the tests)

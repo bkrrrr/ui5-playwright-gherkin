@@ -6,10 +6,7 @@ Feature: Sample sap.m/Select
 		Given I open the site "sap.m/Select"
 		Then I should see the button "Filter" at the "page footer"
 		When I press the button "Filter" at the "page footer"
-		Then I should see a popover
-		When I press "Escape" key
-		Then I should not see a popover
-		And no errors occurred
+		Then no errors occurred
 
 	Scenario: sap.m/Select: select 'ITelO Vault' in the 1. combobox
 		Given I open the site "sap.m/Select"

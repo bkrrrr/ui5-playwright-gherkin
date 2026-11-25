@@ -71,16 +71,37 @@ Cookies, localStorage and sessionStorage are cleared after each test. It pays of
 the network, as in end-to-end tests against a real system; served from localhost, starting UI5 on each
 page load is the cost and the cache saves little. Other state (IndexedDB, service workers) is not cleared.
 
-Your own steps use the same fixtures:
+Your own steps get the same `ui5` fixture, a `Ui5Page`, and can use the package's classes:
 
 ```js
-import { When } from "ui5-playwright-gherkin";
+import { expect } from "@playwright/test";
+import { When, Then, defineSentence, ControlKind, Field, ElementState } from "ui5-playwright-gherkin";
 
-When("I log in as {string}", async ({ ui5, page }, user) => {
+// a plain step
+When("I log in as {string}", async ({ ui5 }, user) => {
 	const scope = await ui5.scope(); // the open dialog, the area looked at, or the page
-	// ...
+	await ui5.write(await Field.find(scope, "User"), user);
+	await ui5.press(await ControlKind.of("button").find(scope, "Log On"));
+});
+
+// a sentence that takes every target and location, like the package's own steps
+defineSentence(Then, "I expect that <target> is required", async ({ ui5 }, target) => {
+	const field = await target.resolve({ input: true, strict: true });
+	expect(await new ElementState(field).aria("required")).toBe("true");
 });
 ```
+
+| Class | What it is |
+|---|---|
+| `Ui5Page` | the app in a scenario (`ui5` fixture): `open`, `scope`, `area`, `lookAt`, `press`, `write`, `select`, `type`, `pressKey`, `useDevice`, `resize` |
+| `defineSentence` | registers a sentence with `<target>` (every target and location) or `<location>` |
+| `Reference` | a target in a location, as passed to sentences: `resolve()`, `root()`, `isVisible()` |
+| `ControlKind` | a word such as `button` or `row`: `find(root, text)`, `nth(root, n)`, `all(root)` |
+| `Field` | an input by label, accessible name or placeholder |
+| `Areas` | named page areas and regions by title |
+| `Table` | rows, counts, columns and cells of a table or list |
+| `ElementState` | `is("checked")`, `value()`, `valueState()` of an element |
+| `Finder` | the ranked, strict, explaining search the others use |
 
 ## Steps
 

@@ -1,12 +1,15 @@
 // The step catalog: everything a tester or an AI needs to write steps, as data.
 // `npm run catalog` writes it to steps.json; test/unit/catalog.spec.js keeps it complete.
 
-import { areaNames, words } from "./dom.js";
-import { registry } from "./fixtures.js";
+import { Areas } from "./find/Areas.js";
+import { ControlKind } from "./find/ControlKind.js";
+import { LOCATIONS } from "./grammar/Location.js";
+import { AnyTarget, TARGETS } from "./grammar/Target.js";
+import { registry } from "./registry.js";
+import { ElementState } from "./state/ElementState.js";
 import "./steps/given.js";
 import "./steps/when.js";
-import { STATES } from "./steps/then.js";
-import { LOCATIONS, TARGETS, ANY } from "./steps/grammar.js";
+import "./steps/then.js";
 
 export const VERBS = [
 	{ step: "When I press <target><location>", does: "clicks", example: "When I press the button \"Save\" at the \"page footer\"" },
@@ -49,12 +52,13 @@ export function catalog() {
 	return {
 		rules: RULES,
 		verbs: VERBS,
-		targets: [...TARGETS, ANY].map((t) => t.expr.replace("a/an", "a (or an)").replace("{word}", "<word>").replace("{string}", "\"<text>\"").replace("{int}", "<n>")),
-		locations: LOCATIONS.map((l) => l.expr.trim().replace("{string}", "\"<text or area>\"").replace("{int}", "<n>") || "(none)"),
+		targets: [...TARGETS, AnyTarget].map((t) => t.expression.replace("a/an", "a (or an)")
+			.replace("{word}", "<word>").replace("{string}", "\"<text>\"").replace("{int}", "<n>")),
+		locations: LOCATIONS.map((l) => l.expression.trim().replace("{string}", "\"<text or area>\"").replace("{int}", "<n>") || "(none)"),
 		fixed: FIXED,
-		words: words(),
-		states: STATES,
-		areas: areaNames(),
+		words: ControlKind.words(),
+		states: ElementState.STATES,
+		areas: Areas.names(),
 		expressions: registry.map((r) => `${r.keyword} ${r.expression}`)
 	};
 }

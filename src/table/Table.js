@@ -1,0 +1,141 @@
+// Tables and lists as a user reads them: data rows, cells by column header, how many rows
+// the table says it has, and which columns are visible.
+
+import { expect } from "@playwright/test";
+import { DEFAULT_TIMEOUT, sleep } from "../find/Finder.js";
+
+const TABLES = "[role=grid], [role=treegrid], table";
+/** What has rows to count: tables, and lists and trees too. */
+const ROW_CONTAINERS = "[role=grid], [role=treegrid], [role=list], [role=tree], table";
+/** Rows that are not data: header rows, "no data", the growing trigger, pop-in sub rows. */
+const NOT_DATA = ":not(.sapMListTblHeader):not(.sapMListNoData):not(.sapMGrowingListTrigger)" +
+	":not(.sapMListTblSubRow):not(.sapUiTableColHdrTr)";
+/** Cells of a row, without UI5's helper cells (highlight, navigation, selection). */
+const CELLS = ":scope > [role=gridcell], :scope > td:not(.sapMListTblHighlightCell):not(.sapMListTblNavigatedCell)" +
+	":not(.sapMListTblSelCol):not(.sapMListTblDummyCell)";
+
+export class Table {
+	/** Data rows of the tables and lists in root, or of root itself. */
+	static rows(root) {
+		const rowSelectors = ["[role=row]", "tbody > tr", "[role=listitem]", "[role=option]", "[role=treeitem]", "ul.sapMListUl > li"];
+		return root.locator(rowSelectors.map((s) => s + NOT_DATA).join(", "))
+			.filter({ hasNot: root.page().locator("[role=columnheader]") })
+			.locator("visible=true");
+	}
+
+	/** The first visible table in root, or root itself when there is none inside. */
+	static async in(root) {
+		const tables = root.locator(TABLES).locator("visible=true");
+		return new Table((await tables.count()) ? tables.first() : root);
+	}
+
+	/**
+	 * How many rows the tables in root have, read like a user reads it: the counter in the
+	 * title ("Products (123)"), the growing trigger ("More [ 20 / 123 ]"), aria-rowcount
+	 * (tables that render only visible rows, like sap.ui.table), else the rendered rows.
+	 */
+	static async count(root) {
+		const reported = await root.evaluate((rootElement, containers) => {
+			const own = rootElement.matches(containers) ? [rootElement] : [...rootElement.querySelectorAll(containers)];
+			const tables = own.filter((t) => t.getClientRects().length && !own.some((o) => o !== t && o.contains(t)) &&
+				!t.closest(".sapMPopover, .sapMDialog, .sapMSltPicker, .sapMComboBoxBasePicker"));
+			if (!tables.length) {
+				return null;
+			}
+			const toNumber = (match) => Number(match[1].replace(/[^\d]/g, ""));
+			let total = 0;
+			for (const table of tables) {
+				const box = table.closest(".sapMList, .sapMListBase, .sapUiTable, .sapUiTableCnt") || table.parentElement;
+				const title = box?.querySelector(".sapMListHdr, .sapMListHdrTBar, .sapUiTableHdr, .sapUiTableExt, [role=toolbar]");
+				const counter = title?.innerText.match(/\((\d[\d,.\s]*)\)/);
+				const trigger = box?.querySelector(".sapMGrowingListTrigger")?.innerText.match(/\/\s*(\d[\d,.]*)\s*\]/);
+				if (counter) {
+					total += toNumber(counter);
+				} else if (trigger) {
+					total += toNumber(trigger);
+				} else if (table.hasAttribute("aria-rowcount") && Number(table.getAttribute("aria-rowcount")) >= 0) {
+					const headerRows = [...table.querySelectorAll("[role=row]")]
+						.filter((row) => row.querySelector("[role=columnheader]"))
+						.reduce((max, row) => Math.max(max, Number(row.getAttribute("aria-rowindex") || 1)), 0);
+					total += Number(table.getAttribute("aria-rowcount")) - headerRows;
+				} else {
+					return null; // count the rendered rows instead
+				}
+			}
+			return total;
+		}, ROW_CONTAINERS);
+		return reported ?? Table.rows(root).count();
+	}
+
+	/** @param {import("@playwright/test").Locator} locator  a table, or an element containing rows */
+	constructor(locator) {
+		this.locator = locator;
+	}
+
+	rows() {
+		return Table.rows(this.locator);
+	}
+
+	/** Cells of a row, in column order. */
+	static cells(row) {
+		return row.locator(CELLS);
+	}
+
+	/** Index (0-based) of the column with this header text, exact first, then containing it. */
+	async columnIndex(header, { timeout = DEFAULT_TIMEOUT } = {}) {
+		let texts = [];
+		const deadline = Date.now() + timeout;
+		do {
+			texts = (await this.locator.locator("[role=columnheader]:visible, th:visible").allInnerTexts()).map((t) => t.trim());
+			const exact = texts.findIndex((t) => t === header);
+			const index = exact >= 0 ? exact : texts.findIndex((t) => t.includes(header));
+			if (index >= 0) {
+				return index;
+			}
+			await sleep(100);
+		} while (Date.now() < deadline);
+		throw new Error(`column "${header}" not found, columns are: ${texts.join(" | ")}`);
+	}
+
+	/** Visible column headers, in order, without empty ones. */
+	async visibleColumns() {
+		const texts = await this.locator.locator("[role=columnheader]:visible, th:visible").allInnerTexts();
+		return texts.map((t) => t.replace(/\s+/g, " ").trim()).filter(Boolean);
+	}
+
+	/**
+	 * Checks that the n-th (1-based) row has the expected cells (by column header, the cell
+	 * contains the text) and, for "$highlight", that highlight. Empty values are not checked.
+	 */
+	async expectRow(n, expected) {
+		const row = this.rows().nth(n - 1);
+		for (const [column, value] of Object.entries(expected)) {
+			if (column === "$row" || value === "") {
+				continue;
+			}
+			if (column === "$highlight") {
+				await expect(row.locator(`.sapMLIBHighlight${value}`), `row ${n} highlight`).toHaveCount(1);
+				continue;
+			}
+			const cell = Table.cells(row).nth(await this.columnIndex(column));
+			await expect(cell, `row ${n}, column "${column}"`).toContainText(value);
+		}
+	}
+
+	/** Waits until some row, wherever it is, has the expected cells (and highlight). */
+	async expectSomeRow(expected) {
+		const wanted = Object.entries(expected).filter(([column, value]) => column !== "$row" && value !== "");
+		const columns = {};
+		for (const [column] of wanted.filter(([column]) => column !== "$highlight")) {
+			columns[column] = await this.columnIndex(column);
+		}
+		const matchesSomeRow = () => this.rows().evaluateAll((rows, { wanted, columns, CELLS }) => rows.some((row) => {
+			const cells = [...row.children].filter((cell) => cell.matches(CELLS.replaceAll(":scope > ", "")));
+			return wanted.every(([column, value]) => column === "$highlight"
+				? !!row.querySelector(`.sapMLIBHighlight${value}`)
+				: (cells[columns[column]]?.innerText || "").includes(value));
+		}), { wanted, columns, CELLS });
+		const describe = wanted.map(([column, value]) => `${column}: ${value}`).join(", ");
+		await expect.poll(matchesSomeRow, { message: `a row with ${describe}` }).toBe(true);
+	}
+}

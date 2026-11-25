@@ -3,7 +3,8 @@
 // contains steps that already passed exactly the way the test will run them.
 
 import { CucumberExpression, ParameterTypeRegistry } from "@cucumber/cucumber-expressions";
-import { registry, Ui5World } from "../src/fixtures.js";
+import { registry } from "../src/registry.js";
+import { Ui5Page } from "../src/page/Ui5Page.js";
 import "../src/steps/given.js";
 import "../src/steps/when.js";
 import "../src/steps/then.js";
@@ -12,7 +13,7 @@ const types = new ParameterTypeRegistry();
 const compiled = registry.map((r) => ({ ...r, expr: new CucumberExpression(r.expression, types) }));
 
 export function world(page) {
-	return new Ui5World(page, { sites: {}, deviceSizes: {} });
+	return new Ui5Page(page);
 }
 
 /** Runs one step text ("I press the button \"OK\"") against a world; throws like the step would. */
