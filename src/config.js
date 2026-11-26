@@ -5,8 +5,8 @@ import { defineBddConfig } from "playwright-bdd";
 
 const path = (relative) => fileURLToPath(new URL(relative, import.meta.url)).replaceAll("\\", "/");
 
-/** Glob of this package's step definitions, for playwright-bdd's `steps` option. */
-export const ui5Steps = path("./steps/") + "*.js";
+/** This package's step definitions for playwright-bdd's `steps` option. */
+export const ui5Steps = path("./steps/playwright.js");
 
 /**
  * @param {object} config  playwright-bdd options (features, steps ...), plus:

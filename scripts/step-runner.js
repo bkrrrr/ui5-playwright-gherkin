@@ -3,14 +3,11 @@
 // contains steps that already passed exactly the way the test will run them.
 
 import { CucumberExpression, ParameterTypeRegistry } from "@cucumber/cucumber-expressions";
-import { registry } from "../src/registry.js";
 import { Ui5Page } from "../src/page/Ui5Page.js";
-import "../src/steps/given.js";
-import "../src/steps/when.js";
-import "../src/steps/then.js";
+import { stepList } from "../src/steps/index.js";
 
 const types = new ParameterTypeRegistry();
-const compiled = registry.map((r) => ({ ...r, expr: new CucumberExpression(r.expression, types) }));
+const compiled = stepList().map((r) => ({ ...r, expr: new CucumberExpression(r.expression, types) }));
 
 export function world(page) {
 	return new Ui5Page(page);

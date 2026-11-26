@@ -28,7 +28,7 @@ export default defineConfig({
 		// steps match visible texts: fix the language of UI5 and of the browser
 		ui5Language: "EN",
 		locale: "en-US",
-		ui5Sites: { "Sample": "sample.html?id={0}", "*": "sample.html?id={name}" },
+		ui5Sites: { "Sample": "sample.html?id={0}", "Products": "fixtures/products.html", "*": "sample.html?id={name}" },
 		trace: "retain-on-failure",
 		screenshot: "only-on-failure",
 		...devices["Desktop Chrome"]

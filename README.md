@@ -103,6 +103,61 @@ defineSentence(Then, "I expect that <target> is required", async ({ ui5 }, targe
 | `ElementState` | `is("checked")`, `value()`, `valueState()` of an element |
 | `Finder` | the ranked, strict, explaining search the others use |
 
+## In the browser: gherkin-sandbox
+
+The same steps run in [gherkin-sandbox](../gherkin-sandbox), against an app in an iframe, with no
+Node and no browser driver. `ui5-playwright-gherkin/sandbox` gives the steps and the world:
+
+```js
+import { mount } from "gherkin-sandbox/ui";
+import * as ui5 from "ui5-playwright-gherkin/sandbox";
+
+mount(element, {
+	app: "index.html",
+	steps: [ui5.steps],
+	world: ui5.world({ sites: { Orders: "index.html#/orders" } }) // as ui5Sites
+});
+```
+
+The steps and classes import `expect` as `#expect` (package.json `imports`): Playwright's in Node,
+gherkin-sandbox's in browsers. `defineSteps({ Given, When, Then })` registers the steps with any Cucumber.
+
+## Recording
+
+`ui5-playwright-gherkin/record` names elements the way the steps do, for recorders (a browser
+playground, a CLI): only from what a user sees (role, accessible name, label, text), never from UI5.
+
+```js
+import { describe, toSteps } from "ui5-playwright-gherkin/record";
+
+const { text } = await describe(ui5, element);                 // 'the button "Delete" in the row "Monitor"'
+const { text: field } = await describe(ui5, input, { input: true }); // '"Name"' (by its label)
+toSteps([{ kind: "press", target: text, role: "button" }, { kind: "write", field, value: "Tablet" }]);
+```
+
+`describe` tries names shortest first (`the button "Save"`, `"Save"`, then with an area, a region's
+title or the row) and keeps the first that the steps' own resolver maps to exactly this element,
+strictly; only when no name is unique it uses a position. So a recorded step replays. `toSteps`
+merges what belongs together (opening a select box and picking an option is one `I select`) and
+writes Given/When/Then/And. `test/unit/record.spec.js` checks the round trip on demo kit samples.
+
+### Recording from the command line (early preview)
+
+```sh
+npx ui5-playwright-gherkin record http://localhost:8080/index.html --out features/recorded.feature
+```
+
+Opens the app in a browser window (Playwright's Chromium; `--browser firefox|webkit`). Click and
+type as usual: each click is held back, named, and then done by the recorder the way the step does
+it, so what is recorded replays. Right-click anything for checks (`I should see ...`, a field's
+value, checked/selected/disabled). Close the window or press Ctrl+C: the scenario is printed, and
+added to the `--out` file. In code, `Recorder` (from `ui5-playwright-gherkin/record`) does the same
+on any Playwright page.
+
+Preview limits: the app's main frame only (not inside iframes),
+one tab, Enter and Escape as the only recorded keys. Password fields are never recorded: log in
+in the window, then remove the login steps (or log in through your test setup).
+
 ## Steps
 
 One pattern covers almost everything: **verb · target · location**.

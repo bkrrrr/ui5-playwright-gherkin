@@ -36,3 +36,14 @@ Feature: Writing and selecting
 		Then I should see an option
 		And the value of "Search for..." is "a"
 		And I should see the text "Suggestions Search:"
+
+	Scenario: Select in a dialog: the dialog stays, the list closes
+		Given I open the site "Products"
+		When I press the button "Add"
+		And I write "Tablet" into "Name" at the "dialog"
+		And I select "Tablets" in "Category" at the "dialog"
+		Then the value of "Category" at the "dialog" is "Tablets"
+		When I press "Save" at the "dialog"
+		Then I should see rows
+			| Name   | Category | $highlight  |
+			| Tablet | Tablets  | Information |

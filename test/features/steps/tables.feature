@@ -42,3 +42,10 @@ Feature: Tables and lists
 			| Phone   | Product | Price    |            |        |       |
 		And I should see the columns
 			| Product | Supplier | Dimensions | Weight | Price |
+
+	Scenario: Rows with highlights and checkboxes: cells by their own column
+		Given I open the site "Products"
+		Then I should see rows
+			| Name    | Category | Status   | $highlight |
+			| Monitor | Screens  | Sold out | Error      |
+			| Notebook | Laptops | In stock | Success    |

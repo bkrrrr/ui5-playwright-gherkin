@@ -37,18 +37,42 @@
     "./steps/*": "./src/steps/*.js",
     "./dom": "./src/dom.js",
     "./steps.json": "./steps.json",
-    "./catalog": "./src/catalog.js"
+    "./catalog": "./src/catalog.js",
+    "./sandbox": "./src/sandbox.js",
+    "./record": "./src/record/index.js"
+  },
+  "imports": {
+    "#expect": {
+      "browser": "./src/expect/browser.js",
+      "default": "./src/expect/playwright.js"
+    }
   },
   "files": [
+    "bin",
     "src",
     "steps.json",
     "LICENSE.md"
   ],
   "peerDependencies": {
     "@playwright/test": ">=1.50",
-    "playwright-bdd": ">=8"
+    "playwright-bdd": ">=8",
+    "gherkin-sandbox": ">=0.1.0"
+  },
+  "peerDependenciesMeta": {
+    "gherkin-sandbox": {
+      "optional": true
+    },
+    "@playwright/test": {
+      "optional": true
+    },
+    "playwright-bdd": {
+      "optional": true
+    }
   },
   "engines": {
     "node": ">=20"
+  },
+  "bin": {
+    "ui5-playwright-gherkin": "./bin/ui5-playwright-gherkin.js"
   }
 }

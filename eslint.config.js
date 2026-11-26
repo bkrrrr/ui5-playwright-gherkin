@@ -21,6 +21,6 @@ export default [
 	{
 		// functions passed to locator.evaluate() run in the page
 		files: ["src/**/*.js"],
-		languageOptions: { globals: { ...globals.node, document: "readonly" } }
+		languageOptions: { globals: { ...globals.node, document: "readonly", window: "readonly" } }
 	}
 ];

@@ -1,0 +1,178 @@
+// Records steps in a real browser page (Playwright): what the user does in the app becomes steps
+// that replay. The page side is capture.js; this side names elements (describe) and does the
+// held-back clicks with the steps' own press, so recording and replay behave the same.
+//
+//   const recorder = new Recorder(page, { onSteps: (steps) => console.log(steps) });
+//   await recorder.start("http://localhost:8080/index.html");
+//   ...                                  // the user works in the browser
+//   const steps = await recorder.stop();
+//
+// The CLI (bin/ui5-playwright-gherkin.js record) is a host for it.
+
+import { Ui5Page } from "../page/Ui5Page.js";
+import { capture } from "./capture.js";
+import { describe, quote } from "./describe.js";
+import { toSteps } from "./steps.js";
+
+const EDITABLE = "input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([readonly]), " +
+	"textarea, [contenteditable=true]";
+const HOVERABLE = "button, a[href], input, textarea, [role=button], [role=link], [role=tab], [role=checkbox], [role=radio], " +
+	"[role=switch], [role=combobox], [role=option], [role=menuitem], [role=row], [role=listitem], [role=gridcell], [role=heading]";
+
+export class Recorder {
+	/**
+	 * @param {import("@playwright/test").Page} page
+	 * @param {object} [options]
+	 * @param {Ui5Page} [options.ui5]            with the project's sites, if any
+	 * @param {(steps: string[]) => void} [options.onSteps]  after every change
+	 * @param {(message: string) => void} [options.onProblem]  an element no step can name, a failed click
+	 */
+	constructor(page, { ui5 = new Ui5Page(page), onSteps = () => {}, onProblem = () => {} } = {}) {
+		this.page = page;
+		this.ui5 = ui5;
+		this.onSteps = onSteps;
+		this.onProblem = onProblem;
+		this.interactions = [];
+		this.queue = Promise.resolve();
+		this.pending = 0;
+	}
+
+	/**
+	 * Opens the app and starts recording.
+	 * @param {string} site  a site name of `ui5.sites`, or a URL
+	 */
+	async start(site) {
+		await this.page.exposeBinding("__ui5gRecord", (_source, event) => this.#enqueue(event));
+		// in every page the app loads, before the app's own scripts
+		await this.page.addInitScript(capture, { hoverable: HOVERABLE, editable: EDITABLE, hint: "click: press · right-click: check" });
+		await this.page.goto(this.ui5.sites.url(site));
+		await this.ui5.waiting.untilReady().catch(() => {}); // a login page first: no UI5 there yet
+		this.interactions.push({ kind: "open", site });
+		this.#changed();
+	}
+
+	/** The steps so far. */
+	steps() {
+		return toSteps(this.interactions);
+	}
+
+	/** Waits until what the user did is recorded, and returns the steps. */
+	async stop() {
+		await this.queue;
+		await this.page.evaluate(() => { window.__ui5gRecord = undefined; }).catch(() => {}); // the page may be closed
+		return this.steps();
+	}
+
+	/** Recorded, and every held-back click done: the page is the user's again. */
+	async idle() {
+		while (this.pending) await this.queue;
+	}
+
+	#enqueue(event) {
+		this.pending++;
+		this.#busy(true);
+		this.queue = this.queue.then(() => this.#handle(event))
+			.catch((error) => this.onProblem(error.message))
+			.finally(() => {
+				if (--this.pending === 0) this.#busy(false);
+			});
+	}
+
+	#busy(on) {
+		this.page.evaluate((busy) => { document.documentElement.style.cursor = busy ? "progress" : ""; }, on).catch(() => {});
+	}
+
+	#changed() {
+		this.onSteps(this.steps());
+	}
+
+	#marked(attribute, id) {
+		return this.page.locator(`[${attribute}="${id}"]`);
+	}
+
+	async #name(element, options) {
+		try {
+			return await describe(this.ui5, element, options);
+		} catch {
+			return null;
+		}
+	}
+
+	async #handle(event) {
+		switch (event.kind) {
+			case "write": {
+				const input = this.#marked("data-ui5g-target", event.id);
+				const field = await this.#name(input, { input: true });
+				if (field) this.interactions.push({ kind: "write", field: field.text, value: event.value });
+				else this.onProblem(`no step can name the field with "${event.value}", so it was not recorded`);
+				break;
+			}
+			case "press":
+				await this.#press(this.#marked("data-ui5g-target", event.id), this.#marked("data-ui5g-press", event.pressId));
+				break;
+			case "key":
+				this.interactions.push({ kind: "key", key: event.key });
+				break;
+			case "check":
+				await this.#offerChecks(this.#marked("data-ui5g-target", event.id), event.x, event.y);
+				return; // nothing recorded yet: the user picks a check
+			case "checked":
+				this.interactions.push({ kind: "check", step: event.step });
+				break;
+		}
+		this.#changed();
+	}
+
+	async #press(target, control) {
+		const seen = await this.#name(target);
+		const { role, option } = await target.evaluate((el) => ({
+			role: el.closest("[role]")?.getAttribute("role") ?? "",
+			option: el.closest("[role=option]")?.innerText.replace(/\s+/g, " ").trim()
+		}));
+		if (seen || option) {
+			const pressedRole = option ? "option" : (seen?.facts.role ?? role);
+			const field = pressedRole === "combobox" ? (await this.#name(target, { input: true }))?.text : undefined;
+			const text = option ?? seen.facts.names[0];
+			const named = seen?.text ?? `the option ${quote(text)}`;
+			this.interactions.push({ kind: "press", target: named, role: pressedRole, field, text });
+		} else {
+			this.onProblem("no step can name this element, so the click was not recorded");
+		}
+		// the click itself, the way the step does it; the page lets it through
+		await this.page.evaluate(() => { window.__ui5gReplaying = true; });
+		try {
+			await this.ui5.press(control);
+		} finally {
+			// after a navigation, the new page has no flag
+			await this.page.evaluate(() => { window.__ui5gReplaying = false; }).catch(() => {});
+		}
+	}
+
+	async #offerChecks(target, x, y) {
+		const seen = await this.#name(target);
+		if (!seen) {
+			this.onProblem("no step can name this element, so there is nothing to check");
+			return;
+		}
+		const state = await target.evaluate((el, editable) => {
+			const control = el.closest("[role], input, textarea, button") ?? el;
+			return {
+				states: [
+					control.getAttribute("aria-checked") === "true" && "checked",
+					control.getAttribute("aria-selected") === "true" && "selected",
+					(control.disabled || control.getAttribute("aria-disabled") === "true") && "disabled",
+					control.getAttribute("aria-invalid") === "true" && "Error",
+					control.getAttribute("aria-expanded") === "true" && "expanded"
+				].filter(Boolean),
+				value: el.matches(editable) ? el.value : null
+			};
+		}, EDITABLE);
+		const steps = [`Then I should see ${seen.text}`];
+		if (state.value !== null) {
+			const field = await this.#name(target, { input: true });
+			if (field) steps.push(`Then the value of ${field.text} is ${quote(state.value)}`);
+		}
+		steps.push(...state.states.map((name) => `Then I expect that ${seen.text} is "${name}"`));
+		await this.page.evaluate(([list, left, top]) => window.__ui5gMenu(list, left, top), [steps, x, y]);
+	}
+}

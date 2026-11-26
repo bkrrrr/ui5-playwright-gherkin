@@ -5,11 +5,8 @@ import { Areas } from "./find/Areas.js";
 import { ControlKind } from "./find/ControlKind.js";
 import { LOCATIONS } from "./grammar/Location.js";
 import { AnyTarget, TARGETS } from "./grammar/Target.js";
-import { registry } from "./registry.js";
 import { ElementState } from "./state/ElementState.js";
-import "./steps/given.js";
-import "./steps/when.js";
-import "./steps/then.js";
+import { stepList } from "./steps/index.js";
 
 export const VERBS = [
 	{ step: "When I press <target><location>", does: "clicks", example: "When I press the button \"Save\" at the \"page footer\"" },
@@ -59,6 +56,6 @@ export function catalog() {
 		words: ControlKind.words(),
 		states: ElementState.STATES,
 		areas: Areas.names(),
-		expressions: registry.map((r) => `${r.keyword} ${r.expression}`)
+		expressions: stepList().map((r) => `${r.keyword} ${r.expression}`)
 	};
 }

@@ -1,7 +1,7 @@
 // Waiting for UI5 the way a user waits: until the page shows something, nothing is busy,
 // and running animations (opening popups, sliding columns) have ended.
 
-import { expect } from "@playwright/test";
+import { expect } from "#expect";
 
 /** Visible busy indicators of UI5 (local busy state, BusyDialog, BusyIndicator). */
 const BUSY = ".sapUiLocalBusyIndicator:visible, .sapMBusyDialog:visible, .sapUiBlockLayerOnly:visible";

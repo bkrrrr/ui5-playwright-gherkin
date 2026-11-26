@@ -1,0 +1,87 @@
+#!/usr/bin/env node
+// ui5-playwright-gherkin record <site or URL> [--out <file.feature>] [--scenario <name>] [--browser <name>]
+//
+// Opens the app in a browser window and records what you do as steps. Close the window or press
+// Ctrl+C to stop; the scenario is printed, and with --out added to that feature file.
+// Early preview: see README "Recording".
+
+import { existsSync } from "node:fs";
+import { appendFile, writeFile } from "node:fs/promises";
+import { parseArgs } from "node:util";
+import { Recorder } from "../src/record/Recorder.js";
+
+const USAGE = `Usage: ui5-playwright-gherkin record <site or URL> [options]
+
+  --out <file>        add the recorded scenario to this feature file (created if missing)
+  --scenario <name>   the scenario's name (default: "Recorded")
+  --browser <name>    chromium (default), firefox or webkit
+
+In the browser: click and type as usual, each becomes a step; right-click anything to check it.
+Close the browser window or press Ctrl+C to stop.`;
+
+const { values: options, positionals } = parseArgs({
+	allowPositionals: true,
+	options: {
+		out: { type: "string" },
+		scenario: { type: "string", default: "Recorded" },
+		browser: { type: "string", default: "chromium" },
+		help: { type: "boolean", short: "h" }
+	}
+});
+const [command, site] = positionals;
+if (options.help || command !== "record" || !site) {
+	console.log(USAGE);
+	process.exit(options.help ? 0 : 1);
+}
+
+const playwright = await import("@playwright/test").catch(() => null);
+if (!playwright) {
+	console.error("The recorder needs @playwright/test: npm install -D @playwright/test && npx playwright install chromium");
+	process.exit(1);
+}
+const browserType = playwright[options.browser];
+if (!browserType?.launch) {
+	console.error(`Unknown browser "${options.browser}": chromium, firefox or webkit`);
+	process.exit(1);
+}
+
+const browser = await browserType.launch({ headless: false });
+const context = await browser.newContext({ viewport: null });
+const page = await context.newPage();
+
+// Only the last step can still change (clicking into a field, then writing into it, is one step):
+// steps before it are printed once; in a terminal the last one is shown, dimmed, until it is final.
+const tty = process.stdout.isTTY;
+let printed = 0;
+let tentative = false;
+const recorder = new Recorder(page, {
+	onSteps: (steps, { final = false } = {}) => {
+		if (tentative) process.stdout.write("\x1b[1A\x1b[2K");
+		const upTo = final ? steps.length : steps.length - 1;
+		for (const step of steps.slice(printed, upTo)) console.log(`    ${step}`);
+		printed = Math.max(printed, upTo);
+		tentative = tty && printed < steps.length;
+		if (tentative) console.log(`\x1b[2m    ${steps.at(-1)}\x1b[0m`);
+	},
+	onProblem: (message) => console.error(`  ! ${message}`)
+});
+
+console.log(`Recording ${site}. Close the browser window or press Ctrl+C to stop.\n`);
+console.log(`  Scenario: ${options.scenario}`);
+await recorder.start(site);
+
+let stopping = null;
+const stop = () => (stopping ??= (async () => {
+	const steps = await recorder.stop();
+	recorder.onSteps(steps, { final: true });
+	const scenario = `  Scenario: ${options.scenario}\n${steps.map((step) => `    ${step}`).join("\n")}\n`;
+	if (options.out) {
+		if (existsSync(options.out)) await appendFile(options.out, `\n${scenario}`);
+		else await writeFile(options.out, `Feature: Recorded\n\n${scenario}`);
+		console.log(`\n${steps.length} ${steps.length === 1 ? "step" : "steps"} written to ${options.out}`);
+	}
+	await browser.close().catch(() => {});
+	process.exit(0);
+})());
+page.on("close", stop);
+process.on("SIGINT", stop);

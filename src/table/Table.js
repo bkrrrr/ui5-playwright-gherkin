@@ -1,7 +1,7 @@
 // Tables and lists as a user reads them: data rows, cells by column header, how many rows
 // the table says it has, and which columns are visible.
 
-import { expect } from "@playwright/test";
+import { expect } from "#expect";
 import { DEFAULT_TIMEOUT, sleep } from "../find/Finder.js";
 
 const TABLES = "[role=grid], [role=treegrid], table";
@@ -10,9 +10,13 @@ const ROW_CONTAINERS = "[role=grid], [role=treegrid], [role=list], [role=tree], 
 /** Rows that are not data: header rows, "no data", the growing trigger, pop-in sub rows. */
 const NOT_DATA = ":not(.sapMListTblHeader):not(.sapMListNoData):not(.sapMGrowingListTrigger)" +
 	":not(.sapMListTblSubRow):not(.sapUiTableColHdrTr)";
-/** Cells of a row, without UI5's helper cells (highlight, navigation, selection). */
-const CELLS = ":scope > [role=gridcell], :scope > td:not(.sapMListTblHighlightCell):not(.sapMListTblNavigatedCell)" +
-	":not(.sapMListTblSelCol):not(.sapMListTblDummyCell)";
+/** Cells of a row, without UI5's helper cells (highlight, navigation, selection), whatever
+ * their role: the selection cell is a gridcell too. */
+const HELPER_CELLS = ":not(.sapMListTblHighlightCell):not(.sapMListTblNavigatedCell):not(.sapMListTblSelCol):not(.sapMListTblDummyCell)";
+const CELLS = `:scope > [role=gridcell]${HELPER_CELLS}, :scope > td${HELPER_CELLS}`;
+/** Column headers, without the header cells of those helpers: positions must match CELLS. */
+const HELPER_HEADERS = ":not(.sapMListTblHighlightCol):not(.sapMListTblNavigatedCol):not(.sapMListTblSelCol):not(.sapMListTblDummyCell)";
+const HEADERS = `[role=columnheader]:visible${HELPER_HEADERS}, th:visible${HELPER_HEADERS}`;
 
 export class Table {
 	/** Data rows of the tables and lists in root, or of root itself. */
@@ -86,7 +90,7 @@ export class Table {
 		let texts = [];
 		const deadline = Date.now() + timeout;
 		do {
-			texts = (await this.locator.locator("[role=columnheader]:visible, th:visible").allInnerTexts()).map((t) => t.trim());
+			texts = (await this.locator.locator(HEADERS).allInnerTexts()).map((t) => t.trim());
 			const exact = texts.findIndex((t) => t === header);
 			const index = exact >= 0 ? exact : texts.findIndex((t) => t.includes(header));
 			if (index >= 0) {
@@ -99,7 +103,7 @@ export class Table {
 
 	/** Visible column headers, in order, without empty ones. */
 	async visibleColumns() {
-		const texts = await this.locator.locator("[role=columnheader]:visible, th:visible").allInnerTexts();
+		const texts = await this.locator.locator(HEADERS).allInnerTexts();
 		return texts.map((t) => t.replace(/\s+/g, " ").trim()).filter(Boolean);
 	}
 

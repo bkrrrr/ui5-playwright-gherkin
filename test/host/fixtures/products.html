@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html style="height:100%">
+<head>
+<meta charset="utf-8">
+<title>Products - test fixture</title>
+<!-- What the demo kit samples do not cover: a table whose rows have highlights and checkboxes
+     (helper columns before the data), and a Select inside a dialog. -->
+<script id="sap-ui-bootstrap" src="../resources/sap-ui-core.js"
+	data-sap-ui-theme="sap_horizon"
+	data-sap-ui-libs="sap.m"
+	data-sap-ui-compat-version="edge"
+	data-sap-ui-async="true"
+	data-sap-ui-on-init="start"></script>
+<script>
+function start() {
+	sap.ui.require(["sap/ui/core/mvc/XMLView", "sap/ui/model/json/JSONModel", "sap/ui/core/Fragment"], (XMLView, JSONModel, Fragment) => {
+		const model = new JSONModel({
+			products: [
+				{ name: "Notebook", category: "Laptops", status: "In stock", state: "Success" },
+				{ name: "Monitor", category: "Screens", status: "Sold out", state: "Error" }
+			],
+			categories: [{ name: "Laptops" }, { name: "Screens" }, { name: "Tablets" }],
+			draft: { name: "", category: "Laptops" }
+		});
+		XMLView.create({
+			definition: `<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+				<App><Page title="Products">
+					<headerContent><Button text="Add" press="open"/></headerContent>
+					<Table items="{/products}" mode="MultiSelect" headerText="Products">
+						<columns><Column><Text text="Name"/></Column><Column><Text text="Category"/></Column><Column><Text text="Status"/></Column></columns>
+						<items><ColumnListItem highlight="{state}"><cells><Text text="{name}"/><Text text="{category}"/><Text text="{status}"/></cells></ColumnListItem></items>
+					</Table>
+					<dependents>
+						<Dialog id="add" title="New product">
+							<VBox class="sapUiSmallMargin">
+								<Label text="Name" labelFor="name"/><Input id="name" value="{/draft/name}"/>
+								<Label text="Category" labelFor="category"/>
+								<Select id="category" selectedKey="{/draft/category}" items="{/categories}"><core:Item key="{name}" text="{name}"/></Select>
+							</VBox>
+							<beginButton><Button text="Save" press="save"/></beginButton>
+						</Dialog>
+					</dependents>
+				</Page></App>
+			</mvc:View>`,
+			controller: new (sap.ui.require("sap/ui/core/mvc/Controller").extend("fixture.Products", {
+				open() { this.byId("add").open(); },
+				save() {
+					const { name, category } = model.getProperty("/draft");
+					model.setProperty("/products", [...model.getProperty("/products"), { name, category, status: "New", state: "Information" }]);
+					this.byId("add").close();
+				}
+			}))()
+		}).then((view) => {
+			view.setModel(model);
+			view.placeAt(document.body);
+		});
+	});
+}
+</script>
+</head>
+<body class="sapUiBody" style="height:100%;margin:0"></body>
+</html>

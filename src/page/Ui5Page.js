@@ -1,7 +1,7 @@
 // The UI5 app under test as a scenario sees it: what is open, where steps look, and the
 // actions a user takes. One Ui5Page per scenario (the `ui5` fixture), like `this` in cucumber-js.
 
-import { expect } from "@playwright/test";
+import { expect } from "#expect";
 import { Areas, OPEN_POPUPS } from "../find/Areas.js";
 import { Finder } from "../find/Finder.js";
 import { userClick } from "../find/click.js";
@@ -104,16 +104,20 @@ export class Ui5Page {
 		if (!(await this.page.locator("[role=listbox]:visible").count())) {
 			await box.press("F4"); // ComboBox: the arrow is not focusable, F4 opens the list
 		}
-		const list = this.page.locator(".sapMPopover:visible, .sapMDialog:visible, .sapMSltPicker:visible").last();
+		const POPUPS = ".sapMPopover, .sapMDialog, .sapMSltPicker";
+		const list = this.page.locator(POPUPS.split(", ").map((p) => `${p}:visible`).join(", ")).last();
 		const option = await Finder.first([
 			list.getByRole("option", { name: value, exact: true }),
 			list.getByRole("option", { name: value }),
 			list.getByRole("option").filter({ hasText: value })
 		], { what: `option "${value}"` });
+		// The list the option is in, pinned: once it has closed, "the last visible popup" would be
+		// another one, such as the dialog the box is in.
+		const listId = await option.evaluate((el, popups) => el.closest(popups)?.id ?? "", POPUPS);
 		await userClick(option);
 		const multiSelect = await box.evaluate((el) => !!el.closest(".sapMMultiComboBox"));
-		if (!multiSelect) {
-			await expect(list).toBeHidden(); // single selection closes the list
+		if (!multiSelect && listId) {
+			await expect(this.page.locator(`[id="${listId}"]`)).toBeHidden(); // single selection closes the list
 		}
 		await this.#done(box);
 	}

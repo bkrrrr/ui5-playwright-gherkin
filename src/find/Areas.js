@@ -38,12 +38,19 @@ const ALIASES = { header: "page header", footer: "page footer", content: "page c
 const REGION_ROLES = ["dialog", "alertdialog", "region", "group", "toolbar", "form", "navigation", "grid", "list",
 	"listbox", "tablist", "banner", "contentinfo", "complementary", "tabpanel"];
 
-/** Open dialogs and popovers; an input's picker list (Select, ComboBox, suggestions) does not count. */
-export const OPEN_POPUPS = ".sapMDialog:visible, .sapMPopover:visible:not(.sapMSltPicker), .sapMMsgPopover:visible";
+/**
+ * Open dialogs and popovers; an input's picker list (Select, ComboBox, suggestions) does not count.
+ * A closing dialog loses sapMDialogOpen at once but stays in the DOM, fading out, for about 300 ms.
+ */
+export const OPEN_POPUPS = ".sapMDialog.sapMDialogOpen:visible, .sapMPopover:visible:not(.sapMSltPicker), .sapMMsgPopover:visible";
 
 export class Areas {
 	/** Selectors of the page areas, e.g. for asking which area an element is in. */
 	static PAGE_AREAS = PAGE_AREAS;
+	/** Selectors of the popup areas (with Playwright's :visible), e.g. for the recorder. */
+	static POPUP_AREAS = POPUP_AREAS;
+	/** Short names for areas: "footer" means "page footer". */
+	static ALIASES = ALIASES;
 
 	/** All area names steps know. */
 	static names() {

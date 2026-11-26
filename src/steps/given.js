@@ -1,25 +1,27 @@
 // Steps that set the scene: which site, which device.
 
-import { Given } from "../registry.js";
 import { parseList } from "../page/Sites.js";
 
-/**
- * @example Given I open the site "Orders"
- * @example Given I open the site "/index.html#/orders"
- */
-Given("I open the site {string}", async ({ ui5 }, site) => {
-	await ui5.open(site);
-});
+/** Registers the Given steps with a Given from playwright-bdd, gherkin-sandbox or any Cucumber. */
+export function givenSteps({ Given }) {
+	/**
+	 * @example Given I open the site "Orders"
+	 * @example Given I open the site "/index.html#/orders"
+	 */
+	Given("I open the site {string}", async ({ ui5 }, site) => {
+		await ui5.open(site);
+	});
 
-/**
- * Parameters fill {0}, {1} ... of the configured site URL.
- * @example Given I open the site "Order" with the parameters: "4711", "items"
- */
-Given("I open the site {string} with the parameters: {}", async ({ ui5 }, site, parameters) => {
-	await ui5.open(site, parseList(parameters));
-});
+	/**
+	 * Parameters fill {0}, {1} ... of the configured site URL.
+	 * @example Given I open the site "Order" with the parameters: "4711", "items"
+	 */
+	Given("I open the site {string} with the parameters: {}", async ({ ui5 }, site, parameters) => {
+		await ui5.open(site, parseList(parameters));
+	});
 
-/** @example Given I use a "phone" */
-Given("I use a {string}", async ({ ui5 }, device) => {
-	await ui5.useDevice(device);
-});
+	/** @example Given I use a "phone" */
+	Given("I use a {string}", async ({ ui5 }, device) => {
+		await ui5.useDevice(device);
+	});
+}
