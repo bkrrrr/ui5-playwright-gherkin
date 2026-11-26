@@ -64,6 +64,9 @@ export function locationText(location) {
  */
 export async function describe(ui5, element, { input = false } = {}) {
 	const page = ui5.page;
+	// in a popup that is still opening: name it once it has opened, so the name says where it is
+	// (`at the "dialog"`), which makes the replayed step wait for that too
+	await ui5.waiting.untilPopupsOpened();
 	await page.locator(`[${MARK}]`).evaluateAll((els, mark) => els.forEach((el) => el.removeAttribute(mark)), MARK);
 	const seen = await element.evaluate(facts, { roles: ROLES, areas: AREAS, regionRoles: REGION_ROLES, mark: MARK });
 	try {
@@ -86,15 +89,18 @@ export async function describe(ui5, element, { input = false } = {}) {
 		];
 		for (const location of locations) {
 			for (const target of named) {
-				if (await finds(ui5, target, location, asInput)) return result(target, location, false, seen);
+				if (await finds(ui5, target, location, asInput) === true) return result(target, location, false, seen);
 			}
 		}
-		// No name is unique anywhere: the position, in the narrowest place first
+		// No name is unique anywhere: the position, in the narrowest place first. Positions have no
+		// gaps: after the last one there is nothing more to try (and trying costs time the user waits).
 		const word = asInput ? "input" : words[0];
 		for (const location of [...locations].reverse().slice(0, 2)) {
 			for (let n = 1; n <= 30; n++) {
 				const target = new PositionTarget(n, ControlKind.of(word));
-				if (await finds(ui5, target, location, asInput)) return result(target, location, true, seen);
+				const found = await finds(ui5, target, location, asInput);
+				if (found === true) return result(target, location, true, seen);
+				if (found === null) break;
 			}
 		}
 		throw new Error(`no step finds this ${seen.role || "element"}${seen.names[0] ? ` "${seen.names[0]}"` : ""}`);
@@ -122,17 +128,22 @@ async function root(ui5, location) {
 	return ui5.scope();
 }
 
-/** Does this target in this location find the marked element, and only it? */
+/**
+ * Does this target in this location find the marked element, and only it?
+ * @returns {Promise<boolean|null>} true: exactly it; false: another element; null: nothing (not
+ *   found, ambiguous, or the location is not there)
+ */
 async function finds(ui5, target, location, input) {
+	let found;
 	try {
 		const strict = !(target instanceof PositionTarget);
-		const found = await target.resolve(await root(ui5, location), { strict, input, timeout: 1 });
-		// the element's own document: a driver may run this function outside the app's window
-		return await found.evaluate((el, mark) => {
-			const marked = el.ownerDocument.querySelector(`[${mark}]`);
-			return !!marked && (el === marked || marked.contains(el));
-		}, MARK);
+		found = await target.resolve(await root(ui5, location), { strict, input, timeout: 1 });
 	} catch {
-		return false; // not found, ambiguous, or the location is not there
+		return null;
 	}
+	// the element's own document: a driver may run this function outside the app's window
+	return found.evaluate((el, mark) => {
+		const marked = el.ownerDocument.querySelector(`[${mark}]`);
+		return !!marked && (el === marked || marked.contains(el));
+	}, MARK).catch(() => false);
 }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Products - test fixture</title>
 <!-- What the demo kit samples do not cover: a table whose rows have highlights and checkboxes
-     (helper columns before the data), and a Select inside a dialog. -->
+     (helper columns before the data), a Select inside a dialog, and a dialog that opens late. -->
 <script id="sap-ui-bootstrap" src="../resources/sap-ui-core.js"
 	data-sap-ui-theme="sap_horizon"
 	data-sap-ui-libs="sap.m"
@@ -25,7 +25,7 @@ function start() {
 		XMLView.create({
 			definition: `<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
 				<App><Page title="Products">
-					<headerContent><Button text="Add" press="open"/></headerContent>
+					<headerContent><Button text="Add" press="open"/><Button text="Open later" press="openLater"/></headerContent>
 					<Table items="{/products}" mode="MultiSelect" headerText="Products">
 						<columns><Column><Text text="Name"/></Column><Column><Text text="Category"/></Column><Column><Text text="Status"/></Column></columns>
 						<items><ColumnListItem highlight="{state}"><cells><Text text="{name}"/><Text text="{category}"/><Text text="{status}"/></cells></ColumnListItem></items>
@@ -44,6 +44,8 @@ function start() {
 			</mvc:View>`,
 			controller: new (sap.ui.require("sap/ui/core/mvc/Controller").extend("fixture.Products", {
 				open() { this.byId("add").open(); },
+				// like a dialog opened after a backend call: not yet opening when the press is done
+				openLater() { setTimeout(() => this.byId("add").open(), 500); },
 				save() {
 					const { name, category } = model.getProperty("/draft");
 					model.setProperty("/products", [...model.getProperty("/products"), { name, category, status: "New", state: "Information" }]);

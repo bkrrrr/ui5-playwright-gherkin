@@ -62,12 +62,53 @@ test.describe("naming elements", () => {
 		expect(await named(checkbox)).toMatch(/in the row "Monitor"$/);
 
 		await ui5.press(page.getByRole("button", { name: "Add" }));
+		// a press waits until a dialog it opens has opened (UI5 blocks keys and moves the focus until then)
+		expect(await page.locator(".sapUiPopupInitial:visible").count()).toBe(0);
 		// in a dialog: said, so a replayed step waits for the dialog to open
 		expect(await named(page.getByRole("button", { name: "Save" }))).toBe("the button \"Save\" at the \"dialog\"");
 		// for writing: an input by its label
 		expect(await named(page.getByRole("textbox", { name: "Name" }), { input: true })).toBe("\"Name\" at the \"dialog\"");
 		expect(await named(page.getByRole("combobox", { name: "Category" }), { input: true })).toBe("\"Category\" at the \"dialog\"");
+		// what no step can name is given up on quickly: the recorder holds the user's clicks meanwhile
+		const started = Date.now();
+		await page.locator("body").evaluate((body) => body.insertAdjacentHTML("beforeend",
+			"<span id=decor aria-hidden=true style='display:inline-block;width:20px;height:20px'></span>"));
+		await expect(describe(ui5, page.locator("#decor"))).rejects.toThrow(/no step finds/);
+		expect(Date.now() - started).toBeLessThan(3_000);
 	});
+});
+
+// A dialog that opens after the press is done (a backend call, a fragment loaded on first use):
+// the press cannot wait for it, the next step's location does. `at the "dialog"` takes a dialog only
+// when it has opened: while UI5 opens it, keys in it are blocked and the focus moves into it after.
+test("a step at the dialog waits until a late dialog has opened", async ({ page }) => {
+	const ui5 = await open(page, "fixtures/products.html");
+	await ui5.press(page.getByRole("button", { name: "Open later" }));
+	expect(await page.locator(".sapMDialog:visible").count()).toBe(0); // the press did not wait for it
+	const dialog = await ui5.area("dialog");
+	expect(await dialog.evaluate((el) => el.classList.contains("sapUiPopupInitial"))).toBe(false);
+	await runStep(ui5, "I write \"Tablet\" into \"Name\" at the \"dialog\"");
+	await runStep(ui5, "I press the button \"Save\" at the \"dialog\"");
+	await runStep(ui5, "I should not see a dialog");
+	await runStep(ui5, "I should see the row \"Tablet\"");
+});
+
+// Clicked while the late dialog is still opening: named once it has opened, so with its place.
+test("recording a click into a dialog that is still opening", async ({ page }) => {
+	test.setTimeout(60_000);
+	const sites = { Products: "fixtures/products.html" };
+	const recorder = new Recorder(page, { ui5: new Ui5Page(page, { sites }) });
+	await recorder.start("Products");
+	await page.getByRole("button", { name: "Open later" }).click();
+	await recorder.idle();
+	await page.locator(".sapMDialog").waitFor(); // there, and most likely still opening
+	await page.getByRole("button", { name: "Save" }).click({ force: true }); // as soon as it is there, like a user
+	const steps = await recorder.stop();
+	expect(steps.at(-1)).toBe("And I press the button \"Save\" at the \"dialog\"");
+
+	const replay = new Ui5Page(await page.context().newPage(), { sites });
+	for (const step of steps) await runStep(replay, step.replace(/^\S+ /, ""));
+	await expect(replay.page.getByRole("dialog")).toBeHidden();
 });
 
 // The recorder in a real browser page (what the CLI does): Playwright's input is trusted, like
@@ -110,6 +151,60 @@ test("recording in a browser page, and the recording replays", async ({ page }) 
 	const replay = new Ui5Page(await page.context().newPage(), { sites: { Products: "fixtures/products.html" } });
 	for (const step of steps) await runStep(replay, step.replace(/^\S+ /, ""));
 	await expect(replay.page.getByRole("row").filter({ hasText: "Tablets" })).toHaveCount(1);
+});
+
+// Another app: "Add" navigates to a sub-page instead of opening a dialog (UI5 slides it in).
+test("recording across a navigation to a sub-page, and the recording replays", async ({ page }) => {
+	test.setTimeout(120_000);
+	const sites = { Products: "fixtures/products-nav.html" };
+	const problems = [];
+	const onProblem = (message) => problems.push(message);
+	const recorder = new Recorder(page, { ui5: new Ui5Page(page, { sites }), onProblem });
+	await recorder.start("Products");
+
+	await page.getByRole("button", { name: "Add" }).click();
+	await recorder.idle();
+	await page.getByRole("textbox", { name: "Name" }).click();
+	await page.getByRole("textbox", { name: "Name" }).fill("Tablet");
+	await page.locator(".sapMSltLabel:visible").click();
+	await recorder.idle();
+	await page.getByRole("option", { name: "Tablets" }).click();
+	await recorder.idle();
+	await page.getByRole("button", { name: "Save" }).click();
+	await recorder.idle();
+	const steps = await recorder.stop();
+
+	expect(problems).toEqual([]);
+	expect(steps).toEqual([
+		"Given I open the site \"Products\"",
+		"When I press the button \"Add\"",
+		"And I write \"Tablet\" into \"Name\"",
+		"And I select \"Tablets\" in \"Category\"",
+		"And I press the button \"Save\""
+	]);
+	await expect(page.getByRole("row").filter({ hasText: "Tablets" })).toHaveCount(1);
+
+	const replay = new Ui5Page(await page.context().newPage(), { sites });
+	for (const step of steps) await runStep(replay, step.replace(/^\S+ /, ""));
+	await expect(replay.page.getByRole("row").filter({ hasText: "Tablets" })).toHaveCount(1);
+});
+
+// A link that loads another page: the recorder goes on there (it is injected into every page).
+test("recording goes on after a link loads another page", async ({ page }) => {
+	test.setTimeout(120_000);
+	const recorder = new Recorder(page, { ui5: new Ui5Page(page, { sites: { Products: "fixtures/products-nav.html" } }) });
+	await recorder.start("Products");
+	await page.getByRole("link", { name: "Dialog version" }).click();
+	await recorder.idle();
+	await expect(page).toHaveURL(/fixtures\/products\.html/);
+	await page.getByRole("button", { name: "Add" }).click();
+	await recorder.idle();
+	await expect(page.getByRole("dialog")).toBeVisible();
+	expect(await recorder.stop()).toEqual([
+		"Given I open the site \"Products\"",
+		"When I press the link \"Dialog version\"",
+		"And I press the button \"Add\""
+	]);
 });
 
 // Every visible control of a sample gets a name that finds exactly it again. Controls that need

@@ -27,7 +27,9 @@ Feature: Orders
   buttons) fails and says how to pick one. A target that is not found lists what is visible, closest first:
   `button "Sve" not found. Visible buttons: "Save", "Send", "Cancel"`.
 - **Waits for UI5.** After opening a site and after every action, steps wait until UI5 shows no busy
-  indicator and running animations (opening popups, sliding columns) have ended. No waits in features.
+  indicator, popups have opened and running animations (sliding columns) have ended. A dialog that
+  comes later (after a backend call, loaded on first use) is waited for by the step that names it:
+  `at the "dialog"` takes a dialog only once it has opened. No waits in features.
 
 ## Setup
 

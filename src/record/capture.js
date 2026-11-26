@@ -75,13 +75,17 @@ export function capture({ hoverable, editable, hint }) {
 		menu.hidden = false;
 	};
 
+	// The fields typed into, in order (not just the focused one: a click into the next field moves
+	// the focus first), and the value each had when it was reported.
 	const values = new WeakMap();
+	const typed = new Set();
 	const typing = () => {
-		const el = document.activeElement;
-		if (!el?.matches?.(editable) || el.value === values.get(el)) return;
-		if (el.type === "password") return; // never written into a feature file
-		values.set(el, el.value);
-		send({ kind: "write", id: mark("data-ui5g-target", el), value: el.value });
+		for (const el of typed) {
+			if (!el.isConnected || el.value === values.get(el)) continue;
+			values.set(el, el.value);
+			send({ kind: "write", id: mark("data-ui5g-target", el), value: el.value });
+		}
+		typed.clear();
 	};
 
 	const hold = (e) => {
@@ -98,6 +102,10 @@ export function capture({ hoverable, editable, hint }) {
 	}
 	document.addEventListener("focusin", (e) => {
 		if (live(e) && e.target.matches?.(editable) && !values.has(e.target)) values.set(e.target, e.target.value);
+	}, true);
+	document.addEventListener("input", (e) => {
+		// password fields are never recorded: no password in a feature file
+		if (live(e) && e.target.matches?.(editable) && e.target.type !== "password") typed.add(e.target);
 	}, true);
 	document.addEventListener("change", (e) => { if (live(e) && e.target.matches?.(editable)) typing(); }, true);
 	document.addEventListener("keydown", (e) => {

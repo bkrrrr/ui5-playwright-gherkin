@@ -24,12 +24,18 @@ const PAGE_AREAS = {
 	form: ".sapUiForm, .sapUiSimpleForm, [role=form]"
 };
 
-/** Areas outside the page content: popups, found anywhere in the document. */
+/**
+ * A UI5 popup (dialog, popover) still opening: UI5 marks it until it has opened, on a timer. Until
+ * then it blocks keys in it and moves the focus into it afterwards, so steps wait for it to be done.
+ */
+const OPENED = ":not(.sapUiPopupInitial)";
+
+/** Areas outside the page content: popups, found anywhere in the document, once they have opened. */
 const POPUP_AREAS = {
-	dialog: ".sapMDialog:visible, [role=dialog]:visible, [role=alertdialog]:visible",
-	popover: ".sapMPopover:visible",
+	dialog: `.sapMDialog:visible${OPENED}, [role=dialog]:visible${OPENED}, [role=alertdialog]:visible${OPENED}`,
+	popover: `.sapMPopover:visible${OPENED}`,
 	"message toast": ".sapMMessageToast",
-	"message popover": ".sapMMsgPopover:visible, .sapMMsgView:visible"
+	"message popover": `.sapMMsgPopover:visible${OPENED}, .sapMMsgView:visible`
 };
 
 const ALIASES = { header: "page header", footer: "page footer", content: "page content", "table header": "table toolbar" };
@@ -41,8 +47,10 @@ const REGION_ROLES = ["dialog", "alertdialog", "region", "group", "toolbar", "fo
 /**
  * Open dialogs and popovers; an input's picker list (Select, ComboBox, suggestions) does not count.
  * A closing dialog loses sapMDialogOpen at once but stays in the DOM, fading out, for about 300 ms.
+ * One still opening does not count yet either (see OPENED).
  */
-export const OPEN_POPUPS = ".sapMDialog.sapMDialogOpen:visible, .sapMPopover:visible:not(.sapMSltPicker), .sapMMsgPopover:visible";
+export const OPEN_POPUPS = `.sapMDialog.sapMDialogOpen:visible${OPENED}, .sapMPopover:visible:not(.sapMSltPicker)${OPENED}, ` +
+	`.sapMMsgPopover:visible${OPENED}`;
 
 export class Areas {
 	/** Selectors of the page areas, e.g. for asking which area an element is in. */
