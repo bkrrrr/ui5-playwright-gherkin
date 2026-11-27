@@ -1,0 +1,54 @@
+# ui5-playwright-gherkin
+
+Gherkin (Cucumber) steps for testing SAPUI5/OpenUI5 apps with Playwright (playwright-bdd), driving the
+UI through the DOM only. npm: `ui5-playwright-gherkin` (0.1.0 published; 0.1.1 prepared, not yet
+published). GitHub: https://github.com/bkrrrr/ui5-playwright-gherkin (`main`; CI on push).
+License: PolyForm Noncommercial 1.0.0.
+
+## The three packages
+
+| Package | Role | Repo folder |
+|---|---|---|
+| `sandbox-playwright-gherkin` | generic Gherkin runner + Playwright-style DOM driver for the browser | `../sandbox-playwright-gherkin` |
+| `ui5-playwright-gherkin` (this) | the steps and `Ui5Page`, against a Playwright-style `page` | here |
+| `ui5-playwright-gherkin-sandbox` | the browser UI (editor, builder, recorder, results) wiring both; live demo https://bkrrrr.github.io/ui5-playwright-gherkin-sandbox/ | `../ui5-playwright-gherkin-sandbox` |
+
+The same step code runs in Playwright (Node) and on sandbox-playwright-gherkin's driver (browser):
+`#expect` in package.json `imports` is Playwright's expect by default and sandbox-playwright-gherkin's
+in browsers (`browser` condition). No adapter for the sandbox lives here (it was removed on purpose):
+the package that puts things together owns the wiring.
+
+Browser-safe entry points (no `@playwright/test`): `/steps/index` (`defineSteps`), `/page`
+(`Ui5Page`), `/record` (`describe`, `toSteps`, `countCheck`, `facts`), `/steps.json`, `/dom`. The
+main entry `.` imports the Playwright fixtures: Node only.
+
+## Rules for steps (user preferences)
+
+- DOM only: find controls by ARIA role, accessible name, label, visible text. Never call UI5 runtime
+  or test APIs in steps; no OPA/QUnit samples.
+- The fewest general steps that cover all demo kit samples of all libraries: one sentence pattern
+  (verb · target · location), every verb with every target and location.
+- Recorded steps must replay: `describe` only uses a name the steps' own resolver maps to exactly
+  that element; `countCheck` counts exactly like `Then I should see <n> rows` (`Table.count`: title
+  counter "Products (n)", growing trigger, aria-rowcount, else rendered rows).
+
+## Commands
+
+```sh
+npm run lint
+npm run test:steps     # hand-written features against demo kit samples
+npm run test:samples   # generated smoke features over all sap.m samples (sharded in CI)
+npm run catalog        # rewrite steps.json from the step definitions
+```
+
+## Releasing
+
+The user publishes with `npm publish` (2FA in the browser); never `npm stage publish`. Order:
+sandbox-playwright-gherkin, this, then ui5-playwright-gherkin-sandbox. 0.1.1 adds `countCheck`
+(`src/record/count.js`, used by `Recorder.js` and the sandbox) and README docs for it.
+
+## Open (as of 2026-11-28)
+
+- Publish 0.1.1, then the sandbox releases 0.1.1 on top of it.
+- Roadmap (Abnamo spec): an extension API for a private SAPUI5 package (target resolvers, counting
+  strategies like `Table.count`, steps for `steps.json`, recorder naming hooks). New work goes on a branch.
