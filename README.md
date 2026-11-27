@@ -107,19 +107,28 @@ defineSentence(Then, "I expect that <target> is required", async ({ ui5 }, targe
 
 ## In the browser: gherkin-sandbox
 
-The same steps run in [gherkin-sandbox](../gherkin-sandbox), against an app in an iframe, with no
-Node and no browser driver. `ui5-playwright-gherkin/sandbox` gives the steps and the world:
+The same steps run in [gherkin-sandbox](https://www.npmjs.com/package/gherkin-sandbox), against an app in an
+iframe, with no Node and no browser driver. Register them with `defineSteps`, and give each scenario a
+world with a `Ui5Page` on gherkin-sandbox's page, as the `ui5` fixture does in Playwright:
 
 ```js
-import { mount } from "gherkin-sandbox/ui";
-import * as ui5 from "ui5-playwright-gherkin/sandbox";
+import { createRegistry, runFeatures } from "gherkin-sandbox";
+import { createPage } from "gherkin-sandbox/dom";
+import { defineSteps } from "ui5-playwright-gherkin/steps/index";
+import { Ui5Page } from "ui5-playwright-gherkin/page";
 
-mount(element, {
-	app: "index.html",
-	steps: [ui5.steps],
-	world: ui5.world({ sites: { Orders: "index.html#/orders" } }) // as ui5Sites
-});
+const registry = createRegistry();
+defineSteps(registry);
+const summary = await runFeatures([{ uri: "orders.feature", source }], {
+	registry,
+	createWorld: ({ signal }) => {
+		const page = createPage({ frame: iframe, signal });
+		return { page, ui5: new Ui5Page(page, { sites: { Orders: "index.html#/orders" } }) };
+	}
+}).result;
 ```
+
+Bundle for browsers with the `browser` condition, so `#expect` resolves to gherkin-sandbox's `expect`.
 
 The steps and classes import `expect` as `#expect` (package.json `imports`): Playwright's in Node,
 gherkin-sandbox's in browsers. `defineSteps({ Given, When, Then })` registers the steps with any Cucumber.

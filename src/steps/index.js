@@ -1,5 +1,5 @@
 // This package's steps, for any Cucumber that gives Given, When and Then: playwright-bdd
-// (./playwright.js), gherkin-sandbox (../sandbox.js), or a list (stepList).
+// (./playwright.js), gherkin-sandbox, or a list (stepList).
 
 import { givenSteps } from "./given.js";
 import { thenSteps } from "./then.js";

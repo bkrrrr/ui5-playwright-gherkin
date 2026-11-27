@@ -38,7 +38,7 @@
     "./dom": "./src/dom.js",
     "./steps.json": "./steps.json",
     "./catalog": "./src/catalog.js",
-    "./sandbox": "./src/sandbox.js",
+    "./page": "./src/page/Ui5Page.js",
     "./record": "./src/record/index.js"
   },
   "imports": {
