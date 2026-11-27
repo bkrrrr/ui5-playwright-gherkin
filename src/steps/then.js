@@ -12,7 +12,7 @@ import { Table } from "../table/Table.js";
 /** Rows, counts and columns of a table take no target, and only the page or an area. */
 const PAGE_OR_AREA = [PageScope, AtArea];
 
-/** Registers the Then steps with a Then from playwright-bdd, gherkin-sandbox or any Cucumber. */
+/** Registers the Then steps with a Then from playwright-bdd, sandbox-playwright-gherkin or any Cucumber. */
 export function thenSteps({ Then }) {
 	/**
 	 * @example Then I should see the button "Save" at the "page footer"

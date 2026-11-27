@@ -2,7 +2,7 @@
 
 import { parseList } from "../page/Sites.js";
 
-/** Registers the Given steps with a Given from playwright-bdd, gherkin-sandbox or any Cucumber. */
+/** Registers the Given steps with a Given from playwright-bdd, sandbox-playwright-gherkin or any Cucumber. */
 export function givenSteps({ Given }) {
 	/**
 	 * @example Given I open the site "Orders"

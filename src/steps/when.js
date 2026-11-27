@@ -3,7 +3,7 @@
 
 import { defineSentence } from "../grammar/Sentence.js";
 
-/** Registers the When steps with a When from playwright-bdd, gherkin-sandbox or any Cucumber. */
+/** Registers the When steps with a When from playwright-bdd, sandbox-playwright-gherkin or any Cucumber. */
 export function whenSteps({ When }) {
 	/**
 	 * @example When I press the button "Save"
