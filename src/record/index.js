@@ -5,4 +5,5 @@
 export { describe, quote, targetText, locationText } from "./describe.js";
 export { facts } from "./facts.js";
 export { toSteps } from "./steps.js";
+export { countCheck } from "./count.js";
 export { Recorder } from "./Recorder.js";

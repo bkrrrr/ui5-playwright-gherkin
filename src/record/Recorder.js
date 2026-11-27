@@ -11,6 +11,7 @@
 
 import { Ui5Page } from "../page/Ui5Page.js";
 import { capture } from "./capture.js";
+import { countCheck } from "./count.js";
 import { describe, quote } from "./describe.js";
 import { toSteps } from "./steps.js";
 
@@ -150,7 +151,8 @@ export class Recorder {
 
 	async #offerChecks(target, x, y) {
 		const seen = await this.#name(target);
-		if (!seen) {
+		const count = await countCheck(this.ui5, target).catch(() => null);
+		if (!seen && !count) {
 			this.onProblem("no step can name this element, so there is nothing to check");
 			return;
 		}
@@ -167,12 +169,13 @@ export class Recorder {
 				value: el.matches(editable) ? el.value : null
 			};
 		}, EDITABLE);
-		const steps = [`Then I should see ${seen.text}`];
+		const steps = seen ? [`Then I should see ${seen.text}`] : [];
 		if (state.value !== null) {
 			const field = await this.#name(target, { input: true });
 			if (field) steps.push(`Then the value of ${field.text} is ${quote(state.value)}`);
 		}
-		steps.push(...state.states.map((name) => `Then I expect that ${seen.text} is "${name}"`));
+		if (seen) steps.push(...state.states.map((name) => `Then I expect that ${seen.text} is "${name}"`));
+		if (count) steps.push(count);
 		await this.page.evaluate(([list, left, top]) => window.__ui5gMenu(list, left, top), [steps, x, y]);
 	}
 }

@@ -3,6 +3,10 @@
 Gherkin (Cucumber) steps for testing SAPUI5 / OpenUI5 apps with [Playwright](https://playwright.dev),
 built on [playwright-bdd](https://github.com/vitalets/playwright-bdd).
 
+**[Live demo](https://bkrrrr.github.io/ui5-playwright-gherkin-sandbox/)**: write, build or record steps in your
+browser and watch them test an OpenUI5 app, no installation
+([ui5-playwright-gherkin-sandbox](https://github.com/bkrrrr/ui5-playwright-gherkin-sandbox)).
+
 ```gherkin
 Feature: Orders
 
@@ -105,15 +109,19 @@ defineSentence(Then, "I expect that <target> is required", async ({ ui5 }, targe
 | `ElementState` | `is("checked")`, `value()`, `valueState()` of an element |
 | `Finder` | the ranked, strict, explaining search the others use |
 
-## In the browser: gherkin-sandbox
+## In the browser: sandbox-playwright-gherkin
 
-The same steps run in [gherkin-sandbox](https://www.npmjs.com/package/gherkin-sandbox), against an app in an
+For a ready-made UI (editor, step builder, recorder, results) use
+[ui5-playwright-gherkin-sandbox](https://github.com/bkrrrr/ui5-playwright-gherkin-sandbox), which wires all of
+this up. To wire it yourself:
+
+The same steps run in [sandbox-playwright-gherkin](https://github.com/bkrrrr/sandbox-playwright-gherkin), against an app in an
 iframe, with no Node and no browser driver. Register them with `defineSteps`, and give each scenario a
-world with a `Ui5Page` on gherkin-sandbox's page, as the `ui5` fixture does in Playwright:
+world with a `Ui5Page` on sandbox-playwright-gherkin's page, as the `ui5` fixture does in Playwright:
 
 ```js
-import { createRegistry, runFeatures } from "gherkin-sandbox";
-import { createPage } from "gherkin-sandbox/dom";
+import { createRegistry, runFeatures } from "sandbox-playwright-gherkin";
+import { createPage } from "sandbox-playwright-gherkin/dom";
 import { defineSteps } from "ui5-playwright-gherkin/steps/index";
 import { Ui5Page } from "ui5-playwright-gherkin/page";
 
@@ -128,10 +136,10 @@ const summary = await runFeatures([{ uri: "orders.feature", source }], {
 }).result;
 ```
 
-Bundle for browsers with the `browser` condition, so `#expect` resolves to gherkin-sandbox's `expect`.
+Bundle for browsers with the `browser` condition, so `#expect` resolves to sandbox-playwright-gherkin's `expect`.
 
 The steps and classes import `expect` as `#expect` (package.json `imports`): Playwright's in Node,
-gherkin-sandbox's in browsers. `defineSteps({ Given, When, Then })` registers the steps with any Cucumber.
+sandbox-playwright-gherkin's in browsers. `defineSteps({ Given, When, Then })` registers the steps with any Cucumber.
 
 ## Recording
 
@@ -139,10 +147,11 @@ gherkin-sandbox's in browsers. `defineSteps({ Given, When, Then })` registers th
 playground, a CLI): only from what a user sees (role, accessible name, label, text), never from UI5.
 
 ```js
-import { describe, toSteps } from "ui5-playwright-gherkin/record";
+import { countCheck, describe, toSteps } from "ui5-playwright-gherkin/record";
 
 const { text } = await describe(ui5, element);                 // 'the button "Delete" in the row "Monitor"'
 const { text: field } = await describe(ui5, input, { input: true }); // '"Name"' (by its label)
+await countCheck(ui5, element);  // in or at a table: 'Then I should see 2 rows' (what the table reports), else null
 toSteps([{ kind: "press", target: text, role: "button" }, { kind: "write", field, value: "Tablet" }]);
 ```
 
@@ -150,7 +159,9 @@ toSteps([{ kind: "press", target: text, role: "button" }, { kind: "write", field
 title or the row) and keeps the first that the steps' own resolver maps to exactly this element,
 strictly; only when no name is unique it uses a position. So a recorded step replays. `toSteps`
 merges what belongs together (opening a select box and picking an option is one `I select`) and
-writes Given/When/Then/And. `test/unit/record.spec.js` checks the round trip on demo kit samples.
+writes Given/When/Then/And. `countCheck` counts like the step does: the counter in the title
+("Products (2)"), the growing trigger, `aria-rowcount`, else the rendered rows, so it holds for
+tables that load or render only part of their rows. `test/unit/record.spec.js` checks the round trip on demo kit samples.
 
 ### Recording from the command line (early preview)
 
