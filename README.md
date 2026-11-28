@@ -77,6 +77,11 @@ Cookies, localStorage and sessionStorage are cleared after each test. It pays of
 the network, as in end-to-end tests against a real system; served from localhost, starting UI5 on each
 page load is the cost and the cache saves little. Other state (IndexedDB, service workers) is not cleared.
 
+**Journeys** (needs `reuseContext`): the scenarios of a feature tagged `@journey @mode:serial` are steps
+of one process. They run in order in the same page with the same cookies, storage and remembered values;
+after the first, each starts with `Given I navigate to the site "…"` and goes on where the one before
+ended. `@mode:serial` (playwright-bdd) skips the rest after a failure and retries them together.
+
 Your own steps get the same `ui5` fixture, a `Ui5Page`, and can use the package's classes:
 
 ```js
@@ -214,7 +219,9 @@ Every verb works with every target and every location.
 | `Then I should see <target>` | |
 | `Then I should not see <target>` | |
 | `Then I expect that <target> is "<state>"` | see states below |
-| `Then the value of <target> is "<value>"` | an input's value, a Select's shown text |
+| `Then the value of <target> is "<value>"` | an input's value, a Select's shown text, or a display field's text (next to its label) |
+| `When I remember the value of <target> as "<name>"` | keeps the value for later steps: `$name` in any text |
+| `When I remember the ID of <target> as "<name>"` | of "Description (ID)", as Fiori elements shows keys, only the ID |
 
 A few steps outside the pattern:
 
@@ -222,7 +229,9 @@ A few steps outside the pattern:
 |---|---|
 | `Given I open the site "<name>"` | a name from `ui5Sites`, or a URL/path |
 | `Given I open the site "<name>" with the parameters: "a", "b"` | fills `{0}`, `{1}` of the site's URL |
+| `Given I navigate to the site "<name>"` | goes there without starting over: stays when it is shown, changes only the `#hash` when the page is loaded (the launchpad switches apps) |
 | `Given I use a "phone"` | window size: `phone`, `tablet`, `desktop` |
+| `When I go back` | the browser's back button (in the launchpad: the app before) |
 | `When I write "<text>"` | types into the focused field, keeps the focus (suggestions, search) |
 | `When I press "<key>" key` | `Enter`, `Escape`, `Tab`, `ArrowDown`, `Control+A` … |
 | `When I look at the "<area>"` / `When I look at the whole page` | following steps look only at that area |
@@ -237,6 +246,17 @@ A few steps outside the pattern:
 Then I should see rows
 	| Product           | Price  | $highlight |
 	| Notebook Basic 15 | 956.00 | Success    |
+```
+
+**Remembered values:** `$name` in any text of a later step is the value remembered as `"name"` in the
+same scenario (or journey). A name nothing was remembered as fails the step.
+
+```gherkin
+When I remember the ID of "Travel" as "travel"
+And I open the site "Approve Travels"
+And I write "$travel" into "Travel"
+And I press the button "Go"
+And I press the row "$travel"
 ```
 
 Each line must match some row, wherever it is: by column header, the cell contains the text; empty
@@ -281,6 +301,7 @@ Writing good steps:
 | sort in a view settings dialog | `When I press "Descending" at the "dialog"` · `And I press "Price" at the "dialog"` · `And I press "OK" at the "dialog"` |
 | pick a suggestion | `When I press the textbox "Product"` · `And I write "Note"` · `And I press the option "Notebook Basic 15"` |
 | a cell's link | `When I press the link "Details" in the row "HT-1000"` |
+| find what you created, in another app | `When I remember the ID of "Travel" as "travel"` · `And I open the site "Approve Travels"` · `And I write "$travel" into "Travel"` · `And I press the button "Go"` · `And I press the row "$travel"` |
 
 ## Limitations
 
