@@ -5,6 +5,14 @@ import { expect } from "#expect";
 
 /** Visible busy indicators of UI5 (local busy state, BusyDialog, BusyIndicator). */
 const BUSY = ".sapUiLocalBusyIndicator:visible, .sapMBusyDialog:visible, .sapUiBlockLayerOnly:visible";
+/** An open dialog or popover (not a BusyDialog): what the user works with while it is open. */
+const OPEN_POPUP = "[role=dialog]:not(.sapMBusyDialog):visible, [role=alertdialog]:visible";
+/**
+ * Busy indicators that keep a user from working in an open dialog: the dialog's own, a BusyDialog,
+ * the global BusyIndicator. A page busy behind the dialog does not: an app may keep a page busy
+ * until the dialog is answered (an extension asking something while saving).
+ */
+const BUSY_FOR_POPUP = "[role=dialog] .sapUiLocalBusyIndicator:visible, [role=alertdialog] .sapUiLocalBusyIndicator:visible, .sapMBusyDialog:visible, .sapUiBlockLayerOnly:visible";
 /**
  * Popups (dialogs, popovers) still opening: UI5 marks them until they have opened, on a timer
  * rather than a CSS animation. Meanwhile UI5 blocks keys in them and moves the focus into them
@@ -26,7 +34,10 @@ export class Waiting {
 	}
 
 	async untilNotBusy({ timeout = 10_000 } = {}) {
-		await expect(this.page.locator(BUSY), "UI5 is not busy").toHaveCount(0, { timeout });
+		await expect.poll(async () => {
+			const popupOpen = (await this.page.locator(OPEN_POPUP).count()) > 0;
+			return this.page.locator(popupOpen ? BUSY_FOR_POPUP : BUSY).count();
+		}, { message: "UI5 is not busy", timeout }).toBe(0);
 	}
 
 	/**
