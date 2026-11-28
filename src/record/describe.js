@@ -26,14 +26,18 @@ const WORDS = {
 };
 const ROLES = Object.keys(WORDS);
 const REGION_ROLES = ["dialog", "alertdialog", "region", "group", "toolbar", "form", "navigation", "tablist"];
-/** Areas by the selectors the steps use (without Playwright's :visible), narrowest first. */
-const AREAS = (() => {
+/**
+ * Areas by the selectors the steps use (without Playwright's :visible), narrowest first. Read when
+ * recording, so areas added through `extend` count.
+ */
+const areas = () => {
 	const dom = (selector) => selector.replaceAll(":visible", "");
 	const popups = Object.fromEntries(Object.entries(Areas.POPUP_AREAS)
 		.filter(([name]) => name === "dialog" || name === "popover").map(([name, s]) => [name, dom(s)]));
-	const order = ["table toolbar", "page footer", "page title", "page header", "tab bar", "toolbar", "form", "navigation"];
+	const order = ["table toolbar", "filter bar", "page footer", "page title", "page header", "tab bar", "toolbar", "form",
+		"navigation"];
 	return { ...popups, ...Object.fromEntries(order.map((name) => [name, dom(Areas.PAGE_AREAS[name])])) };
-})();
+};
 
 /** A step string: "..." with \ and " escaped, as Cucumber's {string} reads it. */
 export const quote = (text) => `"${String(text).replace(/\\/g, "\\\\").replace(/"/g, "\\\"")}"`;
@@ -68,7 +72,7 @@ export async function describe(ui5, element, { input = false } = {}) {
 	// (`at the "dialog"`), which makes the replayed step wait for that too
 	await ui5.waiting.untilPopupsOpened();
 	await page.locator(`[${MARK}]`).evaluateAll((els, mark) => els.forEach((el) => el.removeAttribute(mark)), MARK);
-	const seen = await element.evaluate(facts, { roles: ROLES, areas: AREAS, regionRoles: REGION_ROLES, mark: MARK });
+	const seen = await element.evaluate(facts, { roles: ROLES, areas: areas(), regionRoles: REGION_ROLES, mark: MARK });
 	try {
 		const words = WORDS[seen.role] ?? [seen.role || "text"];
 		const asInput = input && seen.isInput;

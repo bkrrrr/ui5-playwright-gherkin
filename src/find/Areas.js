@@ -21,7 +21,9 @@ const PAGE_AREAS = {
 	"tab bar": "[role=tablist]",
 	table: "[role=grid], [role=treegrid], table",
 	list: "[role=list], [role=listbox], [role=tree], ul.sapMListUl",
-	form: ".sapUiForm, .sapUiSimpleForm, [role=form]"
+	form: ".sapUiForm, .sapUiSimpleForm, [role=form]",
+	// sap.ui.mdc (Fiori elements for OData V4); the SAPUI5 package adds sap.ui.comp's
+	"filter bar": ".sapUiMdcFilterBarBase"
 };
 
 /**
@@ -59,6 +61,20 @@ export class Areas {
 	static POPUP_AREAS = POPUP_AREAS;
 	/** Short names for areas: "footer" means "page footer". */
 	static ALIASES = ALIASES;
+
+	/**
+	 * More selectors for areas, through `extend`: a new name, or more controls for a known one.
+	 * @param {Record<string, string>} areas  name -> CSS selector, inside the page
+	 * @param {Record<string, string>} popups  name -> CSS selector, anywhere in the document
+	 */
+	static add(areas = {}, popups = {}) {
+		const merge = (into, name, selector) => {
+			const known = into[name]?.split(", ") ?? [];
+			into[name] = [...new Set([...known, ...selector.split(", ")])].join(", ");
+		};
+		Object.entries(areas).forEach(([name, selector]) => merge(PAGE_AREAS, name, selector));
+		Object.entries(popups).forEach(([name, selector]) => merge(POPUP_AREAS, name, selector));
+	}
 
 	/** All area names steps know. */
 	static names() {

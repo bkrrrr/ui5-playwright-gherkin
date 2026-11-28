@@ -113,6 +113,21 @@ defineSentence(Then, "I expect that <target> is required", async ({ ui5 }, targe
 | `Table` | rows, counts, columns and cells of a table or list |
 | `ElementState` | `is("checked")`, `value()`, `valueState()` of an element |
 | `Finder` | the ranked, strict, explaining search the others use |
+| `extend` | teaches the steps more controls, for packages built on this one (below) |
+
+**Extending.** A package for other UI libraries (such as the licensed SAPUI5 one) adds where its
+controls put what a user sees, with no new steps and no fork. Call `extend` from a steps file, so
+it runs in every worker:
+
+```js
+import { extend } from "ui5-playwright-gherkin";
+
+extend({
+	areas: { "filter bar": ".sapUiCompFilterBar" },   // a known area gets more controls; a new name is a new area
+	popupAreas: {},                                    // the same for popups, found anywhere in the document
+	words: { tile: ["link", "article"] }               // control words and the ARIA roles they stand for
+});
+```
 
 ## In the browser: sandbox-playwright-gherkin
 
@@ -206,7 +221,7 @@ Every verb works with every target and every location.
 | Locations | |
 |---|---|
 | *(none)* | the open dialog or popover, else the area looked at, else the page |
-| `at the "<area>"` | `page header`, `page title`, `page footer`, `page content`, `navigation`, `toolbar`, `table toolbar`, `tab bar`, `table`, `list`, `form`, `dialog`, `popover`, `message toast`, `message popover`, `view`, `page`, or any region by its title: `at the "Shipping address"` |
+| `at the "<area>"` | `page header`, `page title`, `page footer`, `page content`, `navigation`, `toolbar`, `table toolbar`, `filter bar`, `tab bar`, `table`, `list`, `form`, `dialog`, `popover`, `message toast`, `message popover`, `view`, `page`, or any region by its title: `at the "Shipping address"` |
 | `in the <n>. row` | inside a row of the table or list |
 | `in the row "<text>"` | inside the row that contains the text |
 
@@ -215,7 +230,7 @@ Every verb works with every target and every location.
 | `When I press <target>` | click |
 | `When I hover over <target>` | |
 | `When I write "<value>" into <target>` | input by label, accessible name, placeholder, or position (`into the 2. input`) |
-| `When I select "<value>" in <target>` | Select, ComboBox, MultiComboBox |
+| `When I select "<value>" in <target>` | Select, ComboBox, MultiComboBox, a field with a dropdown value help (Fiori elements V4) |
 | `Then I should see <target>` | |
 | `Then I should not see <target>` | |
 | `Then I expect that <target> is "<state>"` | see states below |

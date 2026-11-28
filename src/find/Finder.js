@@ -29,6 +29,7 @@ export class Finder {
 		let partialSince = 0;
 		do {
 			let wait = false;
+			let hiddenOnly = null;
 			for (const candidate of candidates) {
 				const visible = candidate.locator("visible=true");
 				if (!(await visible.count())) {
@@ -36,7 +37,8 @@ export class Finder {
 				}
 				const meant = await meaningful(visible);
 				if (!meant.length) {
-					continue; // only aria-hidden helpers match
+					hiddenOnly ||= visible; // only aria-hidden matches: helpers, unless nothing else matches
+					continue;
 				}
 				if (candidate[PARTIAL]) {
 					// Only part of the text matches ("Travel" in "Travel Status"): while the page is
@@ -57,6 +59,11 @@ export class Finder {
 					throw new Error(ambiguous(what, meant));
 				}
 				return visible.nth(meant[0].index);
+			}
+			if (!wait && hiddenOnly) {
+				// Shown but hidden from screen readers, which get the text another way: sap.ui.table's
+				// group headers ("Airline: SW"). A user sees it, so it counts.
+				return hiddenOnly.first();
 			}
 			if (!wait) {
 				ambiguousSince = 0;

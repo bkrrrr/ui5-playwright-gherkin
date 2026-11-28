@@ -53,6 +53,10 @@ published) adds:
 - fixes found against the Abnamo test environment: column headers a user sees, busy pages behind
   dialogs, display fields next to labels, partial matches and brief ambiguity waited out, SmartTable
   row counts.
+- the extension API (`extend`: areas and control words, used by @abnamo/ui5-playwright-gherkin-sapui5),
+  the `filter bar` area (sap.ui.mdc), and fixes from the feature showcase and the analytical list
+  page: a key after writing goes to the field written, sap.ui.table group headers (aria-hidden) are
+  seen, "the 1. row" means a table row before a filter token, select picks from a dropdown value help.
 
 ## Open (as of 2026-11-28)
 
