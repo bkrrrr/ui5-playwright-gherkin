@@ -84,6 +84,10 @@
 			"does": "a key as Playwright names it: Enter, Escape, Tab, ArrowDown, Control+A"
 		},
 		{
+			"step": "When I go back",
+			"does": "the browser's back button (previous page, or previous app in the launchpad)"
+		},
+		{
 			"step": "When I look at the \"<area>\"",
 			"does": "following steps look only at that area"
 		},
@@ -376,6 +380,7 @@
 		"When I select {string} in {string} in the row {string}",
 		"When I write {string}",
 		"When I press {string} key",
+		"When I go back",
 		"When I look at the {string}",
 		"When I look at the whole page",
 		"When I debug",

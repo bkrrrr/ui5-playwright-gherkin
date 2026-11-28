@@ -44,6 +44,11 @@ export function whenSteps({ When }) {
 		await ui5.pressKey(key);
 	});
 
+	/** The browser's back button. @example When I go back */
+	When("I go back", async ({ ui5 }) => {
+		await ui5.goBack();
+	});
+
 	/** Following steps look only at this area. @example When I look at the "page footer" */
 	When("I look at the {string}", async ({ ui5 }, area) => {
 		await ui5.lookAt(area);

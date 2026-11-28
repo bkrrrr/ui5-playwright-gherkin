@@ -30,13 +30,31 @@ export class Ui5Page {
 		page.on("pageerror", (error) => this.errors.push(error));
 	}
 
+	/**
+	 * The browser's back button: the previous page or, in a single-page app or the launchpad, the
+	 * previous hash. Then waits as after any action (the app shown before may still be starting).
+	 */
+	async goBack() {
+		this.focusArea = null;
+		this.last = null;
+		await this.waiting.untilUrlSteady();
+		await this.page.goBack();
+		await this.waiting.untilSettled();
+	}
+
 	// --- where steps look ------------------------------------------------------------
 
 	/** Opens a site by name or URL and waits until UI5 shows it. */
 	async open(name, parameters = []) {
 		this.focusArea = null;
 		this.last = null;
+		const before = this.page.url();
 		await this.page.goto(this.sites.url(name, parameters));
+		// The same page with another #hash only changes the hash: the app shown before stays until
+		// the launchpad gets to it. Opening a site starts fresh, as a new browser tab would.
+		if (before.startsWith("http") && before.split("#")[0] === this.page.url().split("#")[0]) {
+			await this.page.reload();
+		}
 		await this.waiting.untilReady();
 	}
 

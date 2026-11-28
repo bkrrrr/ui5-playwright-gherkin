@@ -25,6 +25,7 @@ export const FIXED = [
 	{ step: "Given I use a \"<device>\"", does: "window size: phone, tablet, desktop" },
 	{ step: "When I write \"<text>\"", does: "types into the focused field and keeps the focus (suggestions, search)" },
 	{ step: "When I press \"<key>\" key", does: "a key as Playwright names it: Enter, Escape, Tab, ArrowDown, Control+A" },
+	{ step: "When I go back", does: "the browser's back button (previous page, or previous app in the launchpad)" },
 	{ step: "When I look at the \"<area>\"", does: "following steps look only at that area" },
 	{ step: "When I look at the whole page", does: "ends I look at" },
 	{ step: "When I debug", does: "opens the Playwright inspector" },

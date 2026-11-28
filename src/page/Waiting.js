@@ -49,6 +49,23 @@ export class Waiting {
 	}
 
 	/**
+	 * The address bar has stopped changing: apps write their state into the URL after they show
+	 * (Fiori elements' sap-iapp-state). Leaving before that interrupts them.
+	 */
+	async untilUrlSteady({ quiet = 500, timeout = 5_000 } = {}) {
+		const deadline = Date.now() + timeout;
+		let url = this.page.url();
+		let since = Date.now();
+		while (Date.now() - since < quiet && Date.now() < deadline) {
+			await this.page.waitForTimeout(50);
+			if (this.page.url() !== url) {
+				url = this.page.url();
+				since = Date.now();
+			}
+		}
+	}
+
+	/**
 	 * Not busy, popups have opened, and finite CSS animations have ended (document.getAnimations()).
 	 * Endless animations (busy dots, skeletons) are ignored; after `timeout` it goes on anyway.
 	 */

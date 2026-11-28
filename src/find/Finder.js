@@ -4,6 +4,8 @@
 // Elements are found like a user finds them: by ARIA role, accessible name, label and text.
 
 export const DEFAULT_TIMEOUT = 10_000;
+/** How long two matches may last before a strict step calls them ambiguous. */
+const AMBIGUITY_GRACE = 2_000;
 
 export class Finder {
 	/**
@@ -20,7 +22,9 @@ export class Finder {
 	 */
 	static async first(candidates, { timeout = DEFAULT_TIMEOUT, what = "element", strict = false, explain } = {}) {
 		const deadline = Date.now() + timeout;
+		let ambiguousSince = 0;
 		do {
+			let wait = false;
 			for (const candidate of candidates) {
 				const visible = candidate.locator("visible=true");
 				if (!(await visible.count())) {
@@ -31,9 +35,18 @@ export class Finder {
 					continue; // only aria-hidden helpers match
 				}
 				if (strict && meant.length > 1) {
+					// Briefly twice while UI5 renders anew or an old view leaves: wait that out.
+					ambiguousSince ||= Date.now();
+					if (Date.now() - ambiguousSince < AMBIGUITY_GRACE && Date.now() < deadline) {
+						wait = true;
+						break;
+					}
 					throw new Error(ambiguous(what, meant));
 				}
 				return visible.nth(meant[0].index);
+			}
+			if (!wait) {
+				ambiguousSince = 0;
 			}
 			await sleep(100);
 		} while (Date.now() < deadline);
