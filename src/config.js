@@ -24,6 +24,8 @@ export function defineUi5BddConfig({ steps = [], reuseContext = false, macros, .
 	if (macros) {
 		process.env.UI5_MACROS = resolve(macros); // read by steps/macros.js in every worker
 	}
+	// the step files besides this package's, for tools that read the config (Abnamo loads extensions from it)
+	process.env.UI5_STEPS = JSON.stringify([steps].flat().map((s) => resolve(s)));
 	return defineBddConfig({
 		...config,
 		steps: [path("./fixtures.js"), path("./registry.js"), ui5Steps, ...(macros ? [path("./steps/macros.js")] : []), ...[steps].flat()]
