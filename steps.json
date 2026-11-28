@@ -333,6 +333,7 @@
 		"table",
 		"list",
 		"form",
+		"filter bar",
 		"dialog",
 		"popover",
 		"message toast",

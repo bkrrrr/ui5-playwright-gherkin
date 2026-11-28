@@ -52,6 +52,16 @@ export class ControlKind {
 		return new ControlKind(word);
 	}
 
+	/**
+	 * More words, or more roles for a known word, through `extend`.
+	 * @param {Record<string, string[]>} words  word -> ARIA roles
+	 */
+	static add(words = {}) {
+		for (const [word, roles] of Object.entries(words)) {
+			ROLES[word] = [...new Set([...(ROLES[word] ?? []), ...roles])];
+		}
+	}
+
 	/** All words and the roles they stand for, for the step catalog. */
 	static words() {
 		return { ...ROLES, ...Object.fromEntries([...TEXT_WORDS].map((w) => [w, ["any visible text"]])) };
@@ -110,7 +120,8 @@ export class ControlKind {
 
 	/** The n-th (1-based) visible element of this kind: the 2. row, the 1. button. */
 	async nth(root, n, { timeout = DEFAULT_TIMEOUT } = {}) {
-		const groups = this.key === "row" ? [Table.rows(root)]
+		// Rows: a filter's tokens ("=trackingId-27431470") are rows too, but only when nothing else is
+		const groups = this.key === "row" ? [Table.rows(root).and(root.locator(":not(.sapMToken)")), Table.rows(root)]
 			: this.isText ? [root.getByText(/\S/)]
 				: this.roles.map((role) => root.getByRole(role));
 		const deadline = Date.now() + timeout;

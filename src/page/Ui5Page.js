@@ -145,6 +145,7 @@ export class Ui5Page {
 		await userClick(input);
 		await input.fill(value);
 		await input.blur();
+		this.written = input;
 		await this.#done(input);
 	}
 
@@ -154,21 +155,37 @@ export class Ui5Page {
 		await this.waiting.untilSettled();
 	}
 
+	/**
+	 * A key goes to the focused element. Writing leaves the field (for UI5's change event), so with
+	 * nothing focused the key goes to the field written last: `I write "3" into "Search"`, then
+	 * `I press "Enter" key` searches, as a user typing and pressing Enter would.
+	 */
 	async pressKey(key) {
+		const nothingFocused = await this.page.evaluate(() => [null, document.body].includes(document.activeElement));
+		if (nothingFocused && this.written && await this.written.isVisible().catch(() => false)) {
+			await this.written.focus();
+		}
 		await this.page.keyboard.press(key);
 		await this.waiting.untilSettled();
 	}
 
 	/** Opens a Select / ComboBox / MultiComboBox and picks the option. */
 	async select(box, value) {
-		await userClick(box);
-		if (!(await this.page.locator("[role=listbox]:visible").count())) {
-			await box.press("F4"); // ComboBox: the arrow is not focusable, F4 opens the list
-		}
 		const POPUPS = ".sapMPopover, .sapMDialog, .sapMSltPicker";
-		const list = this.page.locator(POPUPS.split(", ").map((p) => `${p}:visible`).join(", ")).last();
+		const popups = this.page.locator(POPUPS.split(", ").map((p) => `${p}:visible`).join(", "));
+		const before = await popups.count();
+		await userClick(box);
+		await this.waiting.untilSettled();
+		if (await popups.count() <= before) {
+			// ComboBox: the arrow is not focusable; a field with a dropdown value help (sap.ui.mdc)
+			// opens on F4 too
+			await box.press("F4");
+		}
+		const list = popups.last();
+		// Options of a list; a dropdown value help (sap.ui.mdc) shows its values as table rows
 		const option = await Finder.first([
 			list.getByRole("option", { name: value, exact: true }),
+			list.getByRole("gridcell", { name: value, exact: true }),
 			list.getByRole("option", { name: value }),
 			list.getByRole("option").filter({ hasText: value })
 		], { what: `option "${value}"` });
