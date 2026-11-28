@@ -49,6 +49,13 @@ createServer(async (req, res) => {
 			res.writeHead(status, { "content-type": type, ...cache }).end(body);
 			return;
 		}
+		if (path === "api/whoami") {
+			// the user of a basic-auth login, for the login step's tests
+			const auth = req.headers.authorization ?? "";
+			const user = auth.startsWith("Basic ") ? Buffer.from(auth.slice(6), "base64").toString().split(":")[0] : "nobody";
+			res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ user }));
+			return;
+		}
 		const body = await readFile(join(root, path || "sample.html"));
 		res.writeHead(200, { "content-type": type }).end(body);
 	} catch (e) {
