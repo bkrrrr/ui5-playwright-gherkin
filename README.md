@@ -115,6 +115,23 @@ defineSentence(Then, "I expect that <target> is required", async ({ ui5 }, targe
 | `Finder` | the ranked, strict, explaining search the others use |
 | `extend` | teaches the steps more controls, for packages built on this one (below) |
 
+**Macro steps.** A repo's own sentences, made of core steps, without code: a
+`macros.feature` whose scenario names are the new sentences (`"<name>"` is a parameter):
+
+```gherkin
+Feature: Our sentences
+
+	Scenario: I record a travel "<description>"
+		When I press the button "Create"
+		And I write "070001" into "Agency"
+		And I write "<description>" into "Description"
+		And I press the button "Create" at the "page footer"
+```
+
+`defineUi5BddConfig({ ..., macros: "steps/macros.feature" })` registers them; then
+`When I record a travel "Trip to Rome"` works in any scenario. Every line must be a core step (checked
+when the file loads, with file and line); remembered values (`$name`) work; data tables don't.
+
 **Extending.** A package for other UI libraries (such as the licensed SAPUI5 one) adds where its
 controls put what a user sees, with no new steps and no fork. Call `extend` from a steps file, so
 it runs in every worker:
