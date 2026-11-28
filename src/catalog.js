@@ -49,7 +49,8 @@ export const RULES = [
 	"After every action the steps wait until UI5 is not busy and animations have ended; do not add waits.",
 	"Use the app's language for texts (ui5Language option).",
 	"Scenarios of a feature tagged @journey @mode:serial run in order in one page and share remembered values; they start with I navigate to the site.",
-	"$name in any text of a step is a value remembered earlier in the scenario (I remember the value of ... as \"name\")."
+	"$name in any text of a step is a value remembered earlier in the scenario (I remember the value of ... as \"name\").",
+	"A repo may add its own sentences made of these steps (macros): they are listed with the steps and used like them."
 ];
 
 export function catalog() {

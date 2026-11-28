@@ -59,7 +59,8 @@ published) adds:
   seen, "the 1. row" means a table row before a filter token, select picks from a dropdown value help;
 - `Given I am logged in as "<role>"` (`ui5Users`); inputs that share one label are one field (amount
   and currency: the step means the amount); display fields next to description-list terms; values
-  compared as a user reads them (no-break spaces).
+  compared as a user reads them (no-break spaces);
+- macro steps: `defineUi5BddConfig({ macros })`, a macros.feature of sentences made of core steps.
 
 ## Open (as of 2026-11-28)
 

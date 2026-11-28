@@ -47,7 +47,8 @@
     "./steps.json": "./steps.json",
     "./catalog": "./src/catalog.js",
     "./page": "./src/page/Ui5Page.js",
-    "./record": "./src/record/index.js"
+    "./record": "./src/record/index.js",
+    "./macros": "./src/macros.js"
   },
   "imports": {
     "#expect": {
@@ -82,5 +83,8 @@
   },
   "bin": {
     "ui5-playwright-gherkin": "./bin/ui5-playwright-gherkin.js"
+  },
+  "dependencies": {
+    "@cucumber/cucumber-expressions": "^19.0.0"
   }
 }

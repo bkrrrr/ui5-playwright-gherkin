@@ -8,6 +8,7 @@ const CI = !!process.env.CI;
 const testDir = defineUi5BddConfig({
 	features: process.env.FEATURES || "test/features/**/*.feature",
 	steps: "test/steps/*.js",
+	macros: "test/macros/macros.feature",
 	// one browser context per worker: UI5's files stay in the browser cache between tests
 	reuseContext: process.env.UI5_REUSE_CONTEXT !== "0"
 });
