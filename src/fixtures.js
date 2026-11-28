@@ -18,8 +18,18 @@ const withUi5 = bddTest.extend({
 	}, { option: true }],
 	/** Language of the app, e.g. "EN": steps match visible texts. Set `use: { locale }` too. */
 	ui5Language: [undefined, { option: true }],
-	ui5: async ({ page, ui5Sites, ui5DeviceSizes, ui5Language }, use) => {
-		await use(new Ui5Page(page, { sites: ui5Sites, deviceSizes: ui5DeviceSizes, language: ui5Language }));
+	/** Values remembered in a scenario; shared by the scenarios of a @journey (reuseContext). */
+	// eslint-disable-next-line no-empty-pattern -- Playwright reads fixture names from the pattern
+	ui5Remembered: async ({}, use, testInfo) => {
+		if (testInfo.tags.includes("@journey")) {
+			throw new Error("@journey needs reuseContext: true in defineUi5BddConfig (the scenarios share one page)");
+		}
+		await use(new Map());
+	},
+	ui5: async ({ page, ui5Sites, ui5DeviceSizes, ui5Language, ui5Remembered, baseURL }, use) => {
+		await use(new Ui5Page(page, {
+			sites: ui5Sites, deviceSizes: ui5DeviceSizes, language: ui5Language, remembered: ui5Remembered, baseURL
+		}));
 	}
 });
 

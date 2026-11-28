@@ -7,6 +7,7 @@
 		"Texts are matched exactly first, then as part of the name or text.",
 		"After every action the steps wait until UI5 is not busy and animations have ended; do not add waits.",
 		"Use the app's language for texts (ui5Language option).",
+		"Scenarios of a feature tagged @journey @mode:serial run in order in one page and share remembered values; they start with I navigate to the site.",
 		"$name in any text of a step is a value remembered earlier in the scenario (I remember the value of ... as \"name\")."
 	],
 	"verbs": [
@@ -81,6 +82,10 @@
 		{
 			"step": "Given I open the site \"<name>\" with the parameters: \"a\", \"b\"",
 			"does": "fills {0}, {1} of the site's URL"
+		},
+		{
+			"step": "Given I navigate to the site \"<name>\"",
+			"does": "goes there without starting over (a @journey goes on where the scenario before ended); stays if it is shown"
 		},
 		{
 			"step": "Given I use a \"<device>\"",
@@ -340,6 +345,7 @@
 	"expressions": [
 		"Given I open the site {string}",
 		"Given I open the site {string} with the parameters: {}",
+		"Given I navigate to the site {string}",
 		"Given I use a {string}",
 		"When I press the {word} {string}",
 		"When I press the {word} {string} at the {string}",

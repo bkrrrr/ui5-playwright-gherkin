@@ -24,6 +24,7 @@ export const VERBS = [
 export const FIXED = [
 	{ step: "Given I open the site \"<name>\"", does: "opens a site from ui5Sites, or a URL/path, and waits for UI5" },
 	{ step: "Given I open the site \"<name>\" with the parameters: \"a\", \"b\"", does: "fills {0}, {1} of the site's URL" },
+	{ step: "Given I navigate to the site \"<name>\"", does: "goes there without starting over (a @journey goes on where the scenario before ended); stays if it is shown" },
 	{ step: "Given I use a \"<device>\"", does: "window size: phone, tablet, desktop" },
 	{ step: "When I write \"<text>\"", does: "types into the focused field and keeps the focus (suggestions, search)" },
 	{ step: "When I press \"<key>\" key", does: "a key as Playwright names it: Enter, Escape, Tab, ArrowDown, Control+A" },
@@ -46,6 +47,7 @@ export const RULES = [
 	"Texts are matched exactly first, then as part of the name or text.",
 	"After every action the steps wait until UI5 is not busy and animations have ended; do not add waits.",
 	"Use the app's language for texts (ui5Language option).",
+	"Scenarios of a feature tagged @journey @mode:serial run in order in one page and share remembered values; they start with I navigate to the site.",
 	"$name in any text of a step is a value remembered earlier in the scenario (I remember the value of ... as \"name\")."
 ];
 

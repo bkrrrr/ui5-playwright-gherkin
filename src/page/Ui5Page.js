@@ -15,8 +15,10 @@ export class Ui5Page {
 	 * @param {Record<string, string>} [options.sites]        see Sites
 	 * @param {Record<string, {width: number, height: number}>} [options.deviceSizes]  for "phone", "tablet" ...
 	 * @param {string} [options.language]                      sap-language for every site
+	 * @param {Map<string, string>} [options.remembered]       values of `I remember`, shared in a journey
+	 * @param {string} [options.baseURL]                       what relative site URLs are relative to
 	 */
-	constructor(page, { sites = {}, deviceSizes = {}, language } = {}) {
+	constructor(page, { sites = {}, deviceSizes = {}, language, remembered = new Map(), baseURL } = {}) {
 		this.page = page;
 		this.sites = new Sites(sites, language);
 		this.deviceSizes = deviceSizes;
@@ -26,7 +28,8 @@ export class Ui5Page {
 		/** The control the last action used. */
 		this.last = null;
 		/** Values `I remember ... as "name"` kept for this scenario, used as $name in later steps. */
-		this.remembered = new Map();
+		this.remembered = remembered;
+		this.baseURL = baseURL;
 		/** Uncaught page errors, for `Then no errors occurred`. */
 		this.errors = [];
 		page.on("pageerror", (error) => this.errors.push(error));
@@ -42,6 +45,26 @@ export class Ui5Page {
 		await this.waiting.untilUrlSteady();
 		await this.page.goBack();
 		await this.waiting.untilSettled();
+	}
+
+	/**
+	 * Goes to a site the way a user would from where they are, without starting over: nothing when
+	 * the site is already shown (its #hash and more), only the #hash when the page is already
+	 * loaded (the launchpad switches apps), a full load otherwise.
+	 */
+	async navigate(name, parameters = []) {
+		this.focusArea = null;
+		this.last = null;
+		const target = new URL(this.sites.url(name, parameters), this.baseURL ?? this.page.url());
+		const [targetDocument, targetHash = ""] = target.href.split("#");
+		const [document, hash = ""] = this.page.url().split("#");
+		if (document === targetDocument && hash.startsWith(targetHash)) {
+			await this.waiting.untilSettled();
+			return;
+		}
+		await this.page.goto(target.href);
+		await this.waiting.untilUrlSteady();
+		await this.waiting.untilReady();
 	}
 
 	// --- remembered values -------------------------------------------------------------
