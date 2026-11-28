@@ -36,6 +36,13 @@ export class Recorder {
 		this.interactions = [];
 		this.queue = Promise.resolve();
 		this.pending = 0;
+		this.recording = false;
+		// every page the app loads gets the recorder's state: stopped means clicks are the user's
+		this.page.on("load", () => this.#flag().catch(() => {}));
+	}
+
+	#flag() {
+		return this.page.evaluate((off) => { window.__ui5gRecordOff = off; }, !this.recording);
 	}
 
 	/**
@@ -43,6 +50,7 @@ export class Recorder {
 	 * @param {string} site  a site name of `ui5.sites`, or a URL
 	 */
 	async start(site) {
+		this.recording = true;
 		await this.page.exposeBinding("__ui5gRecord", (_source, event) => this.#enqueue(event));
 		// in every page the app loads, before the app's own scripts
 		await this.page.addInitScript(capture, { hoverable: HOVERABLE, editable: EDITABLE, hint: "click: press · right-click: check" });
@@ -57,11 +65,27 @@ export class Recorder {
 		return toSteps(this.interactions);
 	}
 
-	/** Waits until what the user did is recorded, and returns the steps. */
+	/**
+	 * Waits until what the user did is recorded, and returns the steps. The page stays usable:
+	 * clicks are the user's again, also after a navigation.
+	 */
 	async stop() {
 		await this.queue;
-		await this.page.evaluate(() => { window.__ui5gRecord = undefined; }).catch(() => {}); // the page may be closed
+		this.recording = false;
+		await this.#flag().catch(() => {}); // the page may be closed
 		return this.steps();
+	}
+
+	/** A new recording in the same page (after stop): opens the site, starts with no steps. */
+	async restart(site) {
+		await this.queue;
+		this.interactions = [];
+		this.recording = true;
+		await this.page.goto(this.ui5.sites.url(site));
+		await this.#flag();
+		await this.ui5.waiting.untilReady().catch(() => {});
+		this.interactions.push({ kind: "open", site });
+		this.#changed();
 	}
 
 	/** Recorded, and every held-back click done: the page is the user's again. */

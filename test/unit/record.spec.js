@@ -239,3 +239,29 @@ for (const id of SAMPLES) {
 		expect(named).toBeGreaterThan(0);
 	});
 }
+
+// The desktop app's live view stays open after recording: clicks must be the user's again.
+test("after stop the page is the user's again, also after a navigation; restart records anew", async ({ page }) => {
+	test.setTimeout(120_000);
+	const ui5 = new Ui5Page(page, { sites: { Products: "fixtures/products.html", Nav: "fixtures/products-nav.html" } });
+	const recorder = new Recorder(page, { ui5 });
+	await recorder.start("Products");
+	await page.getByRole("button", { name: "Add" }).click();
+	await recorder.idle();
+	expect(await recorder.stop()).toEqual(["Given I open the site \"Products\"", "When I press the button \"Add\""]);
+
+	// stopped: a native click works and nothing is recorded
+	await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
+	await expect(page.getByRole("dialog")).toHaveCount(0);
+	await page.goto("fixtures/products-nav.html");
+	await ui5.waiting.untilReady();
+	await page.getByRole("button", { name: "Add" }).click();
+	await expect(page.getByText("New product")).toBeVisible();
+	expect(recorder.steps()).toEqual(["Given I open the site \"Products\"", "When I press the button \"Add\""]);
+
+	// restart: a new recording in the same page
+	await recorder.restart("Products");
+	await page.getByRole("button", { name: "Add" }).click();
+	await recorder.idle();
+	expect(await recorder.stop()).toEqual(["Given I open the site \"Products\"", "When I press the button \"Add\""]);
+});
