@@ -56,7 +56,10 @@ published) adds:
 - the extension API (`extend`: areas and control words, used by @abnamo/ui5-playwright-gherkin-sapui5),
   the `filter bar` area (sap.ui.mdc), and fixes from the feature showcase and the analytical list
   page: a key after writing goes to the field written, sap.ui.table group headers (aria-hidden) are
-  seen, "the 1. row" means a table row before a filter token, select picks from a dropdown value help.
+  seen, "the 1. row" means a table row before a filter token, select picks from a dropdown value help;
+- `Given I am logged in as "<role>"` (`ui5Users`); inputs that share one label are one field (amount
+  and currency: the step means the amount); display fields next to description-list terms; values
+  compared as a user reads them (no-break spaces).
 
 ## Open (as of 2026-11-28)
 

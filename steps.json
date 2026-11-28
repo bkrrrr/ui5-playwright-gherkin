@@ -88,6 +88,10 @@
 			"does": "goes there without starting over (a @journey goes on where the scenario before ended); stays if it is shown"
 		},
 		{
+			"step": "Given I am logged in as \"<role>\"",
+			"does": "the test user of a role (ui5Users), for the next steps; comes before I open the site"
+		},
+		{
 			"step": "Given I use a \"<device>\"",
 			"does": "window size: phone, tablet, desktop"
 		},
@@ -345,6 +349,7 @@
 	],
 	"expressions": [
 		"Given I open the site {string}",
+		"Given I am logged in as {string}",
 		"Given I open the site {string} with the parameters: {}",
 		"Given I navigate to the site {string}",
 		"Given I use a {string}",

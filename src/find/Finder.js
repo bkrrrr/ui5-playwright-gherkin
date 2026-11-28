@@ -49,7 +49,7 @@ export class Finder {
 						break;
 					}
 				}
-				if (strict && meant.length > 1) {
+				if (strict && meant.length > 1 && !oneField(meant)) {
 					// Briefly twice while UI5 renders anew or an old view leaves: wait that out.
 					ambiguousSince ||= Date.now();
 					if (Date.now() - ambiguousSince < AMBIGUITY_GRACE && Date.now() < deadline) {
@@ -136,8 +136,20 @@ async function meaningful(locator) {
 		.filter(({ el }, _, all) => !all.some((other) => other.el !== el && other.el.contains(el)))
 		.map(({ el, index }) => ({
 			index,
-			name: (el.innerText || el.getAttribute("aria-label") || el.value || "").replace(/\s+/g, " ").trim().slice(0, 40)
+			name: (el.innerText || el.getAttribute("aria-label") || el.value || "").replace(/\s+/g, " ").trim().slice(0, 40),
+			input: el.matches("input, textarea, [role=textbox], [role=combobox]"),
+			labelledBy: el.getAttribute("aria-labelledby") ?? ""
 		})));
+}
+
+/**
+ * Inputs labelled by one and the same label are one field: an amount and its currency, a from-to
+ * range. The label names the field, so a step means its first input ("Booking Fee" is the amount).
+ */
+function oneField(matches) {
+	const [first] = matches;
+	return first.input && first.labelledBy !== "" &&
+		matches.every((m) => m.input && m.labelledBy === first.labelledBy);
 }
 
 function ambiguous(what, matches) {

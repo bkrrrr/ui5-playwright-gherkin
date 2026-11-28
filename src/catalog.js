@@ -25,6 +25,7 @@ export const FIXED = [
 	{ step: "Given I open the site \"<name>\"", does: "opens a site from ui5Sites, or a URL/path, and waits for UI5" },
 	{ step: "Given I open the site \"<name>\" with the parameters: \"a\", \"b\"", does: "fills {0}, {1} of the site's URL" },
 	{ step: "Given I navigate to the site \"<name>\"", does: "goes there without starting over (a @journey goes on where the scenario before ended); stays if it is shown" },
+	{ step: "Given I am logged in as \"<role>\"", does: "the test user of a role (ui5Users), for the next steps; comes before I open the site" },
 	{ step: "Given I use a \"<device>\"", does: "window size: phone, tablet, desktop" },
 	{ step: "When I write \"<text>\"", does: "types into the focused field and keeps the focus (suggestions, search)" },
 	{ step: "When I press \"<key>\" key", does: "a key as Playwright names it: Enter, Escape, Tab, ArrowDown, Control+A" },

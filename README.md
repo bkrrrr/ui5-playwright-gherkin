@@ -244,6 +244,7 @@ A few steps outside the pattern:
 |---|---|
 | `Given I open the site "<name>"` | a name from `ui5Sites`, or a URL/path |
 | `Given I open the site "<name>" with the parameters: "a", "b"` | fills `{0}`, `{1}` of the site's URL |
+| `Given I am logged in as "<role>"` | the test user of a role from `ui5Users` (`{ employee: { username, password } }`): sent with every request to the app's host (basic auth, as test systems use); comes before `I open the site` |
 | `Given I navigate to the site "<name>"` | goes there without starting over: stays when it is shown, changes only the `#hash` when the page is loaded (the launchpad switches apps) |
 | `Given I use a "phone"` | window size: `phone`, `tablet`, `desktop` |
 | `When I go back` | the browser's back button (in the launchpad: the app before) |

@@ -44,7 +44,9 @@ export function thenSteps({ Then }) {
 	/** Value of an input, or the shown text of a Select. @example Then the value of "Name" is "Jane Doe" */
 	defineSentence(Then, "the value of <target> is {string}", async (fixtures, target, value) => {
 		const input = new ElementState(await target.resolve({ input: true, strict: true }));
-		await expect.poll(() => input.value(), { message: `value of ${target}` }).toBe(value);
+		// as a user reads it: UI5 puts a no-break space between amount and currency ("90.00 EUR")
+		const plain = (text) => String(text ?? "").replace(/\s+/g, " ").trim();
+		await expect.poll(async () => plain(await input.value()), { message: `value of ${target}` }).toBe(plain(value));
 	});
 
 	/**
