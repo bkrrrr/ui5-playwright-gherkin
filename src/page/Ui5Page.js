@@ -18,7 +18,9 @@ export class Ui5Page {
 	 * @param {Map<string, string>} [options.remembered]       values of `I remember`, shared in a journey
 	 * @param {string} [options.baseURL]                       what relative site URLs are relative to
 	 */
-	constructor(page, { sites = {}, deviceSizes = {}, language, remembered = new Map(), baseURL } = {}) {
+	constructor(page, { sites = {}, deviceSizes = {}, language, remembered = new Map(), baseURL, users = {} } = {}) {
+		/** Test users by role, for `I am logged in as`. */
+		this.users = users;
 		this.page = page;
 		this.sites = new Sites(sites, language);
 		this.deviceSizes = deviceSizes;
@@ -120,6 +122,27 @@ export class Ui5Page {
 		return this.#findArea(within, name);
 	}
 
+	/**
+	 * Logs in as the test user of a role (basic auth, as test systems use): from now on this page sends
+	 * that user's login with every request to the app's own host, and only there.
+	 */
+	async logInAs(role) {
+		const user = this.users[role];
+		if (!user) {
+			const known = Object.keys(this.users);
+			throw new Error(`no test user for "${role}": ${known.length ? `the roles are ${known.join(", ")}` : "set ui5Users in the config"}`);
+		}
+		const origin = new URL(this.baseURL ?? Object.values(this.sites.patterns).find((u) => /^https?:/.test(u)) ?? this.page.url()).origin;
+		const authorization = `Basic ${btoa(`${user.username}:${user.password ?? ""}`)}`; // btoa: also in the browser sandbox
+		if (this.login) {
+			await this.page.unroute(this.login.match, this.login.handler);
+		}
+		const match = (url) => url.origin === origin;
+		const handler = (route) => route.continue({ headers: { ...route.request().headers(), authorization } });
+		await this.page.route(match, handler);
+		this.login = { match, handler };
+	}
+
 	/** Following steps look only at this area; null for the whole page. */
 	async lookAt(name) {
 		if (name) {
@@ -173,10 +196,10 @@ export class Ui5Page {
 	async select(box, value) {
 		const POPUPS = ".sapMPopover, .sapMDialog, .sapMSltPicker";
 		const popups = this.page.locator(POPUPS.split(", ").map((p) => `${p}:visible`).join(", "));
-		const before = await popups.count();
+		const values = popups.locator("[role=option], [role=gridcell]").locator("visible=true");
 		await userClick(box);
 		await this.waiting.untilSettled();
-		if (await popups.count() <= before) {
+		if (!(await values.count())) {
 			// ComboBox: the arrow is not focusable; a field with a dropdown value help (sap.ui.mdc)
 			// opens on F4 too
 			await box.press("F4");

@@ -13,6 +13,14 @@ export function givenSteps({ Given }) {
 	});
 
 	/**
+	 * As the test user of a role (ui5Users in the config), before opening a site.
+	 * @example Given I am logged in as "employee"
+	 */
+	Given("I am logged in as {string}", async ({ ui5 }, role) => {
+		await ui5.logInAs(role);
+	});
+
+	/**
 	 * Parameters fill {0}, {1} ... of the configured site URL.
 	 * @example Given I open the site "Order" with the parameters: "4711", "items"
 	 */

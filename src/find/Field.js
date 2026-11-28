@@ -38,10 +38,15 @@ export class Field {
 		return Finder.first(candidates, { what: `input "${label}"`, explain: () => Finder.visibleNames(root, INPUT_ROLES, label), ...options });
 	}
 
-	/** The first element with text after a label that reads exactly `label` (a colon may follow). */
+	/**
+	 * The first element with text after a label that reads exactly `label` (a colon may follow). A
+	 * label is a label element, a UI5 Label, or a term of a description list (forms in display mode
+	 * render "Booking Fee:" / "90.00 EUR" as term and definition).
+	 */
 	static #displayed(root, label) {
-		const inLabel = "ancestor-or-self::label or ancestor-or-self::*[contains(concat(' ', @class, ' '), ' sapMLabel ')]";
-		return root.locator("label, .sapMLabel")
+		const inLabel = "ancestor-or-self::label or ancestor-or-self::dt or ancestor-or-self::*[@role='term'] or " +
+			"ancestor-or-self::*[contains(concat(' ', @class, ' '), ' sapMLabel ')]";
+		return root.locator("label, .sapMLabel, dt, [role=term]")
 			.filter({ hasText: new RegExp(`^\\s*${escapeRegExp(label)}\\s*:?\\s*$`), visible: true })
 			.locator(`xpath=following::*[normalize-space(.) != ''][not(${inLabel})][1]`);
 	}
