@@ -73,6 +73,8 @@ export function facts(node, { roles, areas, regionRoles, mark }) {
 		byIds(control.getAttribute("aria-labelledby")),
 		...labels,
 		control.getAttribute("title"),
+		// the first line a user reads (a tile's title, before its subtitle and footer)
+		String(control.innerText ?? "").split("\n").map(clean).find(Boolean),
 		textOf(control),
 		control.getAttribute("placeholder"),
 		control.getAttribute("alt")
@@ -95,6 +97,8 @@ export function facts(node, { roles, areas, regionRoles, mark }) {
 	return {
 		role,
 		names: unique(names),
+		// a tile (sap.m GenericTile / StandardTile) is what the steps call `the tile`
+		isTile: !!control.closest(".sapMGT, .sapMTile"),
 		isInput: ["textbox", "combobox", "searchbox", "spinbutton", "slider"].includes(role),
 		isRow,
 		areas: inAreas,
