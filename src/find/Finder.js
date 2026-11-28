@@ -6,6 +6,9 @@
 export const DEFAULT_TIMEOUT = 10_000;
 /** How long two matches may last before a strict step calls them ambiguous. */
 const AMBIGUITY_GRACE = 2_000;
+/** How long a partial match must be the best one before it counts (the exact one may still render). */
+const PARTIAL_GRACE = 1_000;
+const PARTIAL = Symbol("partial");
 
 export class Finder {
 	/**
@@ -23,6 +26,7 @@ export class Finder {
 	static async first(candidates, { timeout = DEFAULT_TIMEOUT, what = "element", strict = false, explain } = {}) {
 		const deadline = Date.now() + timeout;
 		let ambiguousSince = 0;
+		let partialSince = 0;
 		do {
 			let wait = false;
 			for (const candidate of candidates) {
@@ -33,6 +37,15 @@ export class Finder {
 				const meant = await meaningful(visible);
 				if (!meant.length) {
 					continue; // only aria-hidden helpers match
+				}
+				if (candidate[PARTIAL]) {
+					// Only part of the text matches ("Travel" in "Travel Status"): while the page is
+					// still rendering the exact one may appear, so give it a moment.
+					partialSince ||= Date.now();
+					if (Date.now() - partialSince < PARTIAL_GRACE && Date.now() < deadline) {
+						wait = true;
+						break;
+					}
 				}
 				if (strict && meant.length > 1) {
 					// Briefly twice while UI5 renders anew or an old view leaves: wait that out.
@@ -52,6 +65,11 @@ export class Finder {
 		} while (Date.now() < deadline);
 		const hint = explain ? await explain().catch(() => "") : "";
 		throw new Error(`${what} not found (waited ${timeout} ms).${hint ? " " + hint : ""}`);
+	}
+
+	/** Marks locators that match only part of a text: first() takes them only when nothing better shows up. */
+	static partial(locators) {
+		return locators.map((locator) => Object.assign(locator, { [PARTIAL]: true }));
 	}
 
 	/** Like first(), but returns all visible matches of the first candidate that has any. */

@@ -31,9 +31,10 @@ export class Field {
 		const typeable = root.locator(EDITABLE);
 		// Reading: a field, not a button or link with that name (the launchpad's app title "Travel")
 		const field = root.locator(":not(button, a, [role=button], [role=link])");
+		const only = (locators, kind) => locators.map((c) => c.and(kind));
 		const candidates = editable
-			? [...exact, ...partial].map((c) => c.and(typeable))
-			: [...exact.map((c) => c.and(field)), Field.#displayed(root, label), ...partial.map((c) => c.and(field))];
+			? [...only(exact, typeable), ...Finder.partial(only(partial, typeable))]
+			: [...only(exact, field), Field.#displayed(root, label), ...Finder.partial(only(partial, field))];
 		return Finder.first(candidates, { what: `input "${label}"`, explain: () => Finder.visibleNames(root, INPUT_ROLES, label), ...options });
 	}
 
