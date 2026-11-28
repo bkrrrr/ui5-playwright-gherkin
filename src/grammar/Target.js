@@ -81,8 +81,7 @@ export class TextTarget {
 			...["button", "link", "tab", "menuitem", "option", "checkbox", "radio"].map(exactly),
 			root.getByLabel(this.text, { exact: true }),
 			root.getByText(this.text, { exact: true }),
-			root.getByRole("button", { name: this.text }),
-			root.getByText(this.text)
+			...Finder.partial([root.getByRole("button", { name: this.text }), root.getByText(this.text)])
 		];
 	}
 

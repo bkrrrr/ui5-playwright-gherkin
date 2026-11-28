@@ -15,8 +15,10 @@ export class Ui5Page {
 	 * @param {Record<string, string>} [options.sites]        see Sites
 	 * @param {Record<string, {width: number, height: number}>} [options.deviceSizes]  for "phone", "tablet" ...
 	 * @param {string} [options.language]                      sap-language for every site
+	 * @param {Map<string, string>} [options.remembered]       values of `I remember`, shared in a journey
+	 * @param {string} [options.baseURL]                       what relative site URLs are relative to
 	 */
-	constructor(page, { sites = {}, deviceSizes = {}, language } = {}) {
+	constructor(page, { sites = {}, deviceSizes = {}, language, remembered = new Map(), baseURL } = {}) {
 		this.page = page;
 		this.sites = new Sites(sites, language);
 		this.deviceSizes = deviceSizes;
@@ -25,9 +27,62 @@ export class Ui5Page {
 		this.focusArea = null;
 		/** The control the last action used. */
 		this.last = null;
+		/** Values `I remember ... as "name"` kept for this scenario, used as $name in later steps. */
+		this.remembered = remembered;
+		this.baseURL = baseURL;
 		/** Uncaught page errors, for `Then no errors occurred`. */
 		this.errors = [];
 		page.on("pageerror", (error) => this.errors.push(error));
+	}
+
+	/**
+	 * The browser's back button: the previous page or, in a single-page app or the launchpad, the
+	 * previous hash. Then waits as after any action (the app shown before may still be starting).
+	 */
+	async goBack() {
+		this.focusArea = null;
+		this.last = null;
+		await this.waiting.untilUrlSteady();
+		await this.page.goBack();
+		await this.waiting.untilSettled();
+	}
+
+	/**
+	 * Goes to a site the way a user would from where they are, without starting over: nothing when
+	 * the site is already shown (its #hash and more), only the #hash when the page is already
+	 * loaded (the launchpad switches apps), a full load otherwise.
+	 */
+	async navigate(name, parameters = []) {
+		this.focusArea = null;
+		this.last = null;
+		const target = new URL(this.sites.url(name, parameters), this.baseURL ?? this.page.url());
+		const [targetDocument, targetHash = ""] = target.href.split("#");
+		const [document, hash = ""] = this.page.url().split("#");
+		if (document === targetDocument && hash.startsWith(targetHash)) {
+			await this.waiting.untilSettled();
+			return;
+		}
+		await this.page.goto(target.href);
+		await this.waiting.untilUrlSteady();
+		await this.waiting.untilReady();
+	}
+
+	// --- remembered values -------------------------------------------------------------
+
+	remember(name, value) {
+		this.remembered.set(name.replace(/^\$/, ""), value);
+	}
+
+	/** A step's text with each $name replaced by what was remembered as "name". */
+	recall(text) {
+		return text.replace(/\$([A-Za-z][\w-]*)/g, (all, name) => {
+			if (!this.remembered.has(name)) {
+				const known = [...this.remembered.keys()].map((k) => `$${k}`).join(", ") || "nothing yet";
+				throw new Error(`${all}: nothing remembered as "${name}" (remembered: ${known}). ` +
+					`Remember it first: When I remember the value of "<field>" as "${name}"`);
+			}
+			return this.remembered.get(name);
+		});
 	}
 
 	// --- where steps look ------------------------------------------------------------
@@ -36,7 +91,13 @@ export class Ui5Page {
 	async open(name, parameters = []) {
 		this.focusArea = null;
 		this.last = null;
+		const before = this.page.url();
 		await this.page.goto(this.sites.url(name, parameters));
+		// The same page with another #hash only changes the hash: the app shown before stays until
+		// the launchpad gets to it. Opening a site starts fresh, as a new browser tab would.
+		if (before.startsWith("http") && before.split("#")[0] === this.page.url().split("#")[0]) {
+			await this.page.reload();
+		}
 		await this.waiting.untilReady();
 	}
 

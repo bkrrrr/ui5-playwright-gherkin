@@ -7,9 +7,23 @@ import { whenSteps } from "./when.js";
 
 /** Registers every step of this package. */
 export function defineSteps({ Given, When, Then }) {
-	givenSteps({ Given });
-	whenSteps({ When });
-	thenSteps({ Then });
+	givenSteps({ Given: recalling(Given) });
+	whenSteps({ When: recalling(When) });
+	thenSteps({ Then: recalling(Then) });
+}
+
+/**
+ * Registers steps whose texts get $name replaced by remembered values first, so every step takes
+ * them: `When I write "$travel" into "Search"`.
+ */
+function recalling(Keyword) {
+	return (expression, fn) => {
+		// Playwright reads fixture names from the destructuring, so they are named here
+		const step = async ({ ui5, page }, ...args) =>
+			fn({ ui5, page }, ...args.map((arg) => (typeof arg === "string" && ui5 ? ui5.recall(arg) : arg)));
+		Object.defineProperty(step, "length", { value: fn.length });
+		Keyword(expression, step);
+	};
 }
 
 /**

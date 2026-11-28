@@ -50,9 +50,19 @@ export class Table {
 			let total = 0;
 			for (const table of tables) {
 				const box = table.closest(".sapMList, .sapMListBase, .sapUiTable, .sapUiTableCnt") || table.parentElement;
-				const title = box?.querySelector(".sapMListHdr, .sapMListHdrTBar, .sapUiTableHdr, .sapUiTableExt, [role=toolbar]");
+				// innerText of a hidden element is still its text: only what is rendered counts
+				const shown = (el) => el && el.getClientRects().length ? el : null;
+				const TITLES = ".sapMListHdr, .sapMListHdrTBar, .sapUiTableHdr, .sapUiTableExt, [role=toolbar]";
+				// The title is the table's own, or a toolbar just above it in a wrapper (a SmartTable's)
+				let title = [...box.querySelectorAll(TITLES)].find(shown);
+				const FOLLOWING = 4; // Node.DOCUMENT_POSITION_FOLLOWING: the table comes after it
+				for (let wrapper = box.parentElement, level = 0; !title && wrapper && level < 3; level++) {
+					title = [...wrapper.querySelectorAll(TITLES)].find((el) => shown(el) && !box.contains(el) &&
+						(el.compareDocumentPosition(box) & FOLLOWING) && !el.closest(containers));
+					wrapper = wrapper.parentElement;
+				}
 				const counter = title?.innerText.match(/\((\d[\d,.\s]*)\)/);
-				const trigger = box?.querySelector(".sapMGrowingListTrigger")?.innerText.match(/\/\s*(\d[\d,.]*)\s*\]/);
+				const trigger = shown(box?.querySelector(".sapMGrowingListTrigger"))?.innerText.match(/\/\s*(\d[\d,.]*)\s*\]/);
 				if (counter) {
 					total += toNumber(counter);
 				} else if (trigger) {
@@ -90,7 +100,7 @@ export class Table {
 		let texts = [];
 		const deadline = Date.now() + timeout;
 		do {
-			texts = (await this.locator.locator(HEADERS).allInnerTexts()).map((t) => t.trim());
+			texts = await this.headerTexts();
 			const exact = texts.findIndex((t) => t === header);
 			const index = exact >= 0 ? exact : texts.findIndex((t) => t.includes(header));
 			if (index >= 0) {
@@ -103,8 +113,31 @@ export class Table {
 
 	/** Visible column headers, in order, without empty ones. */
 	async visibleColumns() {
-		const texts = await this.locator.locator(HEADERS).allInnerTexts();
-		return texts.map((t) => t.replace(/\s+/g, " ").trim()).filter(Boolean);
+		return (await this.headerTexts()).filter(Boolean);
+	}
+
+	/**
+	 * The text a user sees in each column header, in order ("" for a header without one). Text
+	 * that is there only for screen readers (no area, or clipped away, like "Row Actions" over the
+	 * navigation arrows) is left out.
+	 */
+	async headerTexts() {
+		return this.locator.locator(HEADERS).evaluateAll((headers) => headers.map((header) => {
+			const hidden = (el) => {
+				const box = el.getBoundingClientRect();
+				const style = el.ownerDocument.defaultView.getComputedStyle(el);
+				// display: contents has no box of its own, its children show (wrapping sap.m.Label)
+				return style.display !== "contents" && (box.width <= 1 || box.height <= 1 ||
+					/^rect\(0(px)?,? 0(px)?,? 0(px)?,? 0(px)?\)$/.test(style.clip));
+			};
+			let text = header.innerText;
+			for (const el of header.querySelectorAll("*")) {
+				if (hidden(el) && !(el.parentElement !== header && hidden(el.parentElement))) {
+					text = text.replace(el.innerText, "");
+				}
+			}
+			return text.replace(/\s+/g, " ").trim();
+		}));
 	}
 
 	/**

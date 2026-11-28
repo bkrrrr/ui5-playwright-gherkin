@@ -76,7 +76,7 @@ export class ControlKind {
 
 	/** Locators this kind with this text may mean, best first. */
 	candidates(root, text) {
-		const byText = [root.getByText(text, { exact: true }), root.getByText(text)];
+		const byText = [root.getByText(text, { exact: true }), ...Finder.partial([root.getByText(text)])];
 		if (this.isText) {
 			return this.key === "label" ? [root.getByLabel(text, { exact: true }), ...byText] : byText;
 		}
@@ -85,7 +85,7 @@ export class ControlKind {
 		// UI5 sometimes does not expose the visible text as accessible name (a tooltip wins):
 		// fall back to the element of that role that contains the text
 		const containing = this.roles.map((role) => root.getByRole(role).filter({ hasText: text }));
-		return [...exact, ...partOfName, ...containing, ...(this.key === "button" ? [] : byText)];
+		return [...exact, ...Finder.partial([...partOfName, ...containing]), ...(this.key === "button" ? [] : byText)];
 	}
 
 	/** The one visible control of this kind with this text. */

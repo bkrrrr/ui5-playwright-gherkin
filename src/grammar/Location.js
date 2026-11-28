@@ -79,7 +79,10 @@ export class InRowWith {
 
 	async root(ui5) {
 		const rowsWithText = Table.rows(await ui5.scope()).filter({ hasText: this.text });
-		return Finder.first([rowsWithText], { what: `row "${this.text}"` });
+		// Table rows first: an input's tokens and other list items are rows too, but a filter
+		// token "=4,137" is not the row of travel 4,137
+		const tableRows = rowsWithText.and(ui5.page.locator("[role=row], tr"));
+		return Finder.first([tableRows, rowsWithText], { what: `row "${this.text}"` });
 	}
 }
 

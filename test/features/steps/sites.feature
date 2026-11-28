@@ -22,3 +22,12 @@ Feature: Opening sites
 		Then I should see the text "Error" at the "popover"
 		When I press the 1. item at the "message popover"
 		Then no errors occurred
+
+	Scenario: Back to the page before
+		Given I open the site "Products with a sub-page"
+		When I press the link "Dialog version"
+		Then the URL should contain "fixtures/products.html"
+		When I go back
+		Then the URL should contain "products-nav.html"
+		And I should see the button "Add"
+		And no errors occurred
