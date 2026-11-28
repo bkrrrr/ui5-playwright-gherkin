@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html style="height:100%">
+<head>
+<meta charset="utf-8">
+<title>Prices - test fixture</title>
+<!-- Two forms as Fiori elements object pages render them: an editable one where "Booking Fee" is an
+     amount and a currency input under one label, and a display one where values are a description
+     list (term "Total Price:", definition "90.00 EUR" with a no-break space, as UI5 formats amounts). -->
+<script id="sap-ui-bootstrap" src="../resources/sap-ui-core.js"
+	data-sap-ui-theme="sap_horizon"
+	data-sap-ui-libs="sap.m,sap.ui.layout"
+	data-sap-ui-compat-version="edge"
+	data-sap-ui-async="true"
+	data-sap-ui-on-init="start"></script>
+<script>
+function start() {
+	sap.ui.require(["sap/ui/core/mvc/XMLView", "sap/ui/model/json/JSONModel"], (XMLView, JSONModel) => {
+		XMLView.create({
+			definition: `<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.ui.layout.form" height="100%" displayBlock="true">
+				<Page title="Travel 4,149">
+					<f:Form editable="true" title="Prices">
+						<f:layout><f:ColumnLayout/></f:layout>
+						<f:formContainers><f:FormContainer><f:formElements>
+							<f:FormElement label="Booking Fee"><f:fields>
+								<Input value="{/fee}"/><Input value="{/currency}" showValueHelp="true"/>
+							</f:fields></f:FormElement>
+						</f:formElements></f:FormContainer></f:formContainers>
+					</f:Form>
+					<f:Form editable="false" title="Summary">
+						<f:layout><f:ColumnLayout/></f:layout>
+						<f:formContainers><f:FormContainer><f:formElements>
+							<f:FormElement label="Total Price"><f:fields><Text text="{/total}"/></f:fields></f:FormElement>
+						</f:formElements></f:FormContainer></f:formContainers>
+					</f:Form>
+				</Page>
+			</mvc:View>`
+		}).then((view) => {
+			view.setModel(new JSONModel({ fee: "0.00", currency: "EUR", total: "90.00 EUR" }));
+			view.placeAt(document.body);
+		});
+	});
+}
+</script>
+</head>
+<body class="sapUiBody" style="height:100%;margin:0"></body>
+</html>

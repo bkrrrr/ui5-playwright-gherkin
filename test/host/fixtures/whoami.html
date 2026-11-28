@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html style="height:100%">
+<head>
+<meta charset="utf-8">
+<title>Who am I - test fixture</title>
+<!-- Shows the user the server saw (basic auth on /api/whoami), for `Given I am logged in as`. -->
+<script id="sap-ui-bootstrap" src="../resources/sap-ui-core.js"
+	data-sap-ui-theme="sap_horizon"
+	data-sap-ui-libs="sap.m"
+	data-sap-ui-compat-version="edge"
+	data-sap-ui-async="true"
+	data-sap-ui-on-init="start"></script>
+<script>
+function start() {
+	sap.ui.require(["sap/ui/core/mvc/XMLView", "sap/ui/model/json/JSONModel"], (XMLView, JSONModel) => {
+		const model = new JSONModel({ user: "…" });
+		XMLView.create({
+			definition: `<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" height="100%" displayBlock="true">
+				<Page title="Who am I"><Text text="Signed in as {/user}"/></Page></mvc:View>`
+		}).then((view) => {
+			view.setModel(model);
+			view.placeAt(document.body);
+			fetch("../api/whoami").then((r) => r.json()).then(({ user }) => model.setProperty("/user", user));
+		});
+	});
+}
+</script>
+</head>
+<body class="sapUiBody" style="height:100%;margin:0"></body>
+</html>
