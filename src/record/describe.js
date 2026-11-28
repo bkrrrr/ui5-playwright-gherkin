@@ -74,10 +74,12 @@ export async function describe(ui5, element, { input = false } = {}) {
 	await page.locator(`[${MARK}]`).evaluateAll((els, mark) => els.forEach((el) => el.removeAttribute(mark)), MARK);
 	const seen = await element.evaluate(facts, { roles: ROLES, areas: areas(), regionRoles: REGION_ROLES, mark: MARK });
 	try {
-		const words = WORDS[seen.role] ?? [seen.role || "text"];
+		const words = [...(seen.isTile ? ["tile"] : []), ...(WORDS[seen.role] ?? [seen.role || "text"])];
 		const asInput = input && seen.isInput;
-		// a few candidates of each kind: the first names are the ones a user reads
-		const named = seen.names.slice(0, 4).flatMap((name) => [
+		// a few candidates of each kind, shortest first: the short name a user reads ("Manage Travels"),
+		// not a long accessible name; a name that matches more than this element is skipped anyway
+		const shortest = [...seen.names.slice(0, 5)].sort((a, b) => a.length - b.length);
+		const named = shortest.flatMap((name) => [
 			...(asInput ? [] : words.map((word) => new NamedTarget(ControlKind.of(word), name))),
 			new TextTarget(name)
 		]);
