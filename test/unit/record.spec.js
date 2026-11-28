@@ -265,3 +265,15 @@ test("after stop the page is the user's again, also after a navigation; restart 
 	await recorder.idle();
 	expect(await recorder.stop()).toEqual(["Given I open the site \"Products\"", "When I press the button \"Add\""]);
 });
+
+test("recording starts on a page that already shows the app (only the #hash changes)", async ({ page }) => {
+	test.setTimeout(120_000);
+	const ui5 = new Ui5Page(page, { sites: { Products: "fixtures/products.html#start" } });
+	await page.goto("fixtures/products.html#elsewhere");
+	await ui5.waiting.untilReady();
+	const recorder = new Recorder(page, { ui5 });
+	await recorder.start("Products");
+	await page.getByRole("button", { name: "Add" }).click();
+	await recorder.idle();
+	expect(await recorder.stop()).toEqual(["Given I open the site \"Products\"", "When I press the button \"Add\""]);
+});

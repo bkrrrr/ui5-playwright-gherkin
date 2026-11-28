@@ -41,6 +41,13 @@ export class Recorder {
 		this.page.on("load", () => this.#flag().catch(() => {}));
 	}
 
+	/** Loads the site as a new document, so the capture script runs: a change of the #hash alone would not. */
+	async #open(site) {
+		const before = this.page.url();
+		await this.page.goto(this.ui5.sites.url(site));
+		if (before.startsWith("http") && before.split("#")[0] === this.page.url().split("#")[0]) await this.page.reload();
+	}
+
 	#flag() {
 		return this.page.evaluate((off) => { window.__ui5gRecordOff = off; }, !this.recording);
 	}
@@ -54,7 +61,7 @@ export class Recorder {
 		await this.page.exposeBinding("__ui5gRecord", (_source, event) => this.#enqueue(event));
 		// in every page the app loads, before the app's own scripts
 		await this.page.addInitScript(capture, { hoverable: HOVERABLE, editable: EDITABLE, hint: "click: press · right-click: check" });
-		await this.page.goto(this.ui5.sites.url(site));
+		await this.#open(site);
 		await this.ui5.waiting.untilReady().catch(() => {}); // a login page first: no UI5 there yet
 		this.interactions.push({ kind: "open", site });
 		this.#changed();
@@ -81,7 +88,7 @@ export class Recorder {
 		await this.queue;
 		this.interactions = [];
 		this.recording = true;
-		await this.page.goto(this.ui5.sites.url(site));
+		await this.#open(site);
 		await this.#flag();
 		await this.ui5.waiting.untilReady().catch(() => {});
 		this.interactions.push({ kind: "open", site });
