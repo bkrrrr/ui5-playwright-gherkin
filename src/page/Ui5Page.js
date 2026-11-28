@@ -25,6 +25,8 @@ export class Ui5Page {
 		this.focusArea = null;
 		/** The control the last action used. */
 		this.last = null;
+		/** Values `I remember ... as "name"` kept for this scenario, used as $name in later steps. */
+		this.remembered = new Map();
 		/** Uncaught page errors, for `Then no errors occurred`. */
 		this.errors = [];
 		page.on("pageerror", (error) => this.errors.push(error));
@@ -40,6 +42,24 @@ export class Ui5Page {
 		await this.waiting.untilUrlSteady();
 		await this.page.goBack();
 		await this.waiting.untilSettled();
+	}
+
+	// --- remembered values -------------------------------------------------------------
+
+	remember(name, value) {
+		this.remembered.set(name.replace(/^\$/, ""), value);
+	}
+
+	/** A step's text with each $name replaced by what was remembered as "name". */
+	recall(text) {
+		return text.replace(/\$([A-Za-z][\w-]*)/g, (all, name) => {
+			if (!this.remembered.has(name)) {
+				const known = [...this.remembered.keys()].map((k) => `$${k}`).join(", ") || "nothing yet";
+				throw new Error(`${all}: nothing remembered as "${name}" (remembered: ${known}). ` +
+					`Remember it first: When I remember the value of "<field>" as "${name}"`);
+			}
+			return this.remembered.get(name);
+		});
 	}
 
 	// --- where steps look ------------------------------------------------------------

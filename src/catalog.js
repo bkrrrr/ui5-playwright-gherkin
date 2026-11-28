@@ -16,6 +16,8 @@ export const VERBS = [
 	{ step: "Then I should see <target><location>", does: "waits until it is visible", example: "Then I should see the text \"Saved\" at the \"message toast\"" },
 	{ step: "Then I should not see <target><location>", does: "waits until it is not visible", example: "Then I should not see a dialog" },
 	{ step: "Then I expect that <target><location> is \"<state>\"", does: "checks a state", example: "Then I expect that the 2. row is \"selected\"" },
+	{ step: "When I remember the value of <target><location> as \"<name>\"", does: "keeps an input's value or a field's text; later steps use it as $name in any text", example: "When I remember the value of \"Customer\" as \"customer\"" },
+	{ step: "When I remember the ID of <target><location> as \"<name>\"", does: "like the value, but of \"Description (ID)\" only the ID", example: "When I remember the ID of \"Travel\" as \"travel\"" },
 	{ step: "Then the value of <target><location> is \"<value>\"", does: "checks an input's value or a Select's shown text", example: "Then the value of \"Name\" is \"Jane\"" }
 ];
 
@@ -43,7 +45,8 @@ export const RULES = [
 	"Actions (press, hover, write, select, expect, value) fail when several elements match equally well; then add a location or a position.",
 	"Texts are matched exactly first, then as part of the name or text.",
 	"After every action the steps wait until UI5 is not busy and animations have ended; do not add waits.",
-	"Use the app's language for texts (ui5Language option)."
+	"Use the app's language for texts (ui5Language option).",
+	"$name in any text of a step is a value remembered earlier in the scenario (I remember the value of ... as \"name\")."
 ];
 
 export function catalog() {

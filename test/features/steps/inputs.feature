@@ -47,3 +47,24 @@ Feature: Writing and selecting
 		Then I should see rows
 			| Name   | Category | $highlight  |
 			| Tablet | Tablets  | Information |
+
+	Scenario: Remember a value and use it in later steps
+		Given I open the site "InputAssisted"
+		When I write "Notebook" into "No typeahead"
+		And I remember the value of "No typeahead" as "product"
+		And I write "$product Basic 15" into the 2. input
+		Then the value of the 2. input is "$product Basic 15"
+		And the value of the 2. input is "Notebook Basic 15"
+
+	Scenario: Remember the ID of "Description (ID)"
+		Given I open the site "InputAssisted"
+		When I write "Notebook Basic 15 (HT-1000)" into "No typeahead"
+		And I remember the ID of "No typeahead" as "product"
+		And I write "$product" into the 2. input
+		Then the value of the 2. input is "HT-1000"
+
+	Scenario: Remember the value of a display field: the text next to its label
+		Given I open the site "sap.ui.layout/SimpleForm354"
+		When I remember the value of "Name" as "name"
+		Then I should see the text "$name"
+		And the value of "Name" is "Red Point Stores"
