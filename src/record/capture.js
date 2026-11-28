@@ -56,7 +56,8 @@ export function capture({ hoverable, editable, hint }) {
 		document.documentElement.append(host);
 	};
 	const inOverlay = (e) => !!host && e.composedPath().includes(host);
-	const live = (e) => e.isTrusted && !window.__ui5gReplaying && !inOverlay(e);
+	// not while the recorder is stopped (a page that stays open after recording), nor its own replays
+	const live = (e) => e.isTrusted && window.__ui5gRecordOff !== true && !window.__ui5gReplaying && !inOverlay(e);
 
 	window.__ui5gMenu = (steps, x, y) => {
 		overlay();
