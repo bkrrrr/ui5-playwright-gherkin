@@ -48,8 +48,12 @@
     "./catalog": "./src/catalog.js",
     "./page": "./src/page/Ui5Page.js",
     "./record": "./src/record/index.js",
-    "./macros": "./src/macros.js",
-    "./extend": "./src/extend.js"
+    "./macros": {
+      "browser": "./src/macros-text.js",
+      "default": "./src/macros.js"
+    },
+    "./extend": "./src/extend.js",
+    "./macros-text": "./src/macros-text.js"
   },
   "imports": {
     "#expect": {
