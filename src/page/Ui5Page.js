@@ -154,6 +154,12 @@ export class Ui5Page {
 	// --- actions ------------------------------------------------------------------------
 
 	async press(element) {
+		// A press in a row leaves the list for its object. Like going back, wait until the list has
+		// written its state into the URL (Fiori elements' sap-iapp-state, right after its rows show):
+		// that write would undo a navigation started before it.
+		if (await element.evaluate((el) => !!el.closest("[role=row]")).catch(() => false)) {
+			await this.waiting.untilUrlSteady();
+		}
 		await userClick(element);
 		await this.#done(element);
 	}
