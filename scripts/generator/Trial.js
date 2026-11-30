@@ -5,7 +5,7 @@
 // sample itself throw is left out.
 
 import { userClick } from "../../src/find/click.js";
-import { ControlKind } from "../../src/find/ControlKind.js";
+import { Kind } from "../../src/find/Kind.js";
 import { Areas } from "../../src/find/Areas.js";
 import { Waiting } from "../../src/page/Waiting.js";
 import { ElementState } from "../../src/state/ElementState.js";
@@ -147,10 +147,10 @@ export class Trial {
 		const [, n, positionWord, word, text, area] = match;
 		const body = this.page.locator("body");
 		if (n) {
-			return ControlKind.of(positionWord).nth(body, Number(n));
+			return Kind.of(positionWord).findNth(body, Number(n));
 		}
 		const root = area ? await Areas.find(this.page, body, area) : body;
-		return ControlKind.of(word).find(root, text);
+		return Kind.of(word).find(root, text);
 	}
 
 	/** Opens a Select/ComboBox, reads an option other than the current value, and closes it again. */

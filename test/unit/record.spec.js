@@ -85,7 +85,7 @@ test("a step at the dialog waits until a late dialog has opened", async ({ page 
 	const ui5 = await open(page, "fixtures/products.html");
 	await ui5.press(page.getByRole("button", { name: "Open later" }));
 	expect(await page.locator(".sapMDialog:visible").count()).toBe(0); // the press did not wait for it
-	const dialog = await ui5.area("dialog");
+	const dialog = await ui5.findArea("dialog");
 	expect(await dialog.evaluate((el) => el.classList.contains("sapUiPopupInitial"))).toBe(false);
 	await runStep(ui5, "I write \"Tablet\" into \"Name\" at the \"dialog\"");
 	await runStep(ui5, "I press the button \"Save\" at the \"dialog\"");

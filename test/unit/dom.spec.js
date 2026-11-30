@@ -1,9 +1,9 @@
 // Tests of what Gherkin cannot express: failures and their messages, and counts of tables
 // that render only part of their rows.
 import { expect, test } from "@playwright/test";
-import { ControlKind } from "../../src/find/ControlKind.js";
+import { Kind } from "../../src/find/Kind.js";
 import { Finder } from "../../src/find/Finder.js";
-import { TextTarget } from "../../src/grammar/Target.js";
+import { AnyWithText } from "../../src/vocabulary/target.js";
 import { Waiting } from "../../src/page/Waiting.js";
 import { Table } from "../../src/table/Table.js";
 
@@ -14,20 +14,20 @@ async function open(page, id) {
 
 test("an ambiguous target fails and says how to pick one", async ({ page }) => {
 	await open(page, "Button");
-	const error = await new TextTarget("Reject").resolve(page.locator("body"), { strict: true }).catch((e) => e);
+	const error = await new AnyWithText("Reject").find(page.locator("body"), { strict: true }).catch((e) => e);
 	expect(error.message).toContain("ambiguous: 2 visible elements match");
 	expect(error.message).toContain("at the \"<area>\"");
 });
 
 test("a missing target lists what is visible, closest first", async ({ page }) => {
 	await open(page, "Button");
-	const error = await ControlKind.of("button").find(page.locator("body"), "Acept", { timeout: 500 }).catch((e) => e);
+	const error = await Kind.of("button").find(page.locator("body"), "Acept", { timeout: 500 }).catch((e) => e);
 	expect(error.message).toMatch(/button "Acept" not found .*Visible button\/menuitems: "Accept"/);
 });
 
 test("aria-hidden helpers of a control do not make it ambiguous", async ({ page }) => {
 	await open(page, "ListItemTypes");
-	const box = await Finder.first([page.getByLabel("List Item type:", { exact: true })], { strict: true });
+	const box = await Finder.findOne([page.getByLabel("List Item type:", { exact: true })], { strict: true });
 	await expect(box).toHaveAttribute("role", "combobox");
 });
 

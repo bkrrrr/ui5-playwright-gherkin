@@ -1,0 +1,10 @@
+{
+	// Type declarations (.d.ts) for people who install the package: `npm run types` (needs typescript).
+	"extends": "./jsconfig.json",
+	"compilerOptions": {
+		"noEmit": false,
+		"declaration": true,
+		"emitDeclarationOnly": true,
+		"declarationDir": "types"
+	}
+}

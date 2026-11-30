@@ -1,16 +1,16 @@
 // Steps that check: <verb> <target><location>. They wait (up to the expect timeout) for
 // what they expect.
+//
+// Made only of the public API (../api.js), as your own steps would be: see docs/api.md.
 
 import { expect } from "#expect";
-import { defineSentence } from "../grammar/Sentence.js";
-import { AtArea, PageScope } from "../grammar/Location.js";
-import { AnyTarget, TARGETS, TextTarget } from "../grammar/Target.js";
-import { ControlKind } from "../find/ControlKind.js";
-import { ElementState } from "../state/ElementState.js";
-import { Table } from "../table/Table.js";
+import { AnyWithText, INPUT_STATES, SEEABLE_TARGETS, TABLE_LOCATIONS, defineSentence } from "../api.js";
 
-/** Rows, counts and columns of a table take no target, and only the page or an area. */
-const PAGE_OR_AREA = [PageScope, AtArea];
+/** States of inputs: on a bare text (`"Email" is "Error"`) they mean the input with that label. */
+const INPUT_STATE = new RegExp(`^(${INPUT_STATES.join("|").replace(/ /g, " ?")})$`, "i");
+
+/** "rows" -> "row", "boxes" -> "box": the kind of a count. */
+const singular = (words) => words.replace(/(xes|ches|shes|sses)$/, (m) => m.slice(0, -2)).replace(/s$/, "");
 
 /** Registers the Then steps with a Then from playwright-bdd, sandbox-playwright-gherkin or any Cucumber. */
 export function thenSteps({ Then }) {
@@ -20,33 +20,33 @@ export function thenSteps({ Then }) {
 	 * @example Then I should see a dialog
 	 */
 	defineSentence(Then, "I should see <target>", async (fixtures, target) => {
-		await target.resolve();
-	}, { targets: [...TARGETS, AnyTarget] });
+		await target.find();
+	}, { targets: SEEABLE_TARGETS });
 
 	/** @example Then I should not see the button "Save" @example Then I should not see a dialog */
 	defineSentence(Then, "I should not see <target>", async (fixtures, target) => {
 		await expect.poll(() => target.isVisible(), { message: `${target} is not visible` }).toBe(false);
-	}, { targets: [...TARGETS, AnyTarget] });
+	}, { targets: SEEABLE_TARGETS });
 
 	/**
-	 * States: see ElementState.STATES; value states Error, Warning ...; any other word is a UI5 look.
+	 * States: STATES of src/vocabulary/state.js; value states Error, Warning ...; any other word is a UI5 look.
 	 * @example Then I expect that the button "Save" is "disabled"
 	 * @example Then I expect that the 2. row is "selected"
 	 * @example Then I expect that "Email" is "Error"
 	 */
-	defineSentence(Then, "I expect that <target> is {string}", async (fixtures, target, state) => {
-		// states of inputs (Error, read only ...) on a bare text mean the input with that label
-		const ofInput = target.target instanceof TextTarget && /^(error|warning|success|information|editable|read ?only)$/i.test(state);
-		const element = new ElementState(await target.resolve({ input: ofInput, strict: true }));
+	defineSentence(Then, "I expect that <target> is {string}", async ({ ui5 }, target, state) => {
+		const ofInput = target.target instanceof AnyWithText && INPUT_STATE.test(state);
+		const found = ofInput ? target.findField({ strict: true }) : target.find({ strict: true });
+		const element = ui5.stateOf(await found);
 		await expect.poll(() => element.is(state), { message: `${target} is ${state}` }).toBe(true);
 	});
 
 	/** Value of an input, or the shown text of a Select. @example Then the value of "Name" is "Jane Doe" */
-	defineSentence(Then, "the value of <target> is {string}", async (fixtures, target, value) => {
-		const input = new ElementState(await target.resolve({ input: true, strict: true }));
+	defineSentence(Then, "the value of <target> is {string}", async ({ ui5 }, target, value) => {
+		const field = await target.findField({ strict: true });
 		// as a user reads it: UI5 puts a no-break space between amount and currency ("90.00 EUR")
 		const plain = (text) => String(text ?? "").replace(/\s+/g, " ").trim();
-		await expect.poll(async () => plain(await input.value()), { message: `value of ${target}` }).toBe(plain(value));
+		await expect.poll(async () => plain(await ui5.valueOf(field)), { message: `value of ${target}` }).toBe(plain(value));
 	});
 
 	/**
@@ -54,15 +54,9 @@ export function thenSteps({ Then }) {
 	 * "Products (123)", growing trigger, aria-rowcount), so tables that render only part of their
 	 * rows count right. @example Then I should see 123 rows at the "table"
 	 */
-	defineSentence(Then, "I should see {int} {word}<location>", async (fixtures, where, n, words) => {
+	defineSentence(Then, "I should see {int} {word}<location>", async ({ ui5 }, where, n, words) => {
 		const root = await where.root();
-		const singular = words.replace(/(xes|ches|shes|sses)$/, (m) => m.slice(0, -2)).replace(/s$/, "");
-		const kind = ControlKind.of(singular);
-		if (kind.isRow) {
-			await expect.poll(() => Table.count(root), { message: `${n} ${words}` }).toBe(n);
-		} else {
-			await expect(kind.all(root), `${n} ${words}`).toHaveCount(n);
-		}
+		await expect.poll(() => ui5.count(singular(words), root), { message: `${n} ${words}` }).toBe(n);
 	});
 
 	/**
@@ -74,8 +68,8 @@ export function thenSteps({ Then }) {
 	 *     | Product           | Price  |
 	 *     | Notebook Basic 15 | 956.00 |
 	 */
-	defineSentence(Then, "I should see (the )rows<location>", async (fixtures, where, dataTable) => {
-		const table = await Table.in(await where.root());
+	defineSentence(Then, "I should see (the )rows<location>", async ({ ui5 }, where, dataTable) => {
+		const table = await ui5.table(await where.root());
 		for (const expected of dataTable.hashes()) {
 			if (expected.$row) {
 				await table.expectRow(Number(expected.$row), expected);
@@ -83,7 +77,7 @@ export function thenSteps({ Then }) {
 				await table.expectSomeRow(expected);
 			}
 		}
-	}, { locations: PAGE_OR_AREA, dataTable: true });
+	}, { locations: TABLE_LOCATIONS, dataTable: true });
 
 	/**
 	 * Visible column headers, in order. A first column phone/tablet/desktop checks each line at
@@ -103,7 +97,7 @@ export function thenSteps({ Then }) {
 					await ui5.resize(size);
 				}
 				const expected = (size ? line.slice(1) : line).map((cell) => cell.trim()).filter(Boolean);
-				const table = await Table.in(await where.root());
+				const table = await ui5.table(await where.root());
 				const message = size ? `columns on a ${line[0].trim()}` : "columns";
 				await expect.poll(() => table.visibleColumns(), { message }).toEqual(expected);
 			}
@@ -112,7 +106,7 @@ export function thenSteps({ Then }) {
 				await ui5.resize(original);
 			}
 		}
-	}, { locations: PAGE_OR_AREA, dataTable: true });
+	}, { locations: TABLE_LOCATIONS, dataTable: true });
 
 	/** @example Then the URL should contain "filter=open" */
 	Then("the URL should contain {string}", async ({ page }, part) => {

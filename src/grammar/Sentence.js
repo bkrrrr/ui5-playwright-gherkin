@@ -1,26 +1,37 @@
 // Turns one sentence into all its step definitions:
 //
-//   defineSentence(When, "I press <target>", async ({ ui5 }, ref) => ...)
+//   defineSentence(When, "I press <target>", async ({ ui5 }, target) => ...)
 //
 // registers "I press the {word} {string}", "I press the {int}. {word}", "I press {string}",
 // each followed by every location ("", " at the {string}", " in the {int}. row", ...).
 // "<location>" alone adds only the locations. The step function gets the fixtures, a
-// Reference (target + location), then the sentence's own parameters ({string}, {int} ...).
+// TargetReference (target + location), then the sentence's own parameters ({string}, {int} ...).
 
-import { Reference } from "./Reference.js";
-import { LOCATIONS } from "./Location.js";
-import { TARGETS } from "./Target.js";
+import { TargetReference } from "./TargetReference.js";
+import { LOCATIONS } from "../vocabulary/location.js";
+import { TARGETS } from "../vocabulary/target.js";
 
 const countParameters = (expression) => (expression.match(/\{(string|int|word|float)?\}/g) || []).length;
 
 /**
- * @param {Function} Keyword        Given, When or Then
- * @param {string} sentence         with "<target>" or "<location>"
- * @param {Function} fn             async ({ ui5, page }, reference, ...values) => {}
+ * @typedef {{ ui5: import("../page/Ui5Page.js").Ui5Page, page: import("@playwright/test").Page }} Fixtures
+ */
+
+/**
+ * @param {Function} Keyword        Given, When or Then (of playwright-bdd, sandbox-playwright-gherkin or any Cucumber)
+ * @param {string} sentence         with "<target>" (a target and a location) or "<location>" (a location only),
+ *   plus Cucumber parameters of its own: "I write {string} into <target>"
+ * @param {(fixtures: Fixtures, target: TargetReference, ...values: any[]) => Promise<void>} fn
+ *   gets the fixtures, the TargetReference, then the values of the sentence's own parameters (and a data table)
  * @param {object} [options]
- * @param {Function[]} [options.targets]     Target classes (default: the three every verb takes)
- * @param {Function[]} [options.locations]   Location classes (default: all)
+ * @param {Function[]} [options.targets]     target classes (default: TARGETS; SEEABLE_TARGETS adds `a dialog`)
+ * @param {Function[]} [options.locations]   location classes (default: LOCATIONS; TABLE_LOCATIONS for whole tables)
  * @param {boolean} [options.dataTable]      the step takes a Gherkin data table
+ * @example
+ *   defineSentence(When, "I approve <target>", async ({ ui5 }, target) => {
+ *     await ui5.press(await target.find({ strict: true }));
+ *     await ui5.press(await ui5.findControl("button", "Approve", { at: "dialog" }));
+ *   });
  */
 export function defineSentence(Keyword, sentence, fn, options = {}) {
 	const { targets = TARGETS, locations = LOCATIONS, dataTable = false } = options;
@@ -38,7 +49,7 @@ export function defineSentence(Keyword, sentence, fn, options = {}) {
 			const step = async ({ ui5, page }, ...args) => {
 				const [own, targetArgs, locationArgs, rest] = split(args, sizes);
 				const target = Target ? Target.fromArgs(targetArgs) : null;
-				const reference = new Reference(ui5, target, Location.fromArgs(locationArgs));
+				const reference = new TargetReference(ui5, target, Location.fromArgs(locationArgs));
 				return fn({ ui5, page }, reference, ...own, ...rest);
 			};
 			// playwright-bdd checks a step function's argument count: fixtures, one per parameter, data table

@@ -1,6 +1,6 @@
 {
   "name": "ui5-playwright-gherkin",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Gherkin (Cucumber) steps for testing SAPUI5/OpenUI5 apps with Playwright, driving the UI through the DOM only",
   "homepage": "https://bkrrrr.github.io/ui5-playwright-gherkin-sandbox/",
   "repository": {
@@ -19,7 +19,9 @@
     "features:samples": "node scripts/generate-sample-features.js",
     "lint": "eslint .",
     "test:steps": "bddgen && playwright test --grep-invert @smoke",
-    "catalog": "node scripts/write-catalog.js"
+    "catalog": "node scripts/write-catalog.js",
+    "types": "tsc -p tsconfig.types.json",
+    "prepublishOnly": "npm run types"
   },
   "keywords": [
     "ui5",
@@ -41,18 +43,31 @@
     "playwright-bdd": "9.2.1"
   },
   "exports": {
-    ".": "./src/index.js",
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./api": {
+      "types": "./types/api.d.ts",
+      "default": "./src/api.js"
+    },
     "./steps/*": "./src/steps/*.js",
     "./dom": "./src/dom.js",
     "./steps.json": "./steps.json",
     "./catalog": "./src/catalog.js",
-    "./page": "./src/page/Ui5Page.js",
+    "./page": {
+      "types": "./types/page/Ui5Page.d.ts",
+      "default": "./src/page/Ui5Page.js"
+    },
     "./record": "./src/record/index.js",
     "./macros": {
       "browser": "./src/macros-text.js",
       "default": "./src/macros.js"
     },
-    "./extend": "./src/extend.js",
+    "./extend": {
+      "types": "./types/extend.d.ts",
+      "default": "./src/extend.js"
+    },
     "./macros-text": "./src/macros-text.js"
   },
   "imports": {
@@ -64,6 +79,8 @@
   "files": [
     "bin",
     "src",
+    "types",
+    "docs",
     "steps.json",
     "LICENSE.md"
   ],
@@ -91,5 +108,6 @@
   },
   "dependencies": {
     "@cucumber/cucumber-expressions": "^19.0.0"
-  }
+  },
+  "types": "./types/index.d.ts"
 }

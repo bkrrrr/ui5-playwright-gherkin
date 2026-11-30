@@ -1,8 +1,19 @@
-// Finding one element among ranked candidates, the way a user would mean it.
+// Finding one element among ranked candidates (Locators, best first), the way a user would mean it.
 //
 // Rule of this package: we never call into UI5 (no sap.ui.getCore(), no RecordReplay, no OPA).
 // Elements are found like a user finds them: by ARIA role, accessible name, label and text.
 
+/** @typedef {import("@playwright/test").Locator} Locator */
+
+/**
+ * Options of every find: how long to wait, and whether several matches are an error.
+ * @typedef {object} FindOptions
+ * @property {number} [timeout]   ms to wait for it to show (default DEFAULT_TIMEOUT)
+ * @property {boolean} [strict]   fail when the best candidate matches several elements (actions use it,
+ *   so they never act on a guess)
+ */
+
+/** How long a find waits for its element to show, in ms. */
 export const DEFAULT_TIMEOUT = 10_000;
 /** How long two matches may last before a strict step calls them ambiguous. */
 const AMBIGUITY_GRACE = 2_000;
@@ -20,10 +31,17 @@ export class Finder {
 	 * "Delete" buttons) this fails and says how to pick one, instead of acting on a guess.
 	 * explain: async () => string, added to the "not found" message (what is visible instead).
 	 *
-	 * @param {import("@playwright/test").Locator[]} candidates
-	 * @returns {Promise<import("@playwright/test").Locator>}
+	 * @param {Locator[]} candidates  best first; mark the weaker ones with asPartialMatch()
+	 * @param {FindOptions & { what?: string, explain?: () => Promise<string> }} [options]
+	 *   what: how errors name it (`button "Save"`)
+	 * @returns {Promise<Locator>}
+	 * @example
+	 *   const save = await Finder.findOne([
+	 *     root.getByRole("button", { name: "Save", exact: true }),
+	 *     ...Finder.asPartialMatch([root.getByRole("button", { name: "Save" })])
+	 *   ], { what: 'button "Save"', strict: true });
 	 */
-	static async first(candidates, { timeout = DEFAULT_TIMEOUT, what = "element", strict = false, explain } = {}) {
+	static async findOne(candidates, { timeout = DEFAULT_TIMEOUT, what = "element", strict = false, explain } = {}) {
 		const deadline = Date.now() + timeout;
 		let ambiguousSince = 0;
 		let partialSince = 0;
@@ -74,13 +92,23 @@ export class Finder {
 		throw new Error(`${what} not found (waited ${timeout} ms).${hint ? " " + hint : ""}`);
 	}
 
-	/** Marks locators that match only part of a text: first() takes them only when nothing better shows up. */
-	static partial(locators) {
+	/**
+	 * Marks locators that match only part of a text: findOne() takes them only when nothing better
+	 * shows up within a second.
+	 * @param {Locator[]} locators
+	 * @returns {Locator[]}  the same locators, marked
+	 */
+	static asPartialMatch(locators) {
 		return locators.map((locator) => Object.assign(locator, { [PARTIAL]: true }));
 	}
 
-	/** Like first(), but returns all visible matches of the first candidate that has any. */
-	static async all(candidates, { timeout = DEFAULT_TIMEOUT, what = "element" } = {}) {
+	/**
+	 * Like findOne(), but returns all visible matches of the first candidate that has any.
+	 * @param {Locator[]} candidates
+	 * @param {{ timeout?: number, what?: string }} [options]
+	 * @returns {Promise<Locator>}
+	 */
+	static async findAll(candidates, { timeout = DEFAULT_TIMEOUT, what = "element" } = {}) {
 		const deadline = Date.now() + timeout;
 		do {
 			for (const candidate of candidates) {
@@ -94,8 +122,11 @@ export class Finder {
 		throw new Error(`${what} not found (waited ${timeout} ms).`);
 	}
 
-	/** Is any candidate visible right now? */
-	static async anyVisible(candidates) {
+	/**
+	 * Is any candidate visible right now? Does not wait.
+	 * @param {Locator[]} candidates
+	 */
+	static async isAnyVisible(candidates) {
 		for (const candidate of candidates) {
 			if (await candidate.locator("visible=true").count()) {
 				return true;
@@ -107,6 +138,10 @@ export class Finder {
 	/**
 	 * For error messages: names of visible elements of these roles (any visible text when no
 	 * roles), closest to the wanted text first: `Visible buttons: "Save", "Send" ...`.
+	 * @param {Locator} root
+	 * @param {string[]} roles
+	 * @param {string} [wanted]
+	 * @returns {Promise<string>}
 	 */
 	static async visibleNames(root, roles, wanted = "") {
 		const locator = roles.length
@@ -176,4 +211,5 @@ function distance(a, b) {
 	return row[b.length] + 100;
 }
 
+/** @param {number} ms */
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

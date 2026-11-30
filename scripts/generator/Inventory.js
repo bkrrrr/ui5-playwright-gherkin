@@ -3,7 +3,8 @@
 // written when the step will find it.
 
 import { Areas } from "../../src/find/Areas.js";
-import { ControlKind } from "../../src/find/ControlKind.js";
+import { PAGE_AREAS } from "../../src/vocabulary/area.js";
+import { Kind } from "../../src/find/Kind.js";
 import { Finder } from "../../src/find/Finder.js";
 import { Table } from "../../src/table/Table.js";
 import { Waiting } from "../../src/page/Waiting.js";
@@ -62,8 +63,8 @@ export class Inventory {
 			}
 			const [, word, text, area] = match;
 			const found = await this.#find(area, (root) => word === "row"
-				? Finder.first([Table.rows(root).filter({ hasText: text })], { timeout: 3000 })
-				: ControlKind.of(word).find(root, text, { timeout: 3000 }));
+				? Finder.findOne([Table.rows(root).filter({ hasText: text })], { timeout: 3000 })
+				: Kind.of(word).find(root, text, { timeout: 3000 }));
 			if (found) {
 				kept.push(step);
 			}
@@ -103,7 +104,7 @@ export class Inventory {
 
 	/** Finds a control on the page, says which area it is in, and checks the step finds it there. */
 	async #place(word, name) {
-		const kind = ControlKind.of(word);
+		const kind = Kind.of(word);
 		const anywhere = await this.#find("", (root) => kind.find(root, name, { timeout: 1500 }));
 		if (!anywhere) {
 			return null;
@@ -189,5 +190,5 @@ async function areaOf(element) {
 			return null; // dialogs open at start are rare; leave them out
 		}
 		return ["page footer", "page header"].find((name) => el.closest(areas[name])) || "";
-	}, Areas.PAGE_AREAS);
+	}, PAGE_AREAS);
 }

@@ -1,0 +1,71 @@
+// The API for own steps (src/api.js, docs/api.md): this package's steps are made of it only, and it
+// does what docs/api.md shows.
+import { expect, test } from "@playwright/test";
+import { readdir, readFile } from "node:fs/promises";
+import * as api from "../../src/api.js";
+import { Waiting } from "../../src/page/Waiting.js";
+
+const { Ui5Page, KindWithText, KindAtPosition, AnyWithText, AnyOfKind } = api;
+const { AtArea, InRowAt, InRowContaining, InScope } = api;
+
+async function open(page, url) {
+	await page.goto(url);
+	await new Waiting(page).untilReady();
+	return new Ui5Page(page);
+}
+
+test("the predefined steps use only the public API", async () => {
+	const dir = new URL("../../src/steps/", import.meta.url);
+	for (const file of ["given.js", "when.js", "then.js"]) {
+		const source = await readFile(new URL(file, dir), "utf8");
+		const imports = [...source.matchAll(/^import .* from "([^"]+)";$/gm)].map((m) => m[1]);
+		expect(imports.filter((from) => !["../api.js", "#expect"].includes(from)), file).toEqual([]);
+	}
+});
+
+test("every constant of src/vocabulary is exported by the API", async () => {
+	const dir = new URL("../../src/vocabulary/", import.meta.url);
+	for (const file of (await readdir(dir)).filter((f) => f !== "index.js")) {
+		const source = await readFile(new URL(file, dir), "utf8");
+		for (const [, name] of source.matchAll(/^export (?:const|class) (\w+)/gm)) {
+			expect(api[name], `${name} of ${file}`).toBeDefined();
+		}
+	}
+});
+
+test("locate reads every target and location the way the steps write them", () => {
+	const ui5 = new Ui5Page(/** @type {any} */ ({ on() {} }));
+	const cases = [
+		['the button "Save"', KindWithText, InScope],
+		['the button "Save" at the "page footer"', KindWithText, AtArea],
+		["the 2. row", KindAtPosition, InScope],
+		['the 1. input in the row "HT-1000"', KindAtPosition, InRowContaining],
+		['"Email" in the 3. row', AnyWithText, InRowAt],
+		["a dialog", AnyOfKind, InScope]
+	];
+	for (const [text, Target, Location] of cases) {
+		const reference = ui5.locate(text);
+		expect(reference.target, text).toBeInstanceOf(Target);
+		expect(reference.location, text).toBeInstanceOf(Location);
+		expect(String(reference)).toBe(text);
+	}
+	expect(() => ui5.locate("Save")).toThrow(/is not a target/);
+});
+
+test("find methods, state and value on a sample", async ({ page }) => {
+	const ui5 = await open(page, "sample.html?id=Button");
+	const accept = await ui5.findControl("button", "Accept", { strict: true });
+	await expect(accept).toBeVisible();
+	expect(await ui5.stateOf(accept).is("enabled")).toBe(true);
+	await expect(await ui5.locate('the button "Accept"').find({ strict: true })).toBeVisible();
+	expect(await ui5.locate('the button "Nothing like it"').isVisible()).toBe(false);
+	expect(await ui5.count("button")).toBeGreaterThan(2);
+	await expect(await ui5.findNth("button", 1)).toBeVisible();
+});
+
+test("findField and valueOf", async ({ page }) => {
+	const ui5 = await open(page, "sample.html?id=InputAssisted");
+	const field = await ui5.findNth("input", 1);
+	await ui5.write(field, "Note");
+	expect(await ui5.valueOf(field)).toBe("Note");
+});

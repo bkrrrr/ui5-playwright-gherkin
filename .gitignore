@@ -5,3 +5,4 @@ playwright-report/
 blob-report/
 .DS_Store
 .ui5-cache/
+types/
