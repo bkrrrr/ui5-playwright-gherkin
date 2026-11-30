@@ -1,7 +1,7 @@
 {
 	"rules": [
 		"Steps are <verb> <target><location>; every verb works with every target and location.",
-		"Name controls by what a user sees: the kind (button, row, tab ...) and its visible text or label, not ids or UI5 class names.",
+		"Name controls by what a user sees: the <kind> (button, row, tab ...) and its visible text or label, not ids or UI5 class names.",
 		"Without a location, steps look into the open dialog or popover, else the area looked at, else the whole page.",
 		"Actions (press, hover, write, select, expect, value) fail when several elements match equally well; then add a location or a position.",
 		"Texts are matched exactly first, then as part of the name or text.",
@@ -64,10 +64,10 @@
 		}
 	],
 	"targets": [
-		"the <word> \"<text>\"",
-		"the <n>. <word>",
+		"the <kind> \"<text>\"",
+		"the <n>. <kind>",
 		"\"<text>\"",
-		"a (or an) <word>"
+		"a (or an) <kind>"
 	],
 	"locations": [
 		"(none)",
@@ -121,7 +121,7 @@
 			"does": "opens the Playwright inspector"
 		},
 		{
-			"step": "Then I should see <n> <words><location>",
+			"step": "Then I should see <n> <kinds><location>",
 			"does": "counts; rows/items count what the table reports (title counter, growing trigger, aria-rowcount)"
 		},
 		{
@@ -141,7 +141,7 @@
 			"does": "no uncaught JavaScript error since the site was opened"
 		}
 	],
-	"words": {
+	"kinds": {
 		"button": [
 			"button",
 			"menuitem"

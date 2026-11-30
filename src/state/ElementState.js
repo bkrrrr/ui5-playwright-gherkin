@@ -1,20 +1,25 @@
 // The state of an element as a user perceives it, read from the DOM: ARIA attributes and,
 // for UI5-specific looks such as "emphasized", UI5's CSS classes (sapMBtnEmphasized ...).
 
-/** States `I expect that <target> is "<state>"` knows; any other word is a UI5 look. */
-const STATES = ["enabled", "disabled", "visible", "hidden", "checked", "unchecked", "on", "off", "selected",
-	"not selected", "pressed", "not pressed", "expanded", "collapsed", "focused", "editable", "read only",
-	"Error", "Warning", "Success", "Information", "<any UI5 look, e.g. emphasized>"];
+import { STATES } from "../vocabulary/state.js";
 
 export class ElementState {
+	/** Every state is() knows, as steps.json lists them (src/vocabulary/state.js). */
 	static STATES = STATES;
 
-	/** @param {import("@playwright/test").Locator} locator */
+	/**
+	 * @param {import("@playwright/test").Locator} locator
+	 * @example await new ElementState(save).is("disabled")
+	 */
 	constructor(locator) {
 		this.locator = locator;
 	}
 
-	/** Is the element in this state? */
+	/**
+	 * Is the element in this state? Does not wait; poll it: `expect.poll(() => state.is("checked"))`.
+	 * @param {string} state  one of STATES, or a UI5 look ("emphasized")
+	 * @returns {Promise<boolean>}
+	 */
 	async is(state) {
 		const s = state.toLowerCase().replace(/[\s-]/g, "");
 		switch (s) {
@@ -38,7 +43,10 @@ export class ElementState {
 		}
 	}
 
-	/** Value of an input, or the shown text of a Select or other control. */
+	/**
+	 * Value of an input, or the shown text of a Select or other control.
+	 * @returns {Promise<string>}
+	 */
 	async value() {
 		return this.locator.evaluate((el) => (el.matches("input,textarea") ? el.value : el.innerText).trim());
 	}

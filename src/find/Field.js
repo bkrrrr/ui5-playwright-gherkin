@@ -3,51 +3,79 @@
 // do not link the two, a user reads them as a pair).
 
 import { Finder } from "./Finder.js";
+import { INPUT_ROLES, TYPEABLE_SELECTOR } from "../vocabulary/kind.js";
 
-const INPUT_ROLES = ["textbox", "combobox", "searchbox", "spinbutton", "slider"];
-const EDITABLE = "input, textarea, [contenteditable=true], " + INPUT_ROLES.map((r) => `[role=${r}]`).join(", ");
+/** @typedef {import("@playwright/test").Locator} Locator */
+/** @typedef {import("./Finder.js").FindOptions} FindOptions */
+
+/** Elements that are not fields though they may carry its name: the launchpad's app title "Travel". */
+const NOT_A_FIELD = ":not(button, a, [role=button], [role=link])";
+/** Where a display field's label is: a label element, a UI5 Label, a term of a description list. */
+const LABELS = "label, .sapMLabel, dt, [role=term]";
+const IN_LABEL = "ancestor-or-self::label or ancestor-or-self::dt or ancestor-or-self::*[@role='term'] or " +
+	"ancestor-or-self::*[contains(concat(' ', @class, ' '), ' sapMLabel ')]";
 
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export class Field {
 	/**
-	 * editable: only elements a user can type into (writing waits for the input to appear rather
-	 * than taking, say, a launchpad tile whose label contains the text); reading takes display
-	 * fields too.
-	 * @returns {Promise<import("@playwright/test").Locator>}
+	 * The one input (or display field) a user means by this label.
+	 *
+	 * Tried in this order, the first that shows wins:
+	 * 1. named exactly: label, accessible name of an input role, placeholder
+	 * 2. (reading only) a display field: the text after a label that reads exactly `label`
+	 * 3. named in part, or by tooltip (taken only when 1. and 2. stay empty for a second)
+	 *
+	 * @param {Locator} root  where to look
+	 * @param {string} label  as the user reads it: "Customer"
+	 * @param {FindOptions & { editable?: boolean }} [options]
+	 *   editable: only elements a user can type into (writing waits for the input to appear rather
+	 *   than taking, say, a launchpad tile whose label contains the text); else display fields count too
+	 * @returns {Promise<Locator>}
+	 * @example await Field.find(page.locator("body"), "Customer", { editable: true, strict: true })
 	 */
 	static async find(root, label, { editable = false, ...options } = {}) {
-		const exact = [
+		const fits = root.locator(editable ? TYPEABLE_SELECTOR : NOT_A_FIELD);
+		const fitting = (locators) => locators.map((locator) => locator.and(fits));
+		const candidates = [
+			...fitting(Field.#namedExactly(root, label)),
+			...(editable ? [] : [Field.#nextToLabel(root, label)]),
+			...Finder.asPartialMatch(fitting(Field.#namedInPart(root, label)))
+		];
+		return Finder.findOne(candidates, {
+			what: `input "${label}"`,
+			explain: () => Finder.visibleNames(root, INPUT_ROLES, label),
+			...options
+		});
+	}
+
+	/** Label, accessible name of an input role, or placeholder: exactly this text. */
+	static #namedExactly(root, label) {
+		return [
 			root.getByLabel(label, { exact: true }),
 			...INPUT_ROLES.map((role) => root.getByRole(role, { name: label, exact: true })),
 			root.getByPlaceholder(label, { exact: true })
 		];
-		const partial = [
+	}
+
+	/** Label, accessible name or placeholder containing the text, or a tooltip of exactly it. */
+	static #namedInPart(root, label) {
+		return [
 			root.getByLabel(label),
 			...INPUT_ROLES.map((role) => root.getByRole(role, { name: label })),
 			root.getByPlaceholder(label),
 			root.getByTitle(label, { exact: true })
 		];
-		const typeable = root.locator(EDITABLE);
-		// Reading: a field, not a button or link with that name (the launchpad's app title "Travel")
-		const field = root.locator(":not(button, a, [role=button], [role=link])");
-		const only = (locators, kind) => locators.map((c) => c.and(kind));
-		const candidates = editable
-			? [...only(exact, typeable), ...Finder.partial(only(partial, typeable))]
-			: [...only(exact, field), Field.#displayed(root, label), ...Finder.partial(only(partial, field))];
-		return Finder.first(candidates, { what: `input "${label}"`, explain: () => Finder.visibleNames(root, INPUT_ROLES, label), ...options });
 	}
 
 	/**
-	 * The first element with text after a label that reads exactly `label` (a colon may follow). A
-	 * label is a label element, a UI5 Label, or a term of a description list (forms in display mode
-	 * render "Booking Fee:" / "90.00 EUR" as term and definition).
+	 * The first element with text after a label that reads exactly `label` (a colon may follow).
+	 * Forms in display mode render "Booking Fee:" / "90.00 EUR" as label and text, or as term and
+	 * definition of a description list.
 	 */
-	static #displayed(root, label) {
-		const inLabel = "ancestor-or-self::label or ancestor-or-self::dt or ancestor-or-self::*[@role='term'] or " +
-			"ancestor-or-self::*[contains(concat(' ', @class, ' '), ' sapMLabel ')]";
-		return root.locator("label, .sapMLabel, dt, [role=term]")
+	static #nextToLabel(root, label) {
+		return root.locator(LABELS)
 			.filter({ hasText: new RegExp(`^\\s*${escapeRegExp(label)}\\s*:?\\s*$`), visible: true })
-			.locator(`xpath=following::*[normalize-space(.) != ''][not(${inLabel})][1]`);
+			.locator(`xpath=following::*[normalize-space(.) != ''][not(${IN_LABEL})][1]`);
 	}
 }

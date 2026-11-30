@@ -1,6 +1,6 @@
 // Steps that set the scene: which site, which device.
 
-import { parseList } from "../page/Sites.js";
+import { parseList } from "../api.js";
 
 /** Registers the Given steps with a Given from playwright-bdd, sandbox-playwright-gherkin or any Cucumber. */
 export function givenSteps({ Given }) {

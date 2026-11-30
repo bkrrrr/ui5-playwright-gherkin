@@ -1,12 +1,18 @@
 // Steps that act: <verb> <target><location>. Actions never guess: when several elements match
 // equally well, they fail and say how to pick one (strict).
+//
+// Made only of the public API (../api.js), as your own steps would be: see docs/api.md.
 
-import { defineSentence } from "../grammar/Sentence.js";
-import { ElementState } from "../state/ElementState.js";
+import { defineSentence } from "../api.js";
 
-/** An input's value or a field's text; fails when empty. */
-async function valueToRemember(target, name) {
-	const value = await new ElementState(await target.resolve({ input: true, strict: true })).value();
+/**
+ * An input's value or a field's text; fails when empty.
+ * @param {import("../api.js").Ui5Page} ui5
+ * @param {import("../api.js").TargetReference} target
+ * @param {string} name
+ */
+async function valueToRemember(ui5, target, name) {
+	const value = await ui5.valueOf(await target.findField({ strict: true }));
 	if (!value) {
 		throw new Error(`${target} is empty: nothing to remember as "${name}"`);
 	}
@@ -22,12 +28,12 @@ export function whenSteps({ When }) {
 	 * @example When I press the link "Details" in the row "HT-1000"
 	 */
 	defineSentence(When, "I press <target>", async ({ ui5 }, target) => {
-		await ui5.press(await target.resolve({ strict: true }));
+		await ui5.press(await target.find({ strict: true }));
 	});
 
 	/** @example When I hover over the button "Info" */
 	defineSentence(When, "I hover over <target>", async ({ ui5 }, target) => {
-		await ui5.hover(await target.resolve({ strict: true }));
+		await ui5.hover(await target.find({ strict: true }));
 	});
 
 	/**
@@ -35,13 +41,13 @@ export function whenSteps({ When }) {
 	 * @example When I write "Jane Doe" into "Name"
 	 * @example When I write "Notebook" into the 1. input at the "dialog"
 	 */
-	defineSentence(When, "I write {string} into <target>", async ({ ui5 }, input, value) => {
-		await ui5.write(await input.resolve({ input: true, editable: true, strict: true }), value);
+	defineSentence(When, "I write {string} into <target>", async ({ ui5 }, target, value) => {
+		await ui5.write(await target.findField({ editable: true, strict: true }), value);
 	});
 
 	/** Select, ComboBox, MultiComboBox. @example When I select "Germany" in "Country" */
-	defineSentence(When, "I select {string} in <target>", async ({ ui5 }, box, value) => {
-		await ui5.select(await box.resolve({ input: true, strict: true }), value);
+	defineSentence(When, "I select {string} in <target>", async ({ ui5 }, target, value) => {
+		await ui5.select(await target.findField({ strict: true }), value);
 	});
 
 	/** Into the focused field, keeping the focus (suggestions stay open). @example When I write "Note" */
@@ -65,7 +71,7 @@ export function whenSteps({ When }) {
 	 * @example When I remember the value of "Customer" as "customer"
 	 */
 	defineSentence(When, "I remember the value of <target> as {string}", async ({ ui5 }, target, name) => {
-		ui5.remember(name, await valueToRemember(target, name));
+		ui5.remember(name, await valueToRemember(ui5, target, name));
 	});
 
 	/**
@@ -74,7 +80,7 @@ export function whenSteps({ When }) {
 	 * @example When I remember the ID of "Travel" as "travel"
 	 */
 	defineSentence(When, "I remember the ID of <target> as {string}", async ({ ui5 }, target, name) => {
-		const value = await valueToRemember(target, name);
+		const value = await valueToRemember(ui5, target, name);
 		ui5.remember(name, value.match(/\(([^()]+)\)\s*$/)?.[1].trim() ?? value);
 	});
 

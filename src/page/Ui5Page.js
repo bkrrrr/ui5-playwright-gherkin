@@ -1,12 +1,43 @@
-// The UI5 app under test as a scenario sees it: what is open, where steps look, and the
-// actions a user takes. One Ui5Page per scenario (the `ui5` fixture), like `this` in cucumber-js.
+// The UI5 app under test as a scenario sees it: what is open, where steps look, how to find what a
+// user means, and the actions a user takes. One Ui5Page per scenario (the `ui5` fixture), like `this`
+// in cucumber-js. Every step of this package is made of these methods; your own steps use them too
+// (see docs/api.md).
 
 import { expect } from "#expect";
-import { Areas, OPEN_POPUPS } from "../find/Areas.js";
+import { CucumberExpression, ParameterTypeRegistry } from "@cucumber/cucumber-expressions";
+import { Areas } from "../find/Areas.js";
+import { Field } from "../find/Field.js";
 import { Finder } from "../find/Finder.js";
+import { Kind } from "../find/Kind.js";
 import { userClick } from "../find/click.js";
+import { TargetReference } from "../grammar/TargetReference.js";
+import { ElementState } from "../state/ElementState.js";
+import { Table } from "../table/Table.js";
+import { OPEN_POPUPS } from "../vocabulary/area.js";
+import { AtArea, InRowAt, InRowContaining, InScope, LOCATIONS } from "../vocabulary/location.js";
+import { AnyWithText, KindWithText, SEEABLE_TARGETS } from "../vocabulary/target.js";
 import { Sites } from "./Sites.js";
 import { Waiting } from "./Waiting.js";
+
+/** @typedef {import("@playwright/test").Locator} Locator */
+/** @typedef {import("../find/Finder.js").FindOptions} FindOptions */
+/**
+ * Where to look, as a step's <location> says it; nothing: the open dialog, else the area looked at,
+ * else the page.
+ * @typedef {object} WhereOptions
+ * @property {string} [at]  an area or a region's title: `at the "page footer"` is { at: "page footer" }
+ * @property {string|number} [inRow]  a row by text (`in the row "HT-1000"`) or position (`in the 2. row`)
+ */
+
+/** Every <target><location> combination, as Cucumber expressions, for locate(). Made on first use. */
+let patterns;
+function targetPatterns() {
+	const registry = new ParameterTypeRegistry();
+	patterns ??= SEEABLE_TARGETS.flatMap((Target) => LOCATIONS.map((Location) => ({
+		Target, Location, expression: new CucumberExpression(Target.expression + Location.expression, registry)
+	})));
+	return patterns;
+}
 
 export class Ui5Page {
 	/**
@@ -71,6 +102,11 @@ export class Ui5Page {
 
 	// --- remembered values -------------------------------------------------------------
 
+	/**
+	 * Keeps a value for later steps, which use it as $name.
+	 * @param {string} name  with or without $
+	 * @param {string} value
+	 */
 	remember(name, value) {
 		this.remembered.set(name.replace(/^\$/, ""), value);
 	}
@@ -89,7 +125,11 @@ export class Ui5Page {
 
 	// --- where steps look ------------------------------------------------------------
 
-	/** Opens a site by name or URL and waits until UI5 shows it. */
+	/**
+	 * Opens a site by name or URL and waits until UI5 shows it.
+	 * @param {string} name  a name of ui5Sites, or a URL or path
+	 * @param {string[]} [parameters]  fill {0}, {1} ... of the site's URL
+	 */
 	async open(name, parameters = []) {
 		this.focusArea = null;
 		this.last = null;
@@ -106,6 +146,7 @@ export class Ui5Page {
 	/**
 	 * Where steps look when they name no area: the open dialog or popover (not an input's
 	 * picker list), else the area looked at, else the page.
+	 * @returns {Promise<Locator>}
 	 */
 	async scope() {
 		const popup = this.page.locator(OPEN_POPUPS).last();
@@ -113,13 +154,6 @@ export class Ui5Page {
 			return popup;
 		}
 		return this.focusArea ? this.#findArea(this.#body(), this.focusArea) : this.#body();
-	}
-
-	/** An area of the page, inside the area looked at when there is one (popups are anywhere). */
-	async area(name) {
-		const insideFocus = this.focusArea && !/^(page|dialog|popover|message)/i.test(name);
-		const within = insideFocus ? await this.#findArea(this.#body(), this.focusArea) : this.#body();
-		return this.#findArea(within, name);
 	}
 
 	/**
@@ -143,16 +177,167 @@ export class Ui5Page {
 		this.login = { match, handler };
 	}
 
-	/** Following steps look only at this area; null for the whole page. */
+	/**
+	 * Following steps look only at this area; null for the whole page.
+	 * @param {string|null} name
+	 */
 	async lookAt(name) {
 		if (name) {
-			await this.area(name);
+			await this.findArea(name);
 		}
 		this.focusArea = name;
 	}
 
+	// --- finding what a user means ------------------------------------------------------
+	// All of them wait until it shows (FindOptions.timeout), and look where a step without a
+	// location looks unless WhereOptions say otherwise.
+
+	/**
+	 * A target and location from step text, the way the steps read it. Then find() it, findField()
+	 * it, or ask isVisible().
+	 * @param {string} text  `the button "Save" at the "page footer"`, `the 2. row`, `"Email"`, `a dialog`
+	 * @returns {TargetReference}
+	 * @example await ui5.press(await ui5.locate('the link "Details" in the row "HT-1000"').find({ strict: true }))
+	 */
+	locate(text) {
+		const wanted = text.trim();
+		for (const { Target, Location, expression } of targetPatterns()) {
+			const values = expression.match(wanted)?.map((arg) => arg.getValue(null));
+			if (values) {
+				const size = (Target.expression.match(/\{\w+\}/g) || []).length;
+				const [targetValues, locationValues] = [values.slice(0, size), values.slice(size)];
+				return new TargetReference(this, Target.fromArgs(targetValues), Location.fromArgs(locationValues));
+			}
+		}
+		throw new Error(`"${text}" is not a target: write it like the button "Save", the 2. row, "Save" or a dialog, ` +
+			`optionally followed by at the "<area>", in the 2. row or in the row "<text>"`);
+	}
+
+	/**
+	 * A control of a kind with that text or label: `the button "Save"`.
+	 * @param {string} kind  a kind of src/vocabulary/kind.js: "button", "row", "tab" ...
+	 * @param {string} text
+	 * @param {FindOptions & WhereOptions} [options]
+	 * @returns {Promise<Locator>}
+	 * @example await ui5.findControl("button", "Save", { at: "page footer", strict: true })
+	 */
+	async findControl(kind, text, { at, inRow, ...options } = {}) {
+		return this.#reference(new KindWithText(Kind.of(kind), text), { at, inRow }).find(options);
+	}
+
+	/**
+	 * Anything with that text or label, as `"Save"` in a step: a control named so, a label, a text.
+	 * @param {string} text
+	 * @param {FindOptions & WhereOptions} [options]
+	 * @returns {Promise<Locator>}
+	 */
+	async findText(text, { at, inRow, ...options } = {}) {
+		return this.#reference(new AnyWithText(text), { at, inRow }).find(options);
+	}
+
+	/**
+	 * A user input by its label, accessible name, placeholder or tooltip; for reading also a display
+	 * field (the text next to its label).
+	 * @param {string} label
+	 * @param {FindOptions & WhereOptions & { editable?: boolean }} [options]  editable: only inputs a
+	 *   user can type into
+	 * @returns {Promise<Locator>}
+	 * @example await ui5.write(await ui5.findField("Customer", { editable: true }), "ACME")
+	 */
+	async findField(label, { at, inRow, ...options } = {}) {
+		return Field.find(await this.#root({ at, inRow }), label, options);
+	}
+
+	/**
+	 * The n-th (1-based) visible element of a kind: `the 2. row`.
+	 * @param {string} kind
+	 * @param {number} position  1-based
+	 * @param {{ timeout?: number } & WhereOptions} [options]
+	 * @returns {Promise<Locator>}
+	 */
+	async findNth(kind, position, { at, inRow, timeout } = {}) {
+		return Kind.of(kind).findNth(await this.#root({ at, inRow }), position, timeout ? { timeout } : {});
+	}
+
+	/**
+	 * An area of the page, inside the area looked at when there is one (popups are anywhere).
+	 * @param {string} name  of src/vocabulary/area.js ("page footer", "dialog" ...), or a region's title
+	 * @returns {Promise<Locator>}
+	 */
+	async findArea(name) {
+		const insideFocus = this.focusArea && !/^(page|dialog|popover|message)/i.test(name);
+		const within = insideFocus ? await this.#findArea(this.#body(), this.focusArea) : this.#body();
+		return this.#findArea(within, name);
+	}
+
+	/**
+	 * How many visible elements of a kind there are; rows count what the table reports (title
+	 * counter, growing trigger, aria-rowcount). Does not wait: poll it.
+	 * @param {string} kind  singular: "row", "button"
+	 * @param {WhereOptions | Locator} [where]  where to look, or the element to look in
+	 * @returns {Promise<number>}
+	 * @example await expect.poll(() => ui5.count("row", { at: "table" })).toBe(3)
+	 */
+	async count(kind, where = {}) {
+		return Kind.of(kind).count(await this.#root(where));
+	}
+
+	/**
+	 * The state of an element as a user perceives it: `(await ui5.stateOf(save)).is("disabled")`.
+	 * @param {Locator} element
+	 * @returns {ElementState}
+	 */
+	stateOf(element) {
+		return new ElementState(element);
+	}
+
+	/**
+	 * An input's value, a Select's shown text, or a display field's text.
+	 * @param {Locator} element
+	 * @returns {Promise<string>}
+	 */
+	async valueOf(element) {
+		return new ElementState(element).value();
+	}
+
+	/**
+	 * The first visible table in a place (or the place itself): rows, cells by column header, columns.
+	 * @param {WhereOptions | Locator} [where]  where to look, or the element to look in
+	 * @returns {Promise<Table>}
+	 * @example await (await ui5.table({ at: "Products" })).expectSomeRow({ Product: "Notebook", Price: "956.00" })
+	 */
+	async table(where = {}) {
+		return Table.in(await this.#root(where));
+	}
+
+	/**
+	 * The element WhereOptions name, or the Locator itself.
+	 * @param {WhereOptions | Locator} where
+	 * @returns {Promise<Locator>}
+	 */
+	async #root(where) {
+		if (typeof (/** @type {Locator} */ (where)).locator === "function") {
+			return /** @type {Locator} */ (where);
+		}
+		return this.#reference(null, /** @type {WhereOptions} */ (where)).root();
+	}
+
+	/** A TargetReference for a target and WhereOptions. */
+	#reference(target, { at, inRow } = {}) {
+		const location = at ? new AtArea(at)
+			: typeof inRow === "number" ? new InRowAt(inRow)
+				: typeof inRow === "string" ? new InRowContaining(inRow)
+					: new InScope();
+		return new TargetReference(this, target, location);
+	}
+
 	// --- actions ------------------------------------------------------------------------
 
+	/**
+	 * Clicks like a user, then waits until UI5 is done (not busy, popups opened, animations ended).
+	 * @param {Locator} element  from a find method
+	 * @example await ui5.press(await ui5.findControl("button", "Save", { strict: true }))
+	 */
 	async press(element) {
 		// A press in a row leaves the list for its object. Like going back, wait until the list has
 		// written its state into the URL (Fiori elements' sap-iapp-state, right after its rows show):
@@ -164,12 +349,17 @@ export class Ui5Page {
 		await this.#done(element);
 	}
 
+	/** @param {Locator} element */
 	async hover(element) {
 		await element.hover();
 		this.last = element;
 	}
 
-	/** Fills an input and leaves it: UI5 fires its change event when the field loses focus. */
+	/**
+	 * Fills an input and leaves it: UI5 fires its change event when the field loses focus.
+	 * @param {Locator} input  from findField(label, { editable: true })
+	 * @param {string} value
+	 */
 	async write(input, value) {
 		await userClick(input);
 		await input.fill(value);
@@ -178,7 +368,10 @@ export class Ui5Page {
 		await this.#done(input);
 	}
 
-	/** Types into the focused field and keeps the focus (suggestions, search). */
+	/**
+	 * Types into the focused field and keeps the focus (suggestions, search).
+	 * @param {string} text
+	 */
 	async type(text) {
 		await this.page.keyboard.type(text);
 		await this.waiting.untilSettled();
@@ -188,6 +381,7 @@ export class Ui5Page {
 	 * A key goes to the focused element. Writing leaves the field (for UI5's change event), so with
 	 * nothing focused the key goes to the field written last: `I write "3" into "Search"`, then
 	 * `I press "Enter" key` searches, as a user typing and pressing Enter would.
+	 * @param {string} key  as Playwright names it: "Enter", "Escape", "Control+A"
 	 */
 	async pressKey(key) {
 		const nothingFocused = await this.page.evaluate(() => [null, document.body].includes(document.activeElement));
@@ -198,7 +392,11 @@ export class Ui5Page {
 		await this.waiting.untilSettled();
 	}
 
-	/** Opens a Select / ComboBox / MultiComboBox and picks the option. */
+	/**
+	 * Opens a Select / ComboBox / MultiComboBox (or a dropdown value help) and picks the option.
+	 * @param {Locator} box  from findField(label)
+	 * @param {string} value  the option's text
+	 */
 	async select(box, value) {
 		const POPUPS = ".sapMPopover, .sapMDialog, .sapMSltPicker";
 		const popups = this.page.locator(POPUPS.split(", ").map((p) => `${p}:visible`).join(", "));
@@ -212,7 +410,7 @@ export class Ui5Page {
 		}
 		const list = popups.last();
 		// Options of a list; a dropdown value help (sap.ui.mdc) shows its values as table rows
-		const option = await Finder.first([
+		const option = await Finder.findOne([
 			list.getByRole("option", { name: value, exact: true }),
 			list.getByRole("gridcell", { name: value, exact: true }),
 			list.getByRole("option", { name: value }),

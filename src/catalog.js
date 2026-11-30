@@ -1,11 +1,12 @@
-// The step catalog: everything a tester or an AI needs to write steps, as data.
+// The step catalog: everything a tester or an AI needs to write steps, as data. Its keys are the
+// placeholders of the steps (targets, locations, kinds, areas, states: src/vocabulary/).
 // `npm run catalog` writes it to steps.json; test/unit/catalog.spec.js keeps it complete.
 
 import { Areas } from "./find/Areas.js";
-import { ControlKind } from "./find/ControlKind.js";
-import { LOCATIONS } from "./grammar/Location.js";
-import { AnyTarget, TARGETS } from "./grammar/Target.js";
-import { ElementState } from "./state/ElementState.js";
+import { Kind } from "./find/Kind.js";
+import { LOCATIONS } from "./vocabulary/location.js";
+import { SEEABLE_TARGETS } from "./vocabulary/target.js";
+import { STATES } from "./vocabulary/state.js";
 import { stepList } from "./steps/index.js";
 
 export const VERBS = [
@@ -33,7 +34,7 @@ export const FIXED = [
 	{ step: "When I look at the \"<area>\"", does: "following steps look only at that area" },
 	{ step: "When I look at the whole page", does: "ends I look at" },
 	{ step: "When I debug", does: "opens the Playwright inspector" },
-	{ step: "Then I should see <n> <words><location>", does: "counts; rows/items count what the table reports (title counter, growing trigger, aria-rowcount)" },
+	{ step: "Then I should see <n> <kinds><location>", does: "counts; rows/items count what the table reports (title counter, growing trigger, aria-rowcount)" },
 	{ step: "Then I should see rows<location>", does: "data table: rows like these exist, cells by column header; $row pins a line to that row (1-based), $highlight; also \"the rows\"" },
 	{ step: "Then I should see the columns<location>", does: "data table of visible column headers in order; a first column phone/tablet/desktop checks each at that window size" },
 	{ step: "Then the URL should contain \"<text>\"", does: "" },
@@ -42,7 +43,7 @@ export const FIXED = [
 
 export const RULES = [
 	"Steps are <verb> <target><location>; every verb works with every target and location.",
-	"Name controls by what a user sees: the kind (button, row, tab ...) and its visible text or label, not ids or UI5 class names.",
+	"Name controls by what a user sees: the <kind> (button, row, tab ...) and its visible text or label, not ids or UI5 class names.",
 	"Without a location, steps look into the open dialog or popover, else the area looked at, else the whole page.",
 	"Actions (press, hover, write, select, expect, value) fail when several elements match equally well; then add a location or a position.",
 	"Texts are matched exactly first, then as part of the name or text.",
@@ -57,12 +58,12 @@ export function catalog() {
 	return {
 		rules: RULES,
 		verbs: VERBS,
-		targets: [...TARGETS, AnyTarget].map((t) => t.expression.replace("a/an", "a (or an)")
-			.replace("{word}", "<word>").replace("{string}", "\"<text>\"").replace("{int}", "<n>")),
+		targets: SEEABLE_TARGETS.map((t) => t.expression.replace("a/an", "a (or an)")
+			.replace("{word}", "<kind>").replace("{string}", "\"<text>\"").replace("{int}", "<n>")),
 		locations: LOCATIONS.map((l) => l.expression.trim().replace("{string}", "\"<text or area>\"").replace("{int}", "<n>") || "(none)"),
 		fixed: FIXED,
-		words: ControlKind.words(),
-		states: ElementState.STATES,
+		kinds: Kind.roles(),
+		states: STATES,
 		areas: Areas.names(),
 		expressions: stepList().map((r) => `${r.keyword} ${r.expression}`)
 	};

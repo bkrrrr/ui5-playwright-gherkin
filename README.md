@@ -19,7 +19,7 @@ Feature: Orders
 ```
 
 - **One pattern, few words.** Steps are *verb · target · location*, and every combination works: easy to
-  learn for testers, easy to write for an AI. The word names the kind of control as a user sees it
+  learn for testers, easy to write for an AI. The kind names the control as a user sees it
   ("button", "row", "tab"), not the UI5 class; `I press "Save"` presses anything with that text.
 - **Areas.** Each step can be narrowed to a part of the page: `at the "page footer"`, `at the "dialog"`,
   `at the "table toolbar"`, or any region by its title: `at the "Shipping address"`. Areas know
@@ -82,38 +82,44 @@ of one process. They run in order in the same page with the same cookies, storag
 after the first, each starts with `Given I navigate to the site "…"` and goes on where the one before
 ended. `@mode:serial` (playwright-bdd) skips the rest after a failure and retries them together.
 
-Your own steps get the same `ui5` fixture, a `Ui5Page`, and can use the package's classes:
+**Your own steps.** When no step says what you need, write one with the API the package's own steps
+are made of (they use nothing else). The full guide is [docs/api.md](docs/api.md).
 
 ```js
 import { expect } from "@playwright/test";
-import { When, Then, defineSentence, ControlKind, Field, ElementState } from "ui5-playwright-gherkin";
+import { When, Then, defineSentence } from "ui5-playwright-gherkin";
 
-// a plain step
+// a plain step: find like a user, then act
 When("I log in as {string}", async ({ ui5 }, user) => {
-	const scope = await ui5.scope(); // the open dialog, the area looked at, or the page
-	await ui5.write(await Field.find(scope, "User"), user);
-	await ui5.press(await ControlKind.of("button").find(scope, "Log On"));
+	await ui5.write(await ui5.findField("User", { editable: true }), user);
+	await ui5.press(await ui5.findControl("button", "Log On", { strict: true }));
 });
 
-// a sentence that takes every target and location, like the package's own steps
+// a sentence that takes every <target> and <location>, like the package's own steps
 defineSentence(Then, "I expect that <target> is required", async ({ ui5 }, target) => {
-	const field = await target.resolve({ input: true, strict: true });
-	expect(await new ElementState(field).aria("required")).toBe("true");
+	const field = await target.findField({ strict: true });
+	expect(await ui5.stateOf(field).aria("required")).toBe("true");
+});
+
+// or write the target as in a step
+When("I open the details of {string}", async ({ ui5 }, id) => {
+	await ui5.press(await ui5.locate(`the link "Details" in the row "${id}"`).find({ strict: true }));
 });
 ```
 
-| Class | What it is |
+| | |
 |---|---|
-| `Ui5Page` | the app in a scenario (`ui5` fixture): `open`, `scope`, `area`, `lookAt`, `press`, `write`, `select`, `type`, `pressKey`, `useDevice`, `resize` |
-| `defineSentence` | registers a sentence with `<target>` (every target and location) or `<location>` |
-| `Reference` | a target in a location, as passed to sentences: `resolve()`, `root()`, `isVisible()` |
-| `ControlKind` | a word such as `button` or `row`: `find(root, text)`, `nth(root, n)`, `all(root)` |
-| `Field` | an input by label, accessible name or placeholder |
-| `Areas` | named page areas and regions by title |
-| `Table` | rows, counts, columns and cells of a table or list |
-| `ElementState` | `is("checked")`, `value()`, `valueState()` of an element |
-| `Finder` | the ranked, strict, explaining search the others use |
-| `extend` | teaches the steps more controls, for packages built on this one (below) |
+| `ui5.locate(text)` | a target and location from step text: `ui5.locate('the button "Save" at the "dialog"')` |
+| `ui5.findControl(kind, text, options)` · `findText` · `findField` · `findNth` · `findArea` | find what a user means; options `at`, `inRow`, `strict`, `timeout`, `editable` |
+| `ui5.press` · `write` · `select` · `hover` · `type` · `pressKey` · `open` · `navigate` · `goBack` · `lookAt` | act like a user, then wait for UI5 |
+| `ui5.stateOf(element).is(state)` · `valueOf` · `count` · `table` | read what a user sees |
+| `defineSentence(Keyword, sentence, fn, options)` | one sentence with `<target>` or `<location>` becomes a step for every target and location |
+| `TargetReference` | what a sentence gets for `<target>`: `find()`, `findField()`, `isVisible()`, `root()` |
+| `KIND_ROLES`, `PAGE_AREAS`, `STATES`, `TARGETS`, `LOCATIONS` … | every constant a step can name, one file per placeholder in [src/vocabulary/](src/vocabulary/) |
+| `Kind`, `Field`, `Areas`, `Finder`, `Table`, `ElementState` | the finders underneath, for special cases |
+
+The sources carry JSDoc types: VS Code shows parameters and docs as you type, with no setup. The
+published package also ships `.d.ts` files for TypeScript projects.
 
 **Macro steps.** A repo's own sentences, made of core steps, without code: a
 `macros.feature` whose scenario names are the new sentences (`"<name>"` is a parameter):
@@ -142,7 +148,7 @@ import { extend } from "ui5-playwright-gherkin";
 extend({
 	areas: { "filter bar": ".sapUiCompFilterBar" },   // a known area gets more controls; a new name is a new area
 	popupAreas: {},                                    // the same for popups, found anywhere in the document
-	words: { tile: ["link", "article"] }               // control words and the ARIA roles they stand for
+	kinds: { tile: ["link", "article"] }               // <kind>s and the ARIA roles they stand for
 });
 ```
 
@@ -230,10 +236,10 @@ Every verb works with every target and every location.
 
 | Targets | |
 |---|---|
-| `the <word> "<text>"` | a control of a kind with that text or label: `the button "Save"`, `the tab "Items"`, `the row "HT-1000"` |
-| `the <n>. <word>` | by position: `the 2. row`, `the 1. input`, `the 3. button` |
+| `the <kind> "<text>"` | a control of a kind with that text or label: `the button "Save"`, `the tab "Items"`, `the row "HT-1000"` |
+| `the <n>. <kind>` | by position: `the 2. row`, `the 1. input`, `the 3. button` |
 | `"<text>"` | anything with that text or label: `"Save"`, `"Email"` |
-| `a <word>` / `an <word>` | any of a kind (only with *see* / *not see*): `a dialog`, `an option` |
+| `a <kind>` / `an <kind>` | any of a kind (only with *see* / *not see*): `a dialog`, `an option` |
 
 | Locations | |
 |---|---|
@@ -268,7 +274,7 @@ A few steps outside the pattern:
 | `When I write "<text>"` | types into the focused field, keeps the focus (suggestions, search) |
 | `When I press "<key>" key` | `Enter`, `Escape`, `Tab`, `ArrowDown`, `Control+A` … |
 | `When I look at the "<area>"` / `When I look at the whole page` | following steps look only at that area |
-| `Then I should see <n> <words>` (+ location) | counts: `I should see 3 buttons at the "toolbar"`; rows count what the table reports: the counter in its title ("Products (123)"), the growing trigger ("More [ 20 / 123 ]") or `aria-rowcount` (sap.ui.table renders only the visible rows), else the rendered rows |
+| `Then I should see <n> <kinds>` (+ location) | counts: `I should see 3 buttons at the "toolbar"`; rows count what the table reports: the counter in its title ("Products (123)"), the growing trigger ("More [ 20 / 123 ]") or `aria-rowcount` (sap.ui.table renders only the visible rows), else the rendered rows |
 | `Then I should see rows` (+ `at the "<area>"`) | rows like these exist, cells by column header, see below |
 | `Then I should see the columns` (+ `at the "<area>"`) | visible column headers in order; with a first column `phone`/`tablet`/`desktop`, each row is checked at that window size |
 | `Then the URL should contain "<text>"` | |
@@ -305,14 +311,17 @@ Then I should see the columns
 `not selected`, `pressed`, `expanded`, `collapsed`, `focused`, `editable`, `read only`; value states
 `Error`, `Warning`, `Success`, `Information`; any other word is a UI5 look, e.g. `emphasized`.
 
-**Words:** `button`, `link`, `tab`, `checkbox`, `radio`, `switch`, `input`/`field`, `select`, `combobox`,
+**Kinds:** `button`, `link`, `tab`, `checkbox`, `radio`, `switch`, `input`/`field`, `select`, `combobox`,
 `searchbox`, `slider`, `row`/`item`, `option`, `menuitem`, `cell`, `node`, `title`/`heading`, `dialog`,
 `popover`, `image`, `icon`, `tile`, `avatar`, `step`, `toolbar`, `list`, `table`; `text`, `label`,
 `message` mean any visible text. Any other word is tried as an ARIA role.
 
+Each placeholder (`<target>`, `<location>`, `<kind>`, `<area>`, `<state>`) has a file of the same name in
+[src/vocabulary/](src/vocabulary/) with its constants, and the same key in `steps.json`.
+
 ### For testers and AI assistants
 
-[`steps.json`](steps.json) has the whole grammar as data: rules, verbs, targets, locations, words, states,
+[`steps.json`](steps.json) has the whole grammar as data: rules, verbs, targets, locations, kinds, states,
 areas and every step expression. Give it to an AI assistant together with what the app shows, and it
 can write valid features. It is written by `npm run catalog`; a unit test fails when it is out of date.
 

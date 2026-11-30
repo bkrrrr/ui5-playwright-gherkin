@@ -1,0 +1,15 @@
+{
+	// Editor support for the JSDoc types: VS Code's own TypeScript reads this, nothing to install.
+	// checkJs marks wrong calls (unknown methods, wrong arguments) in src/ as you type.
+	"compilerOptions": {
+		"module": "NodeNext",
+		"moduleResolution": "NodeNext",
+		"target": "ES2022",
+		"checkJs": true,
+		"strict": false,
+		"noEmit": true,
+		"skipLibCheck": true,
+		"customConditions": ["default"]
+	},
+	"include": ["src/**/*.js"]
+}
