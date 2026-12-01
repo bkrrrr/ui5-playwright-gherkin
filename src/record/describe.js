@@ -44,6 +44,8 @@ export function locationText(location) {
 	return String(location);
 }
 
+/** @typedef {{ role: string, names: string[] }} DescribedFacts */
+
 /**
  * Describes an element as a target and location of the steps.
  *
@@ -51,7 +53,7 @@ export function locationText(location) {
  * @param {{ evaluate: Function }} element  a Playwright Locator or ElementHandle (or the sandbox's)
  * @param {object} [options]
  * @param {boolean} [options.input]  name an input the way `I write ... into` does: by its label
- * @returns {Promise<{ text: string, target: object, location: object, byPosition: boolean, facts: object }>}
+ * @returns {Promise<{ text: string, target: object, location: object, byPosition: boolean, facts: DescribedFacts }>}
  *   text: `the button "Save" at the "dialog"`; byPosition: no name was unique, a position is used
  */
 export async function describe(ui5, element, { input = false } = {}) {

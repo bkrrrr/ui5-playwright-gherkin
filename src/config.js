@@ -11,6 +11,7 @@ export const ui5Steps = path("./steps/playwright.js");
 
 /**
  * @param {object} config  playwright-bdd options (features, steps ...), plus:
+ * @param {string | string[]} [config.steps]  step files besides this package's (playwright-bdd's `steps`)
  * @param {string} [config.macros]  a macros.feature: sentences made of core steps (see src/macros.js)
  * @param {boolean} [config.reuseContext]  tests of a worker share one browser context (own page each,
  *   storage cleared), so the browser keeps UI5's files cached between tests

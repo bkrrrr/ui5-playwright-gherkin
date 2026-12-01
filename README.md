@@ -179,10 +179,7 @@ const summary = await runFeatures([{ uri: "orders.feature", source }], {
 }).result;
 ```
 
-Bundle for browsers with the `browser` condition, so `#expect` resolves to sandbox-playwright-gherkin's `expect`.
-
-The steps and classes import `expect` as `#expect` (package.json `imports`): Playwright's in Node,
-sandbox-playwright-gherkin's in browsers. `defineSteps({ Given, When, Then })` registers the steps with any Cucumber.
+The steps and classes import `expect` as `#expect` (package.json `imports`), which is Playwright's. A browser bundle must map `#expect` to its own `expect` (an alias in the bundler). `defineSteps({ Given, When, Then })` registers the steps with any Cucumber.
 
 ## Recording
 

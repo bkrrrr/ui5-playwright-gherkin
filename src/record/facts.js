@@ -55,7 +55,7 @@ export function facts(node, { roles, areas, regionRoles, mark }) {
 	const role = roleOf(control);
 
 	// Names a user may use for it, most specific first
-	const labels = [...(control.labels ?? [])].map(textOf);
+	const labels = [...(/** @type {HTMLInputElement} */ (control).labels ?? [])].map(textOf);
 	if (control.id) labels.push(...[...doc.querySelectorAll("label")].filter((l) => l.htmlFor === control.id).map(textOf));
 	const rowRoles = ["row", "listitem", "treeitem", "option"];
 	const isRow = rowRoles.includes(role) && !!control.querySelector("[role=gridcell], td, [role=cell]");
@@ -74,7 +74,7 @@ export function facts(node, { roles, areas, regionRoles, mark }) {
 		...labels,
 		control.getAttribute("title"),
 		// the first line a user reads (a tile's title, before its subtitle and footer)
-		String(control.innerText ?? "").split("\n").map(clean).find(Boolean),
+		String(/** @type {HTMLElement} */ (control).innerText ?? "").split("\n").map(clean).find(Boolean),
 		textOf(control),
 		control.getAttribute("placeholder"),
 		control.getAttribute("alt")

@@ -17,6 +17,8 @@ const countParameters = (expression) => (expression.match(/\{(string|int|word|fl
  * @typedef {{ ui5: import("../page/Ui5Page.js").Ui5Page, page: import("@playwright/test").Page }} Fixtures
  */
 
+/** @typedef {{ expression: string, fromArgs: (values: any[]) => any }} SentencePart */
+
 /**
  * @param {Function} Keyword        Given, When or Then (of playwright-bdd, sandbox-playwright-gherkin or any Cucumber)
  * @param {string} sentence         with "<target>" (a target and a location) or "<location>" (a location only),
@@ -24,8 +26,8 @@ const countParameters = (expression) => (expression.match(/\{(string|int|word|fl
  * @param {(fixtures: Fixtures, target: TargetReference, ...values: any[]) => Promise<void>} fn
  *   gets the fixtures, the TargetReference, then the values of the sentence's own parameters (and a data table)
  * @param {object} [options]
- * @param {Function[]} [options.targets]     target classes (default: TARGETS; SEEABLE_TARGETS adds `a dialog`)
- * @param {Function[]} [options.locations]   location classes (default: LOCATIONS; TABLE_LOCATIONS for whole tables)
+ * @param {SentencePart[]} [options.targets]     target classes (default: TARGETS; SEEABLE_TARGETS adds `a dialog`)
+ * @param {SentencePart[]} [options.locations]   location classes (default: LOCATIONS; TABLE_LOCATIONS for whole tables)
  * @param {boolean} [options.dataTable]      the step takes a Gherkin data table
  * @example
  *   defineSentence(When, "I approve <target>", async ({ ui5 }, target) => {

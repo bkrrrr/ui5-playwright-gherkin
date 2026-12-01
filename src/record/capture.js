@@ -102,13 +102,15 @@ export function capture({ hoverable, editable, hint }) {
 		document.addEventListener(type, hold, true);
 	}
 	document.addEventListener("focusin", (e) => {
-		if (live(e) && e.target.matches?.(editable) && !values.has(e.target)) values.set(e.target, e.target.value);
+		if (live(e) && /** @type {Element} */ (e.target).matches?.(editable) && !values.has(e.target)) {
+			values.set(e.target, /** @type {HTMLInputElement} */ (e.target).value);
+		}
 	}, true);
 	document.addEventListener("input", (e) => {
 		// password fields are never recorded: no password in a feature file
-		if (live(e) && e.target.matches?.(editable) && e.target.type !== "password") typed.add(e.target);
+		if (live(e) && /** @type {Element} */ (e.target).matches?.(editable) && /** @type {HTMLInputElement} */ (e.target).type !== "password") typed.add(e.target);
 	}, true);
-	document.addEventListener("change", (e) => { if (live(e) && e.target.matches?.(editable)) typing(); }, true);
+	document.addEventListener("change", (e) => { if (live(e) && /** @type {Element} */ (e.target).matches?.(editable)) typing(); }, true);
 	document.addEventListener("keydown", (e) => {
 		if (!live(e) || !["Enter", "Escape"].includes(e.key)) return;
 		if (menu && !menu.hidden) { // closing the check menu, not a step
@@ -129,7 +131,7 @@ export function capture({ hoverable, editable, hint }) {
 	}, true);
 	document.addEventListener("mouseover", (e) => {
 		overlay();
-		const control = !inOverlay(e) && e.target.closest?.(hoverable);
+		const control = !inOverlay(e) && /** @type {Element} */ (e.target).closest?.(hoverable);
 		if (!box) return;
 		box.hidden = !control;
 		if (!control) return;

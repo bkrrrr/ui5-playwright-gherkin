@@ -14,11 +14,10 @@
   "scripts": {
     "bddgen": "bddgen",
     "test": "bddgen && playwright test",
-    "test:samples": "bddgen && playwright test --grep @smoke",
+    "test:smoke": "bddgen && playwright test --grep @smoke",
     "serve": "node test/host/server.js",
     "features:samples": "node scripts/generate-sample-features.js",
     "lint": "eslint .",
-    "test:steps": "bddgen && playwright test --grep-invert @smoke",
     "catalog": "node scripts/write-catalog.js",
     "types": "tsc -p tsconfig.types.json",
     "prepublishOnly": "npm run types"
@@ -35,13 +34,12 @@
   "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",
   "devDependencies": {
-    "@cucumber/cucumber-expressions": "19.0.0",
-    "@eslint/js": "9.39.5",
-    "@playwright/test": "1.64.1",
-    "eslint": "9.39.5",
-    "globals": "17.13.0",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.1",
+    "eslint": "10.16.0",
+    "globals": "17.14.0",
     "playwright-bdd": "9.2.1",
-    "typescript": "^5.9.3"
+    "typescript": "^7.0.2"
   },
   "exports": {
     ".": {
@@ -52,30 +50,39 @@
       "types": "./types/api.d.ts",
       "default": "./src/api.js"
     },
-    "./steps/*": "./src/steps/*.js",
-    "./dom": "./src/dom.js",
-    "./steps.json": "./steps.json",
-    "./catalog": "./src/catalog.js",
-    "./page": {
-      "types": "./types/page/Ui5Page.d.ts",
-      "default": "./src/page/Ui5Page.js"
-    },
-    "./record": "./src/record/index.js",
-    "./macros": {
-      "browser": "./src/macros-text.js",
-      "default": "./src/macros.js"
+    "./catalog": {
+      "types": "./types/catalog.d.ts",
+      "default": "./src/catalog.js"
     },
     "./extend": {
       "types": "./types/extend.d.ts",
       "default": "./src/extend.js"
     },
-    "./macros-text": "./src/macros-text.js"
+    "./macros": {
+      "types": "./types/macros.d.ts",
+      "browser": "./src/macros-text.js",
+      "default": "./src/macros.js"
+    },
+    "./macros-text": {
+      "types": "./types/macros-text.d.ts",
+      "default": "./src/macros-text.js"
+    },
+    "./page": {
+      "types": "./types/page/Ui5Page.d.ts",
+      "default": "./src/page/Ui5Page.js"
+    },
+    "./record": {
+      "types": "./types/record/index.d.ts",
+      "default": "./src/record/index.js"
+    },
+    "./steps/*": {
+      "types": "./types/steps/*.d.ts",
+      "default": "./src/steps/*.js"
+    },
+    "./steps.json": "./steps.json"
   },
   "imports": {
-    "#expect": {
-      "browser": "./src/expect/browser.js",
-      "default": "./src/expect/playwright.js"
-    }
+    "#expect": "./src/expect/playwright.js"
   },
   "files": [
     "bin",
@@ -87,13 +94,9 @@
   ],
   "peerDependencies": {
     "@playwright/test": ">=1.50",
-    "playwright-bdd": ">=8",
-    "sandbox-playwright-gherkin": ">=0.1.0"
+    "playwright-bdd": ">=8"
   },
   "peerDependenciesMeta": {
-    "sandbox-playwright-gherkin": {
-      "optional": true
-    },
     "@playwright/test": {
       "optional": true
     },
@@ -102,13 +105,13 @@
     }
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=26"
   },
   "bin": {
     "ui5-playwright-gherkin": "./bin/ui5-playwright-gherkin.js"
   },
   "dependencies": {
-    "@cucumber/cucumber-expressions": "^19.0.0"
+    "@cucumber/cucumber-expressions": "^20.2.0"
   },
   "types": "./types/index.d.ts"
 }

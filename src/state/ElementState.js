@@ -48,7 +48,7 @@ export class ElementState {
 	 * @returns {Promise<string>}
 	 */
 	async value() {
-		return this.locator.evaluate((el) => (el.matches("input,textarea") ? el.value : el.innerText).trim());
+		return this.locator.evaluate((el) => (el.matches("input,textarea") ? /** @type {HTMLInputElement} */ (el).value : /** @type {HTMLElement} */ (el).innerText).trim());
 	}
 
 	/** aria-* of the element or, as UI5 often puts it on an inner element, of its first descendant having it. */
@@ -60,7 +60,7 @@ export class ElementState {
 	async isDisabled() {
 		return this.locator.evaluate((el) => {
 			const control = el.matches("input,textarea,button,select") ? el : el.querySelector("input,textarea,button,select") || el;
-			return control.disabled === true || el.getAttribute("aria-disabled") === "true" ||
+			return /** @type {HTMLInputElement} */ (control).disabled === true || el.getAttribute("aria-disabled") === "true" ||
 				/(^|\s)sap\w*Disabled(\s|$)/.test(el.className) || !!el.closest("[aria-disabled=true]");
 		});
 	}
@@ -68,7 +68,7 @@ export class ElementState {
 	async isReadOnly() {
 		return this.locator.evaluate((el) => {
 			const input = el.matches("input,textarea") ? el : el.querySelector("input,textarea");
-			return el.getAttribute("aria-readonly") === "true" || !!input?.readOnly;
+			return el.getAttribute("aria-readonly") === "true" || !!(/** @type {HTMLInputElement | null} */ (input))?.readOnly;
 		});
 	}
 
@@ -100,7 +100,7 @@ export class ElementState {
 		const word = look.replace(/(^|\s)(\w)/g, (_, space, letter) => letter.toUpperCase());
 		return this.locator.evaluate((el, w) => {
 			const looks = new RegExp(`(^|\\s)sap\\w*${w}(\\s|$)`);
-			return looks.test(el.className) || [...el.querySelectorAll("*")].some((d) => looks.test(d.className?.baseVal ?? d.className));
+			return looks.test(el.className) || [...el.querySelectorAll("*")].some((d) => looks.test((/** @type {any} */ (d.className))?.baseVal ?? d.className));
 		}, word);
 	}
 }

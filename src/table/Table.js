@@ -97,7 +97,7 @@ export class Table {
 
 	/** Index (0-based) of the column with this header text, exact first, then containing it. */
 	async columnIndex(header, { timeout = DEFAULT_TIMEOUT } = {}) {
-		let texts = [];
+		let texts;
 		const deadline = Date.now() + timeout;
 		do {
 			texts = await this.headerTexts();
@@ -130,10 +130,10 @@ export class Table {
 				return style.display !== "contents" && (box.width <= 1 || box.height <= 1 ||
 					/^rect\(0(px)?,? 0(px)?,? 0(px)?,? 0(px)?\)$/.test(style.clip));
 			};
-			let text = header.innerText;
+			let text = /** @type {HTMLElement} */ (header).innerText;
 			for (const el of header.querySelectorAll("*")) {
 				if (hidden(el) && !(el.parentElement !== header && hidden(el.parentElement))) {
-					text = text.replace(el.innerText, "");
+					text = text.replace(/** @type {HTMLElement} */ (el).innerText, "");
 				}
 			}
 			return text.replace(/\s+/g, " ").trim();

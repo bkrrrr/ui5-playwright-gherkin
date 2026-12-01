@@ -161,7 +161,7 @@ export class AnyWithText {
 /** `a dialog`, `an option`: any one of a kind; for seeing and not seeing. */
 export class AnyOfKind extends KindAtPosition {
 	static expression = "a/an {word}";
-	/** @param {[string]} values */
+	/** @param {any[]} values */
 	static fromArgs([kind]) {
 		return new AnyOfKind(1, Kind.of(kind));
 	}

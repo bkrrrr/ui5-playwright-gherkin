@@ -52,7 +52,10 @@ export const SPECIAL_AREAS = ["page", "view"];
 /** Short names: "footer" means "page footer". */
 export const AREA_ALIASES = { header: "page header", footer: "page footer", content: "page content", "table header": "table toolbar" };
 
-/** ARIA roles of regions that can be named by their title: `at the "Shipping address"`. */
+/**
+ * ARIA roles of regions that can be named by their title: `at the "Shipping address"`.
+ * @type {import("./kind.js").AriaRole[]}
+ */
 export const REGION_ROLES = ["dialog", "alertdialog", "region", "group", "toolbar", "form", "navigation", "grid", "list",
 	"listbox", "tablist", "banner", "contentinfo", "complementary", "tabpanel"];
 

@@ -139,7 +139,7 @@ export class Finder {
 	 * For error messages: names of visible elements of these roles (any visible text when no
 	 * roles), closest to the wanted text first: `Visible buttons: "Save", "Send" ...`.
 	 * @param {Locator} root
-	 * @param {string[]} roles
+	 * @param {import("../vocabulary/kind.js").AriaRole[]} roles
 	 * @param {string} [wanted]
 	 * @returns {Promise<string>}
 	 */
@@ -148,7 +148,7 @@ export class Finder {
 			? roles.map((role) => root.getByRole(role)).reduce((a, b) => a.or(b))
 			: root.locator("button, a, label, span, div").filter({ hasText: /\S/ });
 		const names = await locator.locator("visible=true").evaluateAll((els) => els.slice(0, 300)
-			.map((el) => (el.getAttribute("aria-label") || el.innerText || el.getAttribute("title") || "").replace(/\s+/g, " ").trim())
+			.map((el) => (el.getAttribute("aria-label") || /** @type {HTMLElement} */ (el).innerText || el.getAttribute("title") || "").replace(/\s+/g, " ").trim())
 			.filter((name) => name && name.length < 80)).catch(() => []);
 		const unique = [...new Set(names)];
 		const target = wanted.toLowerCase();

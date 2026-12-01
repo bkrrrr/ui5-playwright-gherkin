@@ -4,7 +4,15 @@ import { test as bddTest } from "playwright-bdd";
 import { Ui5Page } from "./page/Ui5Page.js";
 import { withSharedContext } from "./sharedContext.js";
 
-const withUi5 = bddTest.extend({
+/**
+ * The options and fixtures of the `ui5` test, as the Ui5Page reads them.
+ * @type {import("@playwright/test").Fixtures<{
+ *   ui5Sites: Record<string, string>, ui5DeviceSizes: Record<string, { width: number, height: number }>,
+ *   ui5Language: string | undefined, ui5Remembered: Map<string, string>,
+ *   ui5Users: Record<string, { username: string, password: string }>, ui5: Ui5Page },
+ *   {}, import("@playwright/test").PlaywrightTestArgs & import("@playwright/test").PlaywrightTestOptions>}
+ */
+const ui5Fixtures = {
 	/**
 	 * Sites `Given I open the site "<name>"` can open: { name: url }; "*" for any other name.
 	 * URLs may contain {name}, and {0}, {1} ... for `with the parameters: "a", "b"`.
@@ -34,7 +42,9 @@ const withUi5 = bddTest.extend({
 			users: ui5Users, baseURL
 		}));
 	}
-});
+};
+
+const withUi5 = bddTest.extend(ui5Fixtures);
 
 /** reuseContext is set by defineUi5BddConfig and read here, in every worker. */
 export const test = process.env.UI5_REUSE_CONTEXT === "1" ? withSharedContext(withUi5) : withUi5;

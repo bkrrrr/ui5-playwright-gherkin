@@ -17,7 +17,6 @@ import { Table } from "../table/Table.js";
 import { quote } from "./target.js";
 
 /** @typedef {import("../page/Ui5Page.js").Ui5Page} Ui5Page */
-/** @typedef {import("@playwright/test").Locator} Locator */
 
 /** No location: the open dialog or popover, else the area looked at, else the page. */
 export class InScope {
@@ -30,7 +29,7 @@ export class InScope {
 		return "";
 	}
 
-	/** @param {Ui5Page} ui5 @returns {Promise<Locator>} */
+	/** @param {Ui5Page} ui5 @returns {Promise<import("@playwright/test").Locator>} */
 	async root(ui5) {
 		return ui5.scope();
 	}
@@ -53,7 +52,7 @@ export class AtArea {
 		return ` at the ${quote(this.name)}`;
 	}
 
-	/** @param {Ui5Page} ui5 @returns {Promise<Locator>} */
+	/** @param {Ui5Page} ui5 @returns {Promise<import("@playwright/test").Locator>} */
 	async root(ui5) {
 		return ui5.findArea(this.name);
 	}
@@ -76,7 +75,7 @@ export class InRowAt {
 		return ` in the ${this.position}. row`;
 	}
 
-	/** @param {Ui5Page} ui5 @returns {Promise<Locator>} */
+	/** @param {Ui5Page} ui5 @returns {Promise<import("@playwright/test").Locator>} */
 	async root(ui5) {
 		return Kind.of("row").findNth(await ui5.scope(), this.position);
 	}
@@ -99,7 +98,11 @@ export class InRowContaining {
 		return ` in the row ${quote(this.text)}`;
 	}
 
-	/** @param {Ui5Page} ui5 @param {{ timeout?: number }} [options] @returns {Promise<Locator>} */
+	/**
+	 * @param {Ui5Page} ui5
+	 * @param {{ timeout?: number }} [options]
+	 * @returns {Promise<import("@playwright/test").Locator>}
+	 */
 	async root(ui5, options = {}) {
 		const rowsWithText = Table.rows(await ui5.scope()).filter({ hasText: this.text });
 		// Table rows first: an input's tokens and other list items are rows too, but a filter

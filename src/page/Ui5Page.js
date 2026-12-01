@@ -47,7 +47,8 @@ export class Ui5Page {
 	 * @param {Record<string, {width: number, height: number}>} [options.deviceSizes]  for "phone", "tablet" ...
 	 * @param {string} [options.language]                      sap-language for every site
 	 * @param {Map<string, string>} [options.remembered]       values of `I remember`, shared in a journey
-	 * @param {string} [options.baseURL]                       what relative site URLs are relative to
+	 * @param {Record<string, {username: string, password: string}>} [options.users]  roles and their test users
+ * @param {string} [options.baseURL]                       what relative site URLs are relative to
 	 */
 	constructor(page, { sites = {}, deviceSizes = {}, language, remembered = new Map(), baseURL, users = {} } = {}) {
 		/** Test users by role, for `I am logged in as`. */
@@ -322,8 +323,9 @@ export class Ui5Page {
 		return this.#reference(null, /** @type {WhereOptions} */ (where)).root();
 	}
 
-	/** A TargetReference for a target and WhereOptions. */
-	#reference(target, { at, inRow } = {}) {
+	/** A TargetReference for a target and WhereOptions. @param {any} target @param {WhereOptions} [where] */
+	#reference(target, where = {}) {
+		const { at, inRow } = where;
 		const location = at ? new AtArea(at)
 			: typeof inRow === "number" ? new InRowAt(inRow)
 				: typeof inRow === "string" ? new InRowContaining(inRow)
@@ -384,7 +386,8 @@ export class Ui5Page {
 	 * @param {string} key  as Playwright names it: "Enter", "Escape", "Control+A"
 	 */
 	async pressKey(key) {
-		const nothingFocused = await this.page.evaluate(() => [null, document.body].includes(document.activeElement));
+		const nothingFocused = await this.page.evaluate(() =>
+			document.activeElement === null || document.activeElement === document.body);
 		if (nothingFocused && this.written && await this.written.isVisible().catch(() => false)) {
 			await this.written.focus();
 		}

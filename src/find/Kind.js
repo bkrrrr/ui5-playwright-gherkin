@@ -7,6 +7,7 @@ import { INPUT_KINDS, KIND_ROLES, POPUP_KINDS, ROW_KINDS, TEXT_KINDS } from "../
 
 /** @typedef {import("@playwright/test").Locator} Locator */
 /** @typedef {import("./Finder.js").FindOptions} FindOptions */
+/** @typedef {import("../vocabulary/kind.js").AriaRole} AriaRole */
 
 export class Kind {
 	/**
@@ -19,11 +20,11 @@ export class Kind {
 
 	/**
 	 * More kinds, or more roles for a known kind, through `extend({ kinds })`.
-	 * @param {Record<string, string[]>} [kinds]  kind -> ARIA roles
+	 * @param {Record<string, string[]>} [kinds]  kind -> ARIA roles (checked by Playwright when a step runs)
 	 */
 	static add(kinds = {}) {
 		for (const [kind, roles] of Object.entries(kinds)) {
-			KIND_ROLES[kind] = [...new Set([...(KIND_ROLES[kind] ?? []), ...roles])];
+			KIND_ROLES[kind] = /** @type {AriaRole[]} */ ([...new Set([...(KIND_ROLES[kind] ?? []), ...roles])]);
 		}
 	}
 
@@ -43,8 +44,9 @@ export class Kind {
 		this.normalized = name.toLowerCase().replace(/[^a-z]/g, "");
 		/** Any visible text, not a control: "text", "label" ... */
 		this.isText = TEXT_KINDS.includes(this.normalized);
-		/** @type {string[]} the ARIA roles it stands for (none for text kinds) */
-		this.roles = this.isText ? [] : KIND_ROLES[this.normalized] || [this.normalized];
+		/** @type {import("../vocabulary/kind.js").AriaRole[]} the ARIA roles it stands for (none for text kinds) */
+		this.roles = this.isText ? []
+			: /** @type {AriaRole[]} */ (KIND_ROLES[this.normalized] || [this.normalized]);
 	}
 
 	/** A popup: without a location it is looked for on the whole page. */

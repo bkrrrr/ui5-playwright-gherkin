@@ -4,9 +4,11 @@
 // Data only. The class that finds a kind on a page is src/find/Kind.js; `extend({ kinds })` adds to
 // KIND_ROLES. steps.json lists them under "kinds".
 
+/** @typedef {Parameters<import("@playwright/test").Locator["getByRole"]>[0]} AriaRole */
+
 /**
  * Kinds as a step writes them, and the ARIA roles they stand for, the most likely first.
- * @type {Record<string, string[]>}
+ * @type {Record<string, AriaRole[]>}
  */
 export const KIND_ROLES = {
 	button: ["button", "menuitem"],
@@ -59,7 +61,7 @@ export const ROW_KINDS = ["row", "item", "listitem"];
 export const INPUT_KINDS = ["input", "field"];
 
 /** ARIA roles of the inputs a field is found among (by label, accessible name, placeholder). */
-export const INPUT_ROLES = ["textbox", "combobox", "searchbox", "spinbutton", "slider"];
+export const INPUT_ROLES = /** @type {AriaRole[]} */ (["textbox", "combobox", "searchbox", "spinbutton", "slider"]);
 
 /** Elements a user can type into (writing waits for one of these, not a tile with that label). */
 export const TYPEABLE_SELECTOR = "input, textarea, [contenteditable=true], " +

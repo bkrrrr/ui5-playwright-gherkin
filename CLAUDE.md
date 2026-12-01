@@ -13,13 +13,14 @@ License: PolyForm Noncommercial 1.0.0.
 | `ui5-playwright-gherkin` (this) | the steps and `Ui5Page`, against a Playwright-style `page` | here |
 | `ui5-playwright-gherkin-sandbox` | the browser UI (editor, builder, recorder, results) wiring both; live demo https://bkrrrr.github.io/ui5-playwright-gherkin-sandbox/ | `../ui5-playwright-gherkin-sandbox` |
 
-The same step code runs in Playwright (Node) and on sandbox-playwright-gherkin's driver (browser):
-`#expect` in package.json `imports` is Playwright's expect by default and sandbox-playwright-gherkin's
-in browsers (`browser` condition). No adapter for the sandbox lives here (it was removed on purpose):
-the package that puts things together owns the wiring.
+The same step code runs in Playwright (Node) and on sandbox-playwright-gherkin's driver (browser), where the
+bundle aliases `#expect`:
+`#expect` in package.json `imports` is Playwright's expect. This package does not import sandbox-playwright-gherkin
+at all: a browser bundle maps `#expect` to its own expect (an alias in the bundler), and the package that puts
+things together owns that wiring.
 
 Browser-safe entry points (no `@playwright/test`): `/api` (everything for own steps), `/steps/index` (`defineSteps`), `/page`
-(`Ui5Page`), `/record` (`describe`, `toSteps`, `countCheck`, `facts`), `/steps.json`, `/dom`. The
+(`Ui5Page`), `/record` (`describe`, `toSteps`, `countCheck`, `facts`), `/steps.json`. The
 main entry `.` imports the Playwright fixtures: Node only.
 
 ## Rules for steps (user preferences)
