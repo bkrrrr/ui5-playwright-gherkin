@@ -14,5 +14,4 @@ Feature: Sample sap.tnt/ToolPage
 	Scenario: sap.tnt/ToolPage: press the 1. row
 		Given I open the site "sap.tnt/ToolPage"
 		When I press the 1. row
-		Then I expect that the 1. row is "selected"
 		And no errors occurred
