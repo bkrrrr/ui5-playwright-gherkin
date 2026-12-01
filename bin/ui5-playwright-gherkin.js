@@ -6,8 +6,11 @@
 // Early preview: see README "Recording".
 
 import { existsSync } from "node:fs";
-import { appendFile, writeFile } from "node:fs/promises";
+import { appendFile, glob, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import { Ui5Page } from "../src/page/Ui5Page.js";
 import { Recorder } from "../src/record/Recorder.js";
 
 const USAGE = `Usage: ui5-playwright-gherkin record <site or URL> [options]
@@ -45,9 +48,41 @@ if (!browserType?.launch) {
 	process.exit(1);
 }
 
+async function loadProjectConfig() {
+	for (const name of ["playwright.config.js", "playwright.config.mjs", "playwright.config.ts"]) {
+		const file = resolve(name);
+		if (!existsSync(file)) continue;
+		try {
+			const loaded = await import(pathToFileURL(file).href);
+			const use = loaded?.default?.use ?? {};
+			for (const pattern of JSON.parse(process.env.UI5_STEPS || "[]")) {
+				for await (const match of glob(pattern)) {
+					await import(pathToFileURL(resolve(match)).href).catch(() => {});
+				}
+			}
+			return use;
+		} catch {
+			return {};
+		}
+	}
+	return {};
+}
+
+const use = await loadProjectConfig();
 const browser = await browserType.launch({ headless: false });
-const context = await browser.newContext({ viewport: null });
+const context = await browser.newContext({
+	viewport: null,
+	...(use.baseURL ? { baseURL: use.baseURL } : {}),
+	...(use.locale ? { locale: use.locale } : {})
+});
 const page = await context.newPage();
+const ui5 = new Ui5Page(page, {
+	sites: use.ui5Sites,
+	deviceSizes: use.ui5DeviceSizes,
+	language: use.ui5Language,
+	users: use.ui5Users,
+	baseURL: use.baseURL
+});
 
 // Only the last step can still change (clicking into a field, then writing into it, is one step):
 // steps before it are printed once; in a terminal the last one is shown, dimmed, until it is final.
@@ -55,6 +90,7 @@ const tty = process.stdout.isTTY;
 let printed = 0;
 let tentative = false;
 const recorder = new Recorder(page, {
+	ui5,
 	onSteps: (steps, { final = false } = {}) => {
 		if (tentative) process.stdout.write("\x1b[1A\x1b[2K");
 		const upTo = final ? steps.length : steps.length - 1;

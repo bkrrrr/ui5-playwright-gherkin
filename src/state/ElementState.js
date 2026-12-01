@@ -97,7 +97,8 @@ export class ElementState {
 
 	/** "emphasized" -> a UI5 class ending in "Emphasized" on the element or inside it. */
 	async hasLook(look) {
-		const word = look.replace(/(^|\s)(\w)/g, (_, space, letter) => letter.toUpperCase());
+		const word = look.replace(/(^|\s)(\w)/g, (_, space, letter) => letter.toUpperCase())
+			.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 		return this.locator.evaluate((el, w) => {
 			const looks = new RegExp(`(^|\\s)sap\\w*${w}(\\s|$)`);
 			return looks.test(el.className) || [...el.querySelectorAll("*")].some((d) => looks.test((/** @type {any} */ (d.className))?.baseVal ?? d.className));

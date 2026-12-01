@@ -38,17 +38,21 @@ export function parseMacros(text, file = "macros.feature") {
 
 const escape = (value) => String(value).replace(/\\/g, "\\\\").replace(/"/g, "\\\"");
 
-/** Matches a step text against the core steps: { fn, args } or null. */
+/** Matches a step text against the core steps (and earlier macros): { fn, args } or null. */
 function matcher() {
 	const registry = new ParameterTypeRegistry();
 	const steps = stepList().map((s) => ({ ...s, compiled: new CucumberExpression(s.expression, registry) }));
-	return (text) => {
+	const match = (text) => {
 		for (const step of steps) {
 			const args = step.compiled.match(text);
 			if (args) return { fn: step.fn, args: args.map((a) => a.getValue(null)) };
 		}
 		return null;
 	};
+	match.add = (expression, fn) => {
+		steps.push({ keyword: "When", expression, fn, compiled: new CucumberExpression(expression, registry) });
+	};
+	return match;
 }
 
 /**
@@ -83,6 +87,7 @@ export function defineMacroText({ When }, text, file = "macros.feature") {
 		// playwright-bdd reads the fixtures from the function's parameters and its length
 		Object.defineProperty(run, "length", { value: 1 + macro.params.length });
 		When(expression, run);
+		match.add(expression, run);
 	}
 	return macros;
 }

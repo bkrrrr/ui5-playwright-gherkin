@@ -69,3 +69,21 @@ test("findField and valueOf", async ({ page }) => {
 	await ui5.write(field, "Note");
 	expect(await ui5.valueOf(field)).toBe("Note");
 });
+
+test("extend normalizes kind and area keys", () => {
+	try {
+		api.extend({
+			kinds: { "My-Card": ["article"] },
+			areas: { "Side Panel": ".mySidePanel" },
+			popupAreas: { "Quick Drawer": ".myDrawer" }
+		});
+		expect(api.Kind.of("My-Card").roles).toEqual(["article"]);
+		expect(api.Kind.of("mycard").roles).toEqual(["article"]);
+		expect(api.PAGE_AREAS["side panel"]).toBe(".mySidePanel");
+		expect(api.POPUP_AREAS["quick drawer"]).toBe(".myDrawer");
+	} finally {
+		delete api.KIND_ROLES.mycard;
+		delete api.PAGE_AREAS["side panel"];
+		delete api.POPUP_AREAS["quick drawer"];
+	}
+});

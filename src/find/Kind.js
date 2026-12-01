@@ -9,6 +9,8 @@ import { INPUT_KINDS, KIND_ROLES, POPUP_KINDS, ROW_KINDS, TEXT_KINDS } from "../
 /** @typedef {import("./Finder.js").FindOptions} FindOptions */
 /** @typedef {import("../vocabulary/kind.js").AriaRole} AriaRole */
 
+const normalize = (name) => name.toLowerCase().replace(/[^a-z]/g, "");
+
 export class Kind {
 	/**
 	 * @param {string} name  as written in the step, e.g. "button" or "Rows"
@@ -24,7 +26,8 @@ export class Kind {
 	 */
 	static add(kinds = {}) {
 		for (const [kind, roles] of Object.entries(kinds)) {
-			KIND_ROLES[kind] = /** @type {AriaRole[]} */ ([...new Set([...(KIND_ROLES[kind] ?? []), ...roles])]);
+			const key = normalize(kind);
+			KIND_ROLES[key] = /** @type {AriaRole[]} */ ([...new Set([...(KIND_ROLES[key] ?? []), ...roles])]);
 		}
 	}
 
@@ -41,7 +44,7 @@ export class Kind {
 		/** As written in the step: "Buttons". */
 		this.name = name;
 		/** Lower case letters only: "buttons" -> "buttons", "Menu-Item" -> "menuitem". */
-		this.normalized = name.toLowerCase().replace(/[^a-z]/g, "");
+		this.normalized = normalize(name);
 		/** Any visible text, not a control: "text", "label" ... */
 		this.isText = TEXT_KINDS.includes(this.normalized);
 		/** @type {import("../vocabulary/kind.js").AriaRole[]} the ARIA roles it stands for (none for text kinds) */

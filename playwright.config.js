@@ -22,7 +22,7 @@ export default defineConfig({
 	expect: { timeout: 10_000 },
 	reporter: CI
 		? [["github"], ["html", { open: "never" }], ["junit", { outputFile: "test-results/junit.xml" }], cucumberReporter("json", { outputFile: "test-results/cucumber.json" })]
-		: [["list"], ["html", { open: "never" }]],
+		: [["./src/reporters/short-failures.js"], ["html", { open: "never" }]],
 	use: {
 		baseURL: `http://localhost:${PORT}/`,
 		// Every sap.m demo kit sample is a site: Given I open the site "Button"

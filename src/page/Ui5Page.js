@@ -13,7 +13,7 @@ import { userClick } from "../find/click.js";
 import { TargetReference } from "../grammar/TargetReference.js";
 import { ElementState } from "../state/ElementState.js";
 import { Table } from "../table/Table.js";
-import { OPEN_POPUPS } from "../vocabulary/area.js";
+import { OPEN_POPUPS, POPUP_AREAS } from "../vocabulary/area.js";
 import { AtArea, InRowAt, InRowContaining, InScope, LOCATIONS } from "../vocabulary/location.js";
 import { AnyWithText, KindWithText, SEEABLE_TARGETS } from "../vocabulary/target.js";
 import { Sites } from "./Sites.js";
@@ -266,7 +266,8 @@ export class Ui5Page {
 	 * @returns {Promise<Locator>}
 	 */
 	async findArea(name) {
-		const insideFocus = this.focusArea && !/^(page|dialog|popover|message)/i.test(name);
+		const key = name.trim().toLowerCase();
+		const insideFocus = this.focusArea && !/^(page|dialog|popover|message)/i.test(name) && !POPUP_AREAS[key];
 		const within = insideFocus ? await this.#findArea(this.#body(), this.focusArea) : this.#body();
 		return this.#findArea(within, name);
 	}

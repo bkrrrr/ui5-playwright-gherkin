@@ -28,10 +28,12 @@ const REGION_ROLES = ["dialog", "alertdialog", "region", "group", "toolbar", "fo
 const areas = () => {
 	const dom = (selector) => selector.replaceAll(":visible", "");
 	const popups = Object.fromEntries(Object.entries(POPUP_AREAS)
-		.filter(([name]) => name === "dialog" || name === "popover").map(([name, s]) => [name, dom(s)]));
+		.filter(([name]) => name !== "message toast" && name !== "message popover")
+		.map(([name, s]) => [name, dom(s)]));
 	const order = ["table toolbar", "filter bar", "page footer", "page title", "page header", "tab bar", "toolbar", "form",
 		"navigation"];
-	return { ...popups, ...Object.fromEntries(order.map((name) => [name, dom(PAGE_AREAS[name])])) };
+	const extra = Object.keys(PAGE_AREAS).filter((name) => !order.includes(name) && name !== "table" && name !== "list");
+	return { ...popups, ...Object.fromEntries([...order, ...extra].map((name) => [name, dom(PAGE_AREAS[name])])) };
 };
 
 /** How a target is written in a step: its toString(). */
@@ -75,7 +77,7 @@ export async function describe(ui5, element, { input = false } = {}) {
 		]);
 		// In a dialog or popover: say so. A replayed step then waits for it to open, instead of
 		// looking at the page while it is still opening.
-		const popup = seen.areas.find((name) => name === "dialog" || name === "popover");
+		const popup = seen.areas.find((name) => Boolean(POPUP_AREAS[name]));
 		const locations = [
 			...(popup ? [new AtArea(popup)] : []),
 			new InScope(),

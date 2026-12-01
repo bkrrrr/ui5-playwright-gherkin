@@ -1,6 +1,7 @@
 // The recorder: steps from interactions (pure rules), and naming elements the way the steps
 // do, checked by replaying the name with the steps' own resolver.
 import { expect, test } from "@playwright/test";
+import { extend, PAGE_AREAS, POPUP_AREAS } from "../../src/api.js";
 import { Ui5Page } from "../../src/page/Ui5Page.js";
 import { Waiting } from "../../src/page/Waiting.js";
 import { describe, quote, Recorder, toSteps } from "../../src/record/index.js";
@@ -75,6 +76,24 @@ test.describe("naming elements", () => {
 			"<span id=decor aria-hidden=true style='display:inline-block;width:20px;height:20px'></span>"));
 		await expect(describe(ui5, page.locator("#decor"))).rejects.toThrow(/no step finds/);
 		expect(Date.now() - started).toBeLessThan(3_000);
+	});
+
+	test("uses extended areas and popupAreas when naming elements", async ({ page }) => {
+		try {
+			extend({ areas: { "Side Panel": ".mySidePanel" }, popupAreas: { "Quick Drawer": ".myDrawer" } });
+			await page.setContent(`
+				<div class="mySidePanel"><button>Save</button></div>
+				<div class="myDrawer"><button>Save</button></div>
+			`);
+			const ui5 = new Ui5Page(page);
+			expect((await describe(ui5, page.locator(".mySidePanel button"))).text)
+				.toBe('the button "Save" at the "side panel"');
+			expect((await describe(ui5, page.locator(".myDrawer button"))).text)
+				.toBe('the button "Save" at the "quick drawer"');
+		} finally {
+			delete PAGE_AREAS["side panel"];
+			delete POPUP_AREAS["quick drawer"];
+		}
 	});
 });
 

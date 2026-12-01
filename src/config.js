@@ -21,9 +21,13 @@ export const ui5Steps = path("./steps/playwright.js");
 export function defineUi5BddConfig({ steps = [], reuseContext = false, macros, ...config } = {}) {
 	if (reuseContext) {
 		process.env.UI5_REUSE_CONTEXT = "1"; // read by the fixtures in every worker
+	} else if (process.env.UI5_REUSE_CONTEXT === "1") {
+		delete process.env.UI5_REUSE_CONTEXT;
 	}
 	if (macros) {
 		process.env.UI5_MACROS = resolve(macros); // read by steps/macros.js in every worker
+	} else {
+		delete process.env.UI5_MACROS;
 	}
 	// the step files besides this package's, for tools that read the config (Abnamo loads extensions from it)
 	process.env.UI5_STEPS = JSON.stringify([steps].flat().map((s) => resolve(s)));

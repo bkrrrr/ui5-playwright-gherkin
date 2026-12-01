@@ -26,3 +26,17 @@ test("a line that is not a core step fails at load, naming file and line", () =>
 test("data tables are refused", () => {
 	expect(() => parseMacros("Feature: M\n\tScenario: I fill\n\t\tWhen I press \"A\"\n\t\t| a |\n", "m.feature")).toThrow(/m\.feature:4: data tables/);
 });
+
+test("a macro can compose an earlier macro", () => {
+	const registered = [];
+	const path = file([
+		"Feature: M",
+		"\tScenario: I fill \"<name>\"",
+		"\t\tWhen I write \"<name>\" into \"Name\"",
+		"\tScenario: I save \"<name>\"",
+		"\t\tWhen I fill \"<name>\"",
+		"\t\tAnd I press the button \"Save\""
+	].join("\n"));
+	defineMacros({ When: (expr, fn) => registered.push({ expr, fn }) }, path);
+	expect(registered.map((r) => r.expr)).toEqual(["I fill {string}", "I save {string}"]);
+});

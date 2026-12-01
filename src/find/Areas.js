@@ -15,8 +15,9 @@ export class Areas {
 	 */
 	static add(areas = {}, popups = {}) {
 		const merge = (into, name, selector) => {
-			const known = into[name]?.split(", ") ?? [];
-			into[name] = [...new Set([...known, ...selector.split(", ")])].join(", ");
+			const key = name.trim().toLowerCase();
+			const known = into[key]?.split(", ") ?? [];
+			into[key] = [...new Set([...known, ...selector.split(", ")])].join(", ");
 		};
 		Object.entries(areas).forEach(([name, selector]) => merge(PAGE_AREAS, name, selector));
 		Object.entries(popups).forEach(([name, selector]) => merge(POPUP_AREAS, name, selector));
