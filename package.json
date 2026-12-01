@@ -14,7 +14,8 @@
   "scripts": {
     "bddgen": "bddgen",
     "test": "bddgen && playwright test",
-    "test:smoke": "bddgen && playwright test --grep @smoke",
+    "test:smoke": "bddgen && playwright test --grep @smoke --max-failures=10",
+    "test:steps": "bddgen && playwright test --grep-invert @smoke",
     "serve": "node test/host/server.js",
     "features:samples": "node scripts/generate-sample-features.js",
     "lint": "eslint .",
