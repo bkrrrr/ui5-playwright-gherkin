@@ -111,7 +111,7 @@
     "node": ">=26"
   },
   "bin": {
-    "ui5-playwright-gherkin": "./bin/ui5-playwright-gherkin.js"
+    "ui5-playwright-gherkin": "bin/ui5-playwright-gherkin.js"
   },
   "dependencies": {
     "@cucumber/cucumber-expressions": "^20.2.0"
