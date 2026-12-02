@@ -93,6 +93,10 @@ export function whenSteps({ When }) {
 		await ui5.lookAt(null);
 	});
 
+	When("I open the toolbar overflow if present", async ({ ui5 }) => {
+		await ui5.openToolbarOverflowIfPresent();
+	});
+
 	/** Opens the Playwright inspector. */
 	When("I debug", async ({ page }) => {
 		await page.pause();

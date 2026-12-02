@@ -431,6 +431,7 @@
 		"When I remember the ID of {string} in the row {string} as {string}",
 		"When I look at the {string}",
 		"When I look at the whole page",
+		"When I open the toolbar overflow if present",
 		"When I debug",
 		"Then I should see the {word} {string}",
 		"Then I should see the {word} {string} at the {string}",

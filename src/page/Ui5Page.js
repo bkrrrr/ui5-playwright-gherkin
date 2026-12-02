@@ -352,6 +352,14 @@ export class Ui5Page {
 		await this.#done(element);
 	}
 
+	/** Opens a toolbar's "Additional Options" menu when the overflow trigger is visible. */
+	async openToolbarOverflowIfPresent() {
+		const overflow = this.locate('the button "Additional Options"');
+		if (await overflow.isVisible()) {
+			await this.press(await overflow.find({ strict: true }));
+		}
+	}
+
 	/** @param {Locator} element */
 	async hover(element) {
 		await element.hover();

@@ -104,6 +104,7 @@ After each action the page is waited for: not busy, popups opened, animations en
 | `ui5.select(box, value)` | opens a Select / ComboBox / value help and picks the option |
 | `ui5.type(text)` | types into the focused field, keeps the focus |
 | `ui5.pressKey(key)` | `"Enter"`, `"Escape"`, `"Control+A"` … |
+| `ui5.openToolbarOverflowIfPresent()` | opens the `"Additional Options"` menu when the toolbar overflow trigger is visible |
 | `ui5.open(site, parameters)` · `ui5.navigate(site)` · `ui5.goBack()` | sites from `ui5Sites` |
 | `ui5.lookAt(area)` | following finds look only there; `null` for the whole page |
 | `ui5.logInAs(role)` · `ui5.useDevice(name)` · `ui5.resize(size)` | |
