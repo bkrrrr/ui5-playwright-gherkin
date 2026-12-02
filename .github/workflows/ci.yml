@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   lint:
@@ -83,3 +83,38 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 14
+
+  publish:
+    needs: [lint, steps, samples]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Check for a package version bump
+        id: version
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          previous_version="$(git show "$BEFORE:package.json" | node -e 'let data = ""; process.stdin.on("data", chunk => data += chunk).on("end", () => console.log(JSON.parse(data).version));')"
+          current_version="$(node -p "JSON.parse(require('node:fs').readFileSync('package.json', 'utf8')).version")"
+          if [ "$previous_version" = "$current_version" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Package version unchanged ($current_version); skipping publish."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "Package version changed: $previous_version -> $current_version"
+          fi
+      - run: npm ci
+        if: steps.version.outputs.changed == 'true'
+      - run: npm publish --access public
+        if: steps.version.outputs.changed == 'true'
