@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -23,6 +26,7 @@ jobs:
       - run: npm run lint
       # every feature file must match a step definition (missing steps fail generation)
       - run: npx bddgen
+      - run: npm run types
 
   # Hand-written features: each step of the package on the demo kit samples
   steps:
@@ -35,7 +39,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6.1.0
         with:
           path: .ui5-cache
           key: ui5-cache-${{ hashFiles('test/samples.json') }}
@@ -64,7 +68,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - uses: actions/cache@v4
+      # SDK resources are fetched lazily; shard-specific keys retain each shard's downloaded assets.
+      - uses: actions/cache@v6.1.0
         with:
           path: .ui5-cache
           key: ui5-cache-${{ hashFiles('test/samples.json') }}-${{ matrix.shard }}

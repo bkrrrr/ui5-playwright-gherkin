@@ -117,6 +117,10 @@
 			"does": "ends I look at"
 		},
 		{
+			"step": "When I open the toolbar overflow if present",
+			"does": "opens the toolbar's Additional Options menu when available"
+		},
+		{
 			"step": "When I debug",
 			"does": "opens the Playwright inspector"
 		},

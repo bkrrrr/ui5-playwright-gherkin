@@ -33,6 +33,7 @@ export const FIXED = [
 	{ step: "When I go back", does: "the browser's back button (previous page, or previous app in the launchpad)" },
 	{ step: "When I look at the \"<area>\"", does: "following steps look only at that area" },
 	{ step: "When I look at the whole page", does: "ends I look at" },
+	{ step: "When I open the toolbar overflow if present", does: "opens the toolbar's Additional Options menu when available" },
 	{ step: "When I debug", does: "opens the Playwright inspector" },
 	{ step: "Then I should see <n> <kinds><location>", does: "counts; rows/items count what the table reports (title counter, growing trigger, aria-rowcount)" },
 	{ step: "Then I should see rows<location>", does: "data table: rows like these exist, cells by column header; $row pins a line to that row (1-based), $highlight; also \"the rows\"" },

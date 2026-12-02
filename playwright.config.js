@@ -26,14 +26,14 @@ export default defineConfig({
 	use: {
 		baseURL: `http://localhost:${PORT}/`,
 
-		viewport: {
-			width: 1920,
-			height: 1080,
-		},
-		screen: {
-			width: 1920,
-			height: 1080,
-		},
+		//viewport: {
+		//	width: 1920,
+		//	height: 1080,
+		//},
+		//screen: {
+		//	width: 1920,
+		//	height: 1080,
+		//},
 		// Every sap.m demo kit sample is a site: Given I open the site "Button"
 		// steps match visible texts: fix the language of UI5 and of the browser
 		ui5Language: "EN",
