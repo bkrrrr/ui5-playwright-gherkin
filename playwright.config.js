@@ -25,13 +25,23 @@ export default defineConfig({
 		: [["./src/reporters/short-failures.js"], ["html", { open: "never" }]],
 	use: {
 		baseURL: `http://localhost:${PORT}/`,
-		 viewport: { width: 1920, height: 1080 },
+
+		viewport: {
+			width: 1920,
+			height: 1080,
+		},
+		screen: {
+			width: 1920,
+			height: 1080,
+		},
 		// Every sap.m demo kit sample is a site: Given I open the site "Button"
 		// steps match visible texts: fix the language of UI5 and of the browser
 		ui5Language: "EN",
 		locale: "en-US",
-		ui5Sites: { "Sample": "sample.html?id={0}", "Products": "fixtures/products.html", "Products with a sub-page": "fixtures/products-nav.html",
-			"Prices": "fixtures/prices.html", "Who am I": "fixtures/whoami.html", "*": "sample.html?id={name}" },
+		ui5Sites: {
+			"Sample": "sample.html?id={0}", "Products": "fixtures/products.html", "Products with a sub-page": "fixtures/products-nav.html",
+			"Prices": "fixtures/prices.html", "Who am I": "fixtures/whoami.html", "*": "sample.html?id={name}"
+		},
 		ui5Users: { tester: { username: "tester", password: "secret" } },
 		trace: "retain-on-failure",
 		screenshot: "only-on-failure",
