@@ -3,7 +3,8 @@
 import { expect, test } from "@playwright/test";
 import { Kind } from "../../src/find/Kind.js";
 import { Finder } from "../../src/find/Finder.js";
-import { AnyWithText } from "../../src/vocabulary/target.js";
+import { KIND_ROLES, TEXT_KINDS } from "../../src/vocabulary/kind.js";
+import { AnyWithText, KindWithText } from "../../src/vocabulary/target.js";
 import { Waiting } from "../../src/page/Waiting.js";
 import { Table } from "../../src/table/Table.js";
 
@@ -23,6 +24,45 @@ test("a missing target lists what is visible, closest first", async ({ page }) =
 	await open(page, "Button");
 	const error = await Kind.of("button").find(page.locator("body"), "Acept", { timeout: 500 }).catch((e) => e);
 	expect(error.message).toMatch(/button "Acept" not found .*Visible button\/menuitems: "Accept"/);
+});
+
+test("typed targets do not match text outside their kind", async ({ page }) => {
+	await page.setContent('<span>Target text</span><div role="alert">Target text</div>');
+	const root = page.locator("body");
+
+	for (const kind of Object.keys(KIND_ROLES).filter((name) => !TEXT_KINDS.includes(name))) {
+		const target = new KindWithText(Kind.of(kind), "Target text");
+		expect(await target.isVisibleIn(root), `the ${kind} target`).toBe(false);
+	}
+});
+
+test("a row target ignores a toast but finds a row without an exposed row role", async ({ page }) => {
+	await page.setContent('<table><tbody><tr role="presentation"><td>Keyboard</td></tr></tbody></table>' +
+		'<div role="alert">Product "Monitor" deleted</div>');
+	const root = page.locator("body");
+	const missing = new KindWithText(Kind.of("row"), "Monitor");
+	expect(await missing.isVisibleIn(root)).toBe(false);
+	await expect(missing.find(root, { timeout: 100 })).rejects.toThrow(/row "Monitor" not found/);
+
+	const present = new KindWithText(Kind.of("row"), "Keyboard");
+	expect(await present.isVisibleIn(root)).toBe(true);
+	await expect(await present.find(root, { timeout: 100 })).toHaveAttribute("role", "presentation");
+});
+
+test("kind targets still find visible text inside their role", async ({ page }) => {
+	await page.setContent('<span>Open details</span><a href="/details" aria-label="Different name">Open details</a>');
+	const root = page.locator("body");
+	const link = new KindWithText(Kind.of("link"), "Open details");
+
+	expect(await link.isVisibleIn(root)).toBe(true);
+	await expect(await link.find(root)).toHaveAttribute("aria-label", "Different name");
+	await page.locator("a").evaluate((element) => element.remove());
+	expect(await link.isVisibleIn(root)).toBe(false);
+});
+
+test("text targets still match text outside controls", async ({ page }) => {
+	await page.setContent("<span>Saved</span>");
+	expect(await new KindWithText(Kind.of("text"), "Saved").isVisibleIn(page.locator("body"))).toBe(true);
 });
 
 test("aria-hidden helpers of a control do not make it ambiguous", async ({ page }) => {

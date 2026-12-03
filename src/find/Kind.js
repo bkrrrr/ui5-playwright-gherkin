@@ -83,9 +83,9 @@ export class Kind {
 		// UI5 sometimes does not expose the visible text as accessible name (a tooltip wins):
 		// fall back to the element of that role that contains the text
 		const containingText = this.roles.map((role) => root.getByRole(role).filter({ hasText: text }));
-		// any element with that text, last; not for buttons (a label "Save" is not the button)
-		const anyWithText = this.normalized === "button" ? [] : withText;
-		return [...namedExactly, ...Finder.asPartialMatch([...namedInPart, ...containingText]), ...anyWithText];
+		// Rows without an exposed ARIA role still count, but text for other kinds must belong to that role.
+		const rowText = this.isRow ? [Table.rows(root).filter({ hasText: text })] : [];
+		return [...namedExactly, ...Finder.asPartialMatch([...namedInPart, ...containingText]), ...rowText];
 	}
 
 	/**
