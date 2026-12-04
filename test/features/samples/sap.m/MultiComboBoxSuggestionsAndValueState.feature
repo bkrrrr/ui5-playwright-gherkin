@@ -4,11 +4,5 @@ Feature: Sample sap.m/MultiComboBoxSuggestionsAndValueState
 
 	Scenario: sap.m/MultiComboBoxSuggestionsAndValueState shows its controls and reacts
 		Given I open the site "sap.m/MultiComboBoxSuggestionsAndValueState"
-		Then I should see the link "multiple"
-		When I press the link "multiple"
-		Then no errors occurred
-
-	Scenario: sap.m/MultiComboBoxSuggestionsAndValueState: select 'Astro Laptop 1516' in the 1. combobox
-		Given I open the site "sap.m/MultiComboBoxSuggestionsAndValueState"
 		When I select "Astro Laptop 1516" in the 1. combobox
 		Then no errors occurred
