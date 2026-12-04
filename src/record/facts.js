@@ -25,7 +25,9 @@ export function facts(node, { roles, areas, regionRoles, mark }) {
 		if (el.tagName === "INPUT") return INPUT_TYPES[el.type] ?? (el.type === "hidden" ? "" : "textbox");
 		return IMPLICIT[el.tagName] ?? "";
 	};
-	const clean = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
+	// soft hyphens and zero-width spaces: where the app may break a word (a launchpad tile's title), not
+	// part of its name: "Man\u00ADage Travels" is "Manage Travels"
+	const clean = (s) => String(s ?? "").replace(/[\u00AD\u200B]/g, "").replace(/\s+/g, " ").trim();
 	const textOf = (el) => clean(el?.innerText ?? el?.textContent);
 	const byIds = (ids) => clean(String(ids ?? "").split(/\s+/).map((id) => doc.getElementById(id)).filter(Boolean)
 		.map(textOf).join(" "));

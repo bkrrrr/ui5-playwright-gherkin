@@ -159,7 +159,7 @@ export class Recorder {
 		const seen = await this.#name(target);
 		const { role, option } = await target.evaluate((el) => ({
 			role: el.closest("[role]")?.getAttribute("role") ?? "",
-			option: el.closest("[role=option]")?.innerText.replace(/\s+/g, " ").trim()
+			option: el.closest("[role=option]")?.innerText.replace(/[\u00AD\u200B]/g, "").replace(/\s+/g, " ").trim()
 		}));
 		if (seen || option) {
 			const pressedRole = option ? "option" : (seen?.facts.role ?? role);

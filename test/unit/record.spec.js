@@ -95,6 +95,12 @@ test.describe("naming elements", () => {
 			delete POPUP_AREAS["quick drawer"];
 		}
 	});
+
+	test("a name with soft hyphens (a launchpad tile's title) is named without them", async ({ page }) => {
+		await page.setContent(`<a href="#travel-process" role="link"><span>Man&shy;age Trav&shy;els</span></a>`);
+		const named = await describe(new Ui5Page(page), page.locator("a"));
+		expect(named.text).toBe('the link "Manage Travels"');
+	});
 });
 
 // A dialog that opens after the press is done (a backend call, a fragment loaded on first use):
