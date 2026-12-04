@@ -42,7 +42,6 @@
     "eslint": "10.16.0",
     "globals": "17.14.0",
     "playwright-bdd": "9.2.1",
-    "sandbox-playwright-gherkin": "0.1.1",
     "typescript": "^7.0.2"
   },
   "exports": {
@@ -86,10 +85,7 @@
     "./steps.json": "./steps.json"
   },
   "imports": {
-    "#expect": {
-      "browser": "./src/expect/browser.js",
-      "default": "./src/expect/playwright.js"
-    }
+    "#expect": "./src/expect/playwright.js"
   },
   "files": [
     "bin",
@@ -101,13 +97,9 @@
   ],
   "peerDependencies": {
     "@playwright/test": ">=1.50",
-    "playwright-bdd": ">=8",
-    "sandbox-playwright-gherkin": ">=0.1.1"
+    "playwright-bdd": ">=8"
   },
   "peerDependenciesMeta": {
-    "sandbox-playwright-gherkin": {
-      "optional": true
-    },
     "@playwright/test": {
       "optional": true
     },

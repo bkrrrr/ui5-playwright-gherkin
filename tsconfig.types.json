@@ -5,8 +5,6 @@
 		"types": ["node"],
 		"noEmit": false,
 		"declaration": true,
-		// plain-JS packages (sandbox-playwright-gherkin) are not checked or typed from here: `any`
-		"maxNodeModuleJsDepth": 0,
 		"emitDeclarationOnly": true,
 		"rootDir": "./src",
 		"declarationDir": "types"
