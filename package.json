@@ -1,6 +1,6 @@
 {
   "name": "ui5-playwright-gherkin",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Gherkin (Cucumber) steps for testing SAPUI5/OpenUI5 apps with Playwright, driving the UI through the DOM only",
   "homepage": "https://bkrrrr.github.io/ui5-playwright-gherkin/",
   "repository": {
