@@ -12,7 +12,7 @@ const INPUT_STATE = new RegExp(`^(${INPUT_STATES.join("|").replace(/ /g, " ?")})
 /** "rows" -> "row", "boxes" -> "box": the kind of a count. */
 const singular = (words) => words.replace(/(xes|ches|shes|sses)$/, (m) => m.slice(0, -2)).replace(/s$/, "");
 
-/** Registers the Then steps with a Then from playwright-bdd, sandbox-playwright-gherkin or any Cucumber. */
+/** Registers the Then steps with a Then from playwright-bdd or any Cucumber. */
 export function thenSteps({ Then }) {
 	/**
 	 * @example Then I should see the button "Save" at the "page footer"

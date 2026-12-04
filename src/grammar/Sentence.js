@@ -20,7 +20,7 @@ const countParameters = (expression) => (expression.match(/\{(string|int|word|fl
 /** @typedef {{ expression: string, fromArgs: (values: any[]) => any }} SentencePart */
 
 /**
- * @param {Function} Keyword        Given, When or Then (of playwright-bdd, sandbox-playwright-gherkin or any Cucumber)
+ * @param {Function} Keyword        Given, When or Then (of playwright-bdd or any Cucumber)
  * @param {string} sentence         with "<target>" (a target and a location) or "<location>" (a location only),
  *   plus Cucumber parameters of its own: "I write {string} into <target>"
  * @param {(fixtures: Fixtures, target: TargetReference, ...values: any[]) => Promise<void>} fn

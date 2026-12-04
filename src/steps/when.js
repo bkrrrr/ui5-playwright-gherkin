@@ -19,7 +19,7 @@ async function valueToRemember(ui5, target, name) {
 	return value;
 }
 
-/** Registers the When steps with a When from playwright-bdd, sandbox-playwright-gherkin or any Cucumber. */
+/** Registers the When steps with a When from playwright-bdd or any Cucumber. */
 export function whenSteps({ When }) {
 	/**
 	 * @example When I press the button "Save"

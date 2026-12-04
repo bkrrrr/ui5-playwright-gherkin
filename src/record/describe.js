@@ -52,7 +52,7 @@ export function locationText(location) {
  * Describes an element as a target and location of the steps.
  *
  * @param {import("../page/Ui5Page.js").Ui5Page} ui5
- * @param {{ evaluate: Function }} element  a Playwright Locator or ElementHandle (or the sandbox's)
+ * @param {{ evaluate: Function }} element  a Playwright Locator or ElementHandle (or one with its API)
  * @param {object} [options]
  * @param {boolean} [options.input]  name an input the way `I write ... into` does: by its label
  * @returns {Promise<{ text: string, target: object, location: object, byPosition: boolean, facts: DescribedFacts }>}

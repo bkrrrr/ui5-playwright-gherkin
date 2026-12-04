@@ -11,7 +11,7 @@ const TABLE_BOX = ".sapMList, .sapMListBase, .sapUiTable, .sapUiTableCnt, [role=
 
 /**
  * @param {import("../page/Ui5Page.js").Ui5Page} ui5
- * @param {{ evaluate: Function }} element  a Playwright Locator or ElementHandle (or the sandbox's)
+ * @param {{ evaluate: Function }} element  a Playwright Locator or ElementHandle (or one with its API)
  * @returns {Promise<string | null>} the step, or null when the element is not in or at a table
  */
 export async function countCheck(ui5, element) {

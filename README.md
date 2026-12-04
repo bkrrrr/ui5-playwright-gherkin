@@ -3,10 +3,6 @@
 Gherkin (Cucumber) steps for testing SAPUI5 / OpenUI5 apps with [Playwright](https://playwright.dev),
 built on [playwright-bdd](https://github.com/vitalets/playwright-bdd).
 
-**[Live demo](https://bkrrrr.github.io/ui5-playwright-gherkin-sandbox/)**: write, build or record steps in your
-browser and watch them test an OpenUI5 app, no installation
-([ui5-playwright-gherkin-sandbox](https://github.com/bkrrrr/ui5-playwright-gherkin-sandbox)).
-
 ```gherkin
 Feature: Orders
 
@@ -152,34 +148,22 @@ extend({
 });
 ```
 
-## In the browser: sandbox-playwright-gherkin
+## In the browser
 
-For a ready-made UI (editor, step builder, recorder, results) use
-[ui5-playwright-gherkin-sandbox](https://github.com/bkrrrr/ui5-playwright-gherkin-sandbox), which wires all of
-this up. To wire it yourself:
-
-The same steps run in [sandbox-playwright-gherkin](https://github.com/bkrrrr/sandbox-playwright-gherkin), against an app in an
-iframe, with no Node and no browser driver. Register them with `defineSteps`, and give each scenario a
-world with a `Ui5Page` on sandbox-playwright-gherkin's page, as the `ui5` fixture does in Playwright:
+The steps and classes have browser-safe entry points (no `@playwright/test`, no Node), so the same
+steps can run in the browser on any Cucumber and any page object with Playwright's `Page`/`Locator`
+API. Register them with `defineSteps`, and give each scenario a world with a `Ui5Page` on that page,
+as the `ui5` fixture does in Playwright:
 
 ```js
-import { createRegistry, runFeatures } from "sandbox-playwright-gherkin";
-import { createPage } from "sandbox-playwright-gherkin/dom";
 import { defineSteps } from "ui5-playwright-gherkin/steps/index";
 import { Ui5Page } from "ui5-playwright-gherkin/page";
 
-const registry = createRegistry();
-defineSteps(registry);
-const summary = await runFeatures([{ uri: "orders.feature", source }], {
-	registry,
-	createWorld: ({ signal }) => {
-		const page = createPage({ frame: iframe, signal });
-		return { page, ui5: new Ui5Page(page, { sites: { Orders: "index.html#/orders" } }) };
-	}
-}).result;
+defineSteps({ Given, When, Then });                 // your Cucumber's
+const world = { page, ui5: new Ui5Page(page, { sites: { Orders: "index.html#/orders" } }) };
 ```
 
-The steps and classes import `expect` as `#expect` (package.json `imports`), which is Playwright's. A browser bundle must map `#expect` to its own `expect` (an alias in the bundler). `defineSteps({ Given, When, Then })` registers the steps with any Cucumber.
+The steps and classes import `expect` as `#expect` (package.json `imports`), which is Playwright's. A browser bundle must map `#expect` to its own `expect` (an alias in the bundler).
 
 ## Recording
 

@@ -168,7 +168,7 @@ export class Ui5Page {
 			throw new Error(`no test user for "${role}": ${known.length ? `the roles are ${known.join(", ")}` : "set ui5Users in the config"}`);
 		}
 		const origin = new URL(this.baseURL ?? Object.values(this.sites.patterns).find((u) => /^https?:/.test(u)) ?? this.page.url()).origin;
-		const authorization = `Basic ${btoa(`${user.username}:${user.password ?? ""}`)}`; // btoa: also in the browser sandbox
+		const authorization = `Basic ${btoa(`${user.username}:${user.password ?? ""}`)}`; // btoa: also in the browser
 		if (this.login) {
 			await this.page.unroute(this.login.match, this.login.handler);
 		}

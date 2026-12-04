@@ -1,15 +1,14 @@
 # ui5-playwright-gherkin
 
 Gherkin (Cucumber) steps for testing SAPUI5/OpenUI5 apps with Playwright (playwright-bdd), driving the
-UI through the DOM only. npm: `ui5-playwright-gherkin` (0.1.0 published; 0.3.0 prepared, not yet
-published; 0.2.0 was never published). GitHub: https://github.com/bkrrrr/ui5-playwright-gherkin (`main`; CI on push).
+UI through the DOM only. npm: `ui5-playwright-gherkin` (0.3.2 published from CI on
+a version bump on `main`; 0.2.0 was never published). GitHub: https://github.com/bkrrrr/ui5-playwright-gherkin (`main`; CI on push).
 License: PolyForm Noncommercial 1.0.0.
 
-The same step code runs in Playwright (Node) and on sandbox-playwright-gherkin's driver (browser), where the
-bundle aliases `#expect`:
-`#expect` in package.json `imports` is Playwright's expect. This package does not import sandbox-playwright-gherkin
-at all: a browser bundle maps `#expect` to its own expect (an alias in the bundler), and the package that puts
-things together owns that wiring.
+The same step code runs in Playwright (Node) and on any browser driver with Playwright's API.
+`#expect` in package.json `imports` is Playwright's expect; a browser bundle maps `#expect` to its own
+expect (an alias in the bundler), and the package that puts things together owns that wiring. This package
+never refers to a particular browser driver or sandbox: not in code, dependencies or docs.
 
 Browser-safe entry points (no `@playwright/test`): `/api` (everything for own steps), `/steps/index` (`defineSteps`), `/page`
 (`Ui5Page`), `/record` (`describe`, `toSteps`, `countCheck`, `facts`), `/steps.json`. The

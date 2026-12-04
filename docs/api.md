@@ -29,7 +29,7 @@ Then("the travel is approved", async ({ ui5 }) => {
 });
 ```
 
-In the browser (sandbox-playwright-gherkin), import from `ui5-playwright-gherkin/api`: it has
+In the browser, import from `ui5-playwright-gherkin/api`: it has
 everything below without Playwright's test runner.
 
 ## How it fits together

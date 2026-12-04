@@ -1,6 +1,6 @@
 // The API for writing steps: what this package's own steps are made of, and what yours can use when no
 // step says what you need. Browser-safe (no @playwright/test, no Node): the same steps run in Playwright
-// and in sandbox-playwright-gherkin's browser driver. How to use it: docs/api.md.
+// and in a browser driver with Playwright's API. How to use it: docs/api.md.
 //
 //   ui5 (Ui5Page)       the fixture: locate/find what a user means, press/write/select, check state
 //   defineSentence      one sentence with <target> or <location> -> a step for every target and location
