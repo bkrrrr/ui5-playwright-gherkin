@@ -80,6 +80,7 @@ const ui5 = new Ui5Page(page, {
 	sites: use.ui5Sites,
 	deviceSizes: use.ui5DeviceSizes,
 	language: use.ui5Language,
+	animationMode: use.ui5AnimationMode,
 	users: use.ui5Users,
 	baseURL: use.baseURL
 });

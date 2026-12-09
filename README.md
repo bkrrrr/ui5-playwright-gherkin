@@ -55,6 +55,8 @@ export default defineConfig({
 		// steps match visible texts: fix the app's language (adds sap-language) and the browser's
 		ui5Language: "EN",
 		locale: "en-US",
+		// recommended: UI5 without animations (adds sap-ui-animation-mode=none), see "Fast steps"
+		ui5AnimationMode: "none",
 		// names for `Given I open the site "..."`; {0}, {1} are the step's parameters
 		ui5Sites: {
 			"Orders": "index.html#/orders",
@@ -66,6 +68,20 @@ export default defineConfig({
 ```
 
 Run with `npx bddgen && npx playwright test`.
+
+**Fast steps.** After every action a step waits until UI5 is done: not busy, popups opened, animations
+ended. With UI5's animations on, that is a fade for every dialog, popover and Select list (on a phone a
+Select's list is a dialog of its own). Run tests without them:
+
+- `ui5AnimationMode: "none"` adds `sap-ui-animation-mode=none` to every site a step opens (a URL that
+  already says it keeps its own). UI5 then shows and closes popups at once; what a user can do is the same.
+- In an app or launchpad you start yourself: `?sap-ui-animation-mode=none`, or
+  `data-sap-ui-animation-mode="none"` on the bootstrap script.
+- A MessageToast's fade is never waited for: it stands in nobody's way.
+
+`ui5StepTimeLimit: 1500` (ms) makes a slower step fail with its time; page loads (a site opened, a
+reload) are not counted. This repository's tests use it, so a step that waits for nothing (a timeout run
+into, a fade waited for) shows up as a failure rather than as slow tests.
 
 `defineUi5BddConfig({ reuseContext: true })` lets the tests of a worker share one browser context: each
 test still opens its own page with a full page load, but the browser keeps UI5's files in its cache.
@@ -346,6 +362,9 @@ come from [the OpenUI5 repository](https://github.com/UI5/openui5), listed in `t
   `sample.html?id=sap.f/DynamicPageFreeStyle`. Its small server proxies `resources/` and `test-resources/`
   to the OpenUI5 SDK and caches them in `.ui5-cache/`.
 - `test/features/steps/` hand-written features using every step.
+- Every step runs under a time limit of 1.5 s (`ui5StepTimeLimit`, page loads not counted), without
+  UI5's animations. `test/features/steps/timing.feature` (tag `@animated`) holds what once made steps
+  wait seconds for nothing; the project `animated` runs it again with UI5's animations on.
 - `test/features/samples/<library>/` one generated feature per sample (tag `@smoke`), made from what the
   sample shows: titles, buttons per page area, links, tabs, inputs, rows, disabled and read-only controls,
   then up to three interactions with their outcome: a check box flipped, a tab or row selected, a written

@@ -21,7 +21,8 @@
     "lint": "eslint .",
     "catalog": "node scripts/write-catalog.js",
     "types": "tsc -p tsconfig.types.json",
-    "prepublishOnly": "npm run types"
+    "prepublishOnly": "npm run types",
+    "step-times": "node scripts/step-times.js"
   },
   "keywords": [
     "ui5",

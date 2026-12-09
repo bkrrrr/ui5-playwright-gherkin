@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <title>Products - test fixture</title>
 <!-- What the demo kit samples do not cover: a table whose rows have highlights and checkboxes
-     (helper columns before the data), a Select inside a dialog, and a dialog that opens late. -->
+     (helper columns before the data), a Select inside a dialog, a dialog that opens late, and a
+     MessageToast after saving. -->
 <script id="sap-ui-bootstrap" src="../resources/sap-ui-core.js"
 	data-sap-ui-theme="sap_horizon"
 	data-sap-ui-libs="sap.m"
@@ -13,7 +14,7 @@
 	data-sap-ui-on-init="start"></script>
 <script>
 function start() {
-	sap.ui.require(["sap/ui/core/mvc/XMLView", "sap/ui/model/json/JSONModel", "sap/ui/core/Fragment"], (XMLView, JSONModel, Fragment) => {
+	sap.ui.require(["sap/ui/core/mvc/XMLView", "sap/ui/model/json/JSONModel", "sap/ui/core/Fragment", "sap/m/MessageToast"], (XMLView, JSONModel, Fragment, MessageToast) => {
 		const model = new JSONModel({
 			products: [
 				{ name: "Notebook", category: "Laptops", status: "In stock", state: "Success" },
@@ -50,6 +51,8 @@ function start() {
 					const { name, category } = model.getProperty("/draft");
 					model.setProperty("/products", [...model.getProperty("/products"), { name, category, status: "New", state: "Information" }]);
 					this.byId("add").close();
+					// a long fade: a step that waited for it would take 2 s (untilSettled's limit), over the step time limit
+					MessageToast.show("Product saved", { duration: 3000, animationDuration: 3000 });
 				}
 			}))()
 		}).then((view) => {

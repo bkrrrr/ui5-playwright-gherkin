@@ -8,7 +8,8 @@ import { withSharedContext } from "./sharedContext.js";
  * The options and fixtures of the `ui5` test, as the Ui5Page reads them.
  * @type {import("@playwright/test").Fixtures<{
  *   ui5Sites: Record<string, string>, ui5DeviceSizes: Record<string, { width: number, height: number }>,
- *   ui5Language: string | undefined, ui5Remembered: Map<string, string>,
+ *   ui5Language: string | undefined, ui5AnimationMode: string | undefined, ui5StepTimeLimit: number | undefined,
+ *   ui5Remembered: Map<string, string>,
  *   ui5Users: Record<string, { username: string, password: string }>, ui5: Ui5Page },
  *   {}, import("@playwright/test").PlaywrightTestArgs & import("@playwright/test").PlaywrightTestOptions>}
  */
@@ -26,6 +27,16 @@ const ui5Fixtures = {
 	}, { option: true }],
 	/** Language of the app, e.g. "EN": steps match visible texts. Set `use: { locale }` too. */
 	ui5Language: [undefined, { option: true }],
+	/**
+	 * UI5's animation mode for every site, as sap-ui-animation-mode: "none" is recommended for tests
+	 * (dialogs, popovers and toasts appear and go at once, no step waits for a fade).
+	 */
+	ui5AnimationMode: [undefined, { option: true }],
+	/**
+	 * ms a step may take; a slower step fails. Page loads (a site opened, a reload) are not counted.
+	 * Off by default; this package's own tests use it, so a step that waits for nothing shows up.
+	 */
+	ui5StepTimeLimit: [undefined, { option: true }],
 	/** Roles and their test users for `Given I am logged in as "<role>"`: { employee: { username, password } } */
 	ui5Users: [{}, { option: true }],
 	/** Values remembered in a scenario; shared by the scenarios of a @journey (reuseContext). */
@@ -36,10 +47,12 @@ const ui5Fixtures = {
 		}
 		await use(new Map());
 	},
-	ui5: async ({ page, ui5Sites, ui5DeviceSizes, ui5Language, ui5Remembered, ui5Users, baseURL }, use) => {
+	ui5: async ({
+		page, ui5Sites, ui5DeviceSizes, ui5Language, ui5AnimationMode, ui5Remembered, ui5Users, baseURL
+	}, use) => {
 		await use(new Ui5Page(page, {
-			sites: ui5Sites, deviceSizes: ui5DeviceSizes, language: ui5Language, remembered: ui5Remembered,
-			users: ui5Users, baseURL
+			sites: ui5Sites, deviceSizes: ui5DeviceSizes, language: ui5Language, animationMode: ui5AnimationMode,
+			remembered: ui5Remembered, users: ui5Users, baseURL
 		}));
 	}
 };

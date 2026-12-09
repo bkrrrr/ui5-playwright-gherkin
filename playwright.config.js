@@ -38,6 +38,12 @@ export default defineConfig({
 		// steps match visible texts: fix the language of UI5 and of the browser
 		ui5Language: "EN",
 		locale: "en-US",
+		// as recommended (README): no fading dialogs and toasts to wait for
+		ui5AnimationMode: "none",
+		// strict: a step that takes longer fails (page loads not counted), so a wait for nothing shows up.
+		// Steps take 100-600 ms; slow CI machines need the rest. A timeout run into (5 s) or a fade waited
+		// for (up to 2 s) is over it.
+		ui5StepTimeLimit: 1500,
 		ui5Sites: {
 			"Sample": "sample.html?id={0}", "Products": "fixtures/products.html", "Products with a sub-page": "fixtures/products-nav.html",
 			"Prices": "fixtures/prices.html", "Who am I": "fixtures/whoami.html", "*": "sample.html?id={name}"
@@ -50,6 +56,8 @@ export default defineConfig({
 	projects: [
 		// the Gherkin features (generated into testDir by bddgen)
 		{ name: "features", testDir },
+		// the @animated scenarios with UI5's animations on: steps must not wait for a fade either
+		{ name: "animated", testDir, grep: /@animated/, use: { ui5AnimationMode: "full" } },
 		// tests of the helpers that Gherkin cannot express (failures, messages)
 		{ name: "unit", testDir: "test/unit" }
 	],

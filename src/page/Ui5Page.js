@@ -3,7 +3,6 @@
 // in cucumber-js. Every step of this package is made of these methods; your own steps use them too
 // (see docs/api.md).
 
-import { expect } from "#expect";
 import { CucumberExpression, ParameterTypeRegistry } from "@cucumber/cucumber-expressions";
 import { Areas } from "../find/Areas.js";
 import { Field } from "../find/Field.js";
@@ -46,15 +45,25 @@ export class Ui5Page {
 	 * @param {Record<string, string>} [options.sites]        see Sites
 	 * @param {Record<string, {width: number, height: number}>} [options.deviceSizes]  for "phone", "tablet" ...
 	 * @param {string} [options.language]                      sap-language for every site
+	 * @param {string} [options.animationMode]                 sap-ui-animation-mode for every site ("none")
 	 * @param {Map<string, string>} [options.remembered]       values of `I remember`, shared in a journey
 	 * @param {Record<string, {username: string, password: string}>} [options.users]  roles and their test users
  * @param {string} [options.baseURL]                       what relative site URLs are relative to
 	 */
-	constructor(page, { sites = {}, deviceSizes = {}, language, remembered = new Map(), baseURL, users = {} } = {}) {
+	constructor(page, {
+		sites = {}, deviceSizes = {}, language, animationMode, remembered = new Map(), baseURL, users = {}
+	} = {}) {
 		/** Test users by role, for `I am logged in as`. */
 		this.users = users;
 		this.page = page;
-		this.sites = new Sites(sites, language);
+		this.sites = new Sites(sites, language, animationMode);
+		/** ms spent loading pages (a site opened, a reload): the step time limit does not count them. */
+		this.loading = 0;
+		/**
+		 * How many checks or actions the current step is: a macro's lines, a data table's rows. The step
+		 * time limit allows its time once per part. Reset to 1 before every step.
+		 */
+		this.stepParts = 1;
 		this.deviceSizes = deviceSizes;
 		this.waiting = new Waiting(page);
 		/** The area steps look at after `I look at the "<area>"`. */
@@ -96,9 +105,11 @@ export class Ui5Page {
 			await this.waiting.untilSettled();
 			return;
 		}
-		await this.page.goto(target.href);
-		await this.waiting.untilUrlSteady();
-		await this.waiting.untilReady();
+		await this.#load(async () => {
+			await this.page.goto(target.href);
+			await this.waiting.untilUrlSteady();
+			await this.waiting.untilReady();
+		});
 	}
 
 	// --- remembered values -------------------------------------------------------------
@@ -135,13 +146,15 @@ export class Ui5Page {
 		this.focusArea = null;
 		this.last = null;
 		const before = this.page.url();
-		await this.page.goto(this.sites.url(name, parameters));
-		// The same page with another #hash only changes the hash: the app shown before stays until
-		// the launchpad gets to it. Opening a site starts fresh, as a new browser tab would.
-		if (before.startsWith("http") && before.split("#")[0] === this.page.url().split("#")[0]) {
-			await this.page.reload();
-		}
-		await this.waiting.untilReady();
+		await this.#load(async () => {
+			await this.page.goto(this.sites.url(name, parameters));
+			// The same page with another #hash only changes the hash: the app shown before stays until
+			// the launchpad gets to it. Opening a site starts fresh, as a new browser tab would.
+			if (before.startsWith("http") && before.split("#")[0] === this.page.url().split("#")[0]) {
+				await this.page.reload();
+			}
+			await this.waiting.untilReady();
+		});
 	}
 
 	/**
@@ -434,7 +447,8 @@ export class Ui5Page {
 		await userClick(option);
 		const multiSelect = await box.evaluate((el) => !!el.closest(".sapMMultiComboBox"));
 		if (!multiSelect && listId) {
-			await expect(this.page.locator(`[id="${listId}"]`)).toBeHidden(); // single selection closes the list
+			// single selection closes the list; waitFor checks every frame, expect only every 100-500 ms
+			await this.page.locator(`[id="${listId}"]`).waitFor({ state: "hidden" });
 		}
 		await this.#done(box);
 	}
@@ -455,8 +469,10 @@ export class Ui5Page {
 		}
 		await this.page.setViewportSize(size);
 		if (this.page.url().startsWith("http")) {
-			await this.page.reload();
-			await this.waiting.untilReady();
+			await this.#load(async () => {
+				await this.page.reload();
+				await this.waiting.untilReady();
+			});
 		}
 	}
 
@@ -467,6 +483,21 @@ export class Ui5Page {
 	}
 
 	// --- helpers --------------------------------------------------------------------------
+
+	/** ms of the app's own time so far: page loads and UI5 showing itself busy (not the steps' doing). */
+	get appTime() {
+		return this.loading + this.waiting.busy;
+	}
+
+	/** A page load (open, reload): its time goes to `loading`, which the step time limit leaves out. */
+	async #load(fn) {
+		const start = Date.now();
+		try {
+			await fn();
+		} finally {
+			this.loading += Date.now() - start;
+		}
+	}
 
 	async #done(element) {
 		this.last = element;

@@ -70,6 +70,7 @@ export function thenSteps({ Then }) {
 	 */
 	defineSentence(Then, "I should see (the )rows<location>", async ({ ui5 }, where, dataTable) => {
 		const table = await ui5.table(await where.root());
+		ui5.stepParts = dataTable.hashes().length; // one check per row
 		for (const expected of dataTable.hashes()) {
 			if (expected.$row) {
 				await table.expectRow(Number(expected.$row), expected);
@@ -90,6 +91,7 @@ export function thenSteps({ Then }) {
 	 */
 	defineSentence(Then, "I should see the columns<location>", async ({ ui5, page }, where, dataTable) => {
 		const original = page.viewportSize();
+		ui5.stepParts = dataTable.raw().length; // one check per line, each in its window size
 		try {
 			for (const line of dataTable.raw()) {
 				const size = ui5.deviceSize(line[0]);

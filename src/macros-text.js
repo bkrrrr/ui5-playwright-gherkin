@@ -70,6 +70,7 @@ export function defineMacroText({ When }, text, file = "macros.feature") {
 		}
 		const expression = macro.sentence.replace(/"<[\w -]+>"/g, "{string}");
 		const run = async ({ ui5, page }, ...values) => {
+			ui5.stepParts = macro.steps.length; // the step time limit counts each line
 			for (const step of macro.steps) {
 				const text = step.text.replace(/<([\w -]+)>/g, (all, name) => {
 					const at = macro.params.indexOf(name);
