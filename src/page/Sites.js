@@ -7,11 +7,13 @@ export class Sites {
 	 * @param {string} [language]  added as sap-language, so the texts steps match are known
 	 * @param {string} [animationMode]  added as sap-ui-animation-mode: "none" for tests (no fading
 	 *   dialogs and toasts to wait for), else "minimal", "basic" or "full"
+	 * @param {Record<string, string>} [parameters]  more URL parameters for every site (e.g. sap-client)
 	 */
-	constructor(patterns = {}, language, animationMode) {
+	constructor(patterns = {}, language, animationMode, parameters = {}) {
 		this.patterns = patterns;
 		this.language = language;
 		this.animationMode = animationMode;
+		this.parameters = parameters;
 	}
 
 	/** URL of a named site: its entry, else the "*" entry, else the name itself (a URL or path). */
@@ -19,7 +21,8 @@ export class Sites {
 		const pattern = this.patterns[name] ?? this.patterns["*"] ?? name;
 		const withName = pattern.replaceAll("{name}", encodeURIComponent(name));
 		const url = parameters.reduce((u, value, i) => u.replaceAll(`{${i}}`, encodeURIComponent(value)), withName);
-		return withParameter(withParameter(url, "sap-language", this.language), "sap-ui-animation-mode", this.animationMode);
+		const all = { "sap-language": this.language, "sap-ui-animation-mode": this.animationMode, ...this.parameters };
+		return Object.entries(all).reduce((u, [key, value]) => withParameter(u, key, value), url);
 	}
 }
 

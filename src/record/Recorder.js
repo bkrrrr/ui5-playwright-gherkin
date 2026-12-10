@@ -14,6 +14,7 @@ import { capture } from "./capture.js";
 import { countCheck } from "./count.js";
 import { describe, quote } from "./describe.js";
 import { toSteps } from "./steps.js";
+import { ODataRecorder } from "./odata/ODataRecorder.js";
 
 const EDITABLE = "input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([readonly]), " +
 	"textarea, [contenteditable=true]";
@@ -27,9 +28,12 @@ export class Recorder {
 	 * @param {Ui5Page} [options.ui5]            with the project's sites, if any
 	 * @param {(steps: string[]) => void} [options.onSteps]  after every change
 	 * @param {(message: string) => void} [options.onProblem]  an element no step can name, a failed click
+	 * @param {boolean} [options.data]  also record the OData data the app reads (`data()`), for a mock server
 	 */
-	constructor(page, { ui5 = new Ui5Page(page), onSteps = () => {}, onProblem = () => {} } = {}) {
+	constructor(page, { ui5 = new Ui5Page(page), onSteps = () => {}, onProblem = () => {}, data = false } = {}) {
 		this.page = page;
+		this.withData = data;
+		this.odata = null;
 		this.ui5 = ui5;
 		this.onSteps = onSteps;
 		this.onProblem = onProblem;
@@ -58,6 +62,7 @@ export class Recorder {
 	 */
 	async start(site) {
 		this.recording = true;
+		this.#recordData();
 		await this.page.exposeBinding("__ui5gRecord", (_source, event) => this.#enqueue(event));
 		// in every page the app loads, before the app's own scripts
 		await this.page.addInitScript(capture, { hoverable: HOVERABLE, editable: EDITABLE, hint: "click: press · right-click: check" });
@@ -80,7 +85,26 @@ export class Recorder {
 		await this.queue;
 		this.recording = false;
 		await this.#flag().catch(() => {}); // the page may be closed
+		this.recordedData = this.odata ? await this.odata.stop() : null;
+		this.odata = null;
 		return this.steps();
+	}
+
+	/**
+	 * The OData data the app read while recording (option `data`), per service: rows per entity set,
+	 * the state before the recording changed anything. Null without the option.
+	 * @returns {Promise<{ services: import("./odata/collect.js").RecordedService[] } | null>}
+	 */
+	async data() {
+		return this.odata ? this.odata.result() : this.recordedData ?? null;
+	}
+
+	#recordData() {
+		this.recordedData = null;
+		if (!this.withData) return;
+		this.odata?.stop();
+		this.odata = new ODataRecorder(this.page);
+		this.odata.start();
 	}
 
 	/** A new recording in the same page (after stop): opens the site, starts with no steps. */
@@ -88,6 +112,7 @@ export class Recorder {
 		await this.queue;
 		this.interactions = [];
 		this.recording = true;
+		this.#recordData();
 		await this.#open(site);
 		await this.#flag();
 		await this.ui5.waiting.untilReady().catch(() => {});

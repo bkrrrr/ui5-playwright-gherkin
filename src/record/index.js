@@ -7,3 +7,8 @@ export { facts } from "./facts.js";
 export { toSteps } from "./steps.js";
 export { countCheck } from "./count.js";
 export { Recorder } from "./Recorder.js";
+export { DataCollector } from "./odata/collect.js";
+export { ODataRecorder } from "./odata/ODataRecorder.js";
+export { parseMetadata } from "./odata/metadata.js";
+export { pairBatch, parseMultipart } from "./odata/batch.js";
+export { defaultMockPaths, mockFiles } from "./odata/files.js";

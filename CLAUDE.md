@@ -11,7 +11,8 @@ expect (an alias in the bundler), and the package that puts things together owns
 never refers to a particular browser driver or sandbox: not in code, dependencies or docs.
 
 Browser-safe entry points (no `@playwright/test`): `/api` (everything for own steps), `/steps/index` (`defineSteps`), `/page`
-(`Ui5Page`), `/record` (`describe`, `toSteps`, `countCheck`, `facts`), `/steps.json`. The
+(`Ui5Page`), `/record` (`describe`, `toSteps`, `countCheck`, `facts`; the OData data for a mock server: `DataCollector`,
+`parseMetadata`, `pairBatch`, `mockFiles`, `defaultMockPaths`), `/steps.json`. The
 main entry `.` imports the Playwright fixtures: Node only.
 
 ## Rules for steps (user preferences)

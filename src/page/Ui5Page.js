@@ -48,15 +48,17 @@ export class Ui5Page {
 	 * @param {string} [options.animationMode]                 sap-ui-animation-mode for every site ("none")
 	 * @param {Map<string, string>} [options.remembered]       values of `I remember`, shared in a journey
 	 * @param {Record<string, {username: string, password: string}>} [options.users]  roles and their test users
- * @param {string} [options.baseURL]                       what relative site URLs are relative to
+	 * @param {string} [options.baseURL]                       what relative site URLs are relative to
+	 * @param {Record<string, string>} [options.urlParameters]  more URL parameters for every site (sap-client ...)
 	 */
 	constructor(page, {
-		sites = {}, deviceSizes = {}, language, animationMode, remembered = new Map(), baseURL, users = {}
+		sites = {}, deviceSizes = {}, language, animationMode, remembered = new Map(), baseURL, users = {},
+		urlParameters = {}
 	} = {}) {
 		/** Test users by role, for `I am logged in as`. */
 		this.users = users;
 		this.page = page;
-		this.sites = new Sites(sites, language, animationMode);
+		this.sites = new Sites(sites, language, animationMode, urlParameters);
 		/** ms spent loading pages (a site opened, a reload): the step time limit does not count them. */
 		this.loading = 0;
 		/**

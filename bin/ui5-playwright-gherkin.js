@@ -1,21 +1,28 @@
 #!/usr/bin/env node
-// ui5-playwright-gherkin record <site or URL> [--out <file.feature>] [--scenario <name>] [--browser <name>]
+// ui5-playwright-gherkin record <site or URL> [--out <file.feature>] [--data <webapp>] [--scenario <name>]
+//   [--browser <name>]
 //
 // Opens the app in a browser window and records what you do as steps. Close the window or press
-// Ctrl+C to stop; the scenario is printed, and with --out added to that feature file.
+// Ctrl+C to stop; the scenario is printed, and with --out added to that feature file. With --data,
+// the OData data the app read goes into the UI5 tooling mock server's files under that webapp folder.
 // Early preview: see README "Recording".
 
-import { existsSync } from "node:fs";
-import { appendFile, glob, writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { appendFile, glob, mkdir, writeFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { Ui5Page } from "../src/page/Ui5Page.js";
 import { Recorder } from "../src/record/Recorder.js";
+import { defaultMockPaths, mockFiles } from "../src/record/odata/files.js";
 
 const USAGE = `Usage: ui5-playwright-gherkin record <site or URL> [options]
 
   --out <file>        add the recorded scenario to this feature file (created if missing)
+  --data <webapp>     also record the OData data the app reads, as files of the UI5 tooling mock
+                      server in this webapp folder: localService/<dataSource>/metadata.xml and
+                      data/<EntitySet>.json (rows added to files that exist; the state before
+                      the recording changed anything)
   --scenario <name>   the scenario's name (default: "Recorded")
   --browser <name>    chromium (default), firefox or webkit
 
@@ -26,6 +33,7 @@ const { values: options, positionals } = parseArgs({
 	allowPositionals: true,
 	options: {
 		out: { type: "string" },
+		data: { type: "string" },
 		scenario: { type: "string", default: "Recorded" },
 		browser: { type: "string", default: "chromium" },
 		help: { type: "boolean", short: "h" }
@@ -100,7 +108,8 @@ const recorder = new Recorder(page, {
 		tentative = tty && printed < steps.length;
 		if (tentative) console.log(`\x1b[2m    ${steps.at(-1)}\x1b[0m`);
 	},
-	onProblem: (message) => console.error(`  ! ${message}`)
+	onProblem: (message) => console.error(`  ! ${message}`),
+	data: !!options.data
 });
 
 console.log(`Recording ${site}. Close the browser window or press Ctrl+C to stop.\n`);
@@ -117,8 +126,29 @@ const stop = () => (stopping ??= (async () => {
 		else await writeFile(options.out, `Feature: Recorded\n\n${scenario}`);
 		console.log(`\n${steps.length} ${steps.length === 1 ? "step" : "steps"} written to ${options.out}`);
 	}
+	if (options.data) await writeData(await recorder.data());
 	await browser.close().catch(() => {});
 	process.exit(0);
 })());
 page.on("close", stop);
 process.on("SIGINT", stop);
+
+/** The recorded data as mock server files under the --data webapp folder. */
+async function writeData(data) {
+	const read = (path) => (existsSync(path) ? readFileSync(path, "utf8") : null);
+	const esm = JSON.parse(read("package.json") ?? "{}").type === "module";
+	for (const service of data?.services ?? []) {
+		const where = { ...defaultMockPaths(service, options.data), read, esm };
+		const { files, sets, metadataDiffers } = mockFiles(service, where);
+		for (const [path, content] of Object.entries(files)) {
+			await mkdir(dirname(path), { recursive: true });
+			await writeFile(path, content);
+		}
+		const summary = Object.entries(sets).map(([set, s]) => `${set} +${s.added}`).join(", ");
+		console.log(`Data of ${service.url}: ${summary || "nothing read"}`);
+		if (metadataDiffers) console.log("  ! the service's $metadata differs from the metadata.xml there (kept)");
+		for (const late of service.afterChange) {
+			console.log(`  ! ${late.set} ${late.key}: ${late.fields.join(", ")} first read after the recording changed it`);
+		}
+	}
+}

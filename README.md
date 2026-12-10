@@ -97,6 +97,13 @@ of one process. They run in order in the same page with the same cookies, storag
 after the first, each starts with `Given I navigate to the site "…"` and goes on where the one before
 ended. `@mode:serial` (playwright-bdd) skips the rest after a failure and retries them together.
 
+**Against a mock server.** `ui5MockTenant: true` opens every site with a `sap-client` of the test's own
+(a new one on a retry; the scenarios of a `@journey` share one). SAP's UI5 tooling mock server
+(`@sap-ux/ui5-middleware-fe-mockserver`) keeps a copy of its data per `sap-client`, so a scenario that
+accepts an order or deletes a row never changes what the next one sees, and the tests can run in any order.
+UI5 passes the parameter on to the app's OData services by itself. Data for the mock server can be
+recorded: see "Recording the data".
+
 **Your own steps.** When no step says what you need, write one with the API the package's own steps
 are made of (they use nothing else). The full guide is [docs/api.md](docs/api.md).
 
@@ -222,6 +229,36 @@ on any Playwright page.
 Preview limits: the app's main frame only (not inside iframes),
 one tab, Enter and Escape as the only recorded keys. Password fields are never recorded: log in
 in the window, then remove the login steps (or log in through your test setup).
+
+### Recording the data (for a mock server)
+
+`record ... --data webapp` also records the OData data the app reads (V2 and V4, `$batch` included) and
+writes it where SAP's UI5 tooling mock server reads it: per OData data source of the app's manifest, its
+`metadata.xml` (the manifest's `localUri`, else `localService/<dataSource>/`) and `data/<EntitySet>.json`,
+an array of rows. So the scenario you recorded runs against `ui5 serve --config ui5-mock.yaml` too, with
+no backend (with `ui5MockTenant`, every test on a copy of its own).
+
+- **The state before the recording.** The first value read of a field wins, and entities that first show
+  up in the answer to a change (a create, an action) are left out: the scenario makes them itself. A
+  travel accepted while recording is still open in the data. Fields first read after an entity was
+  changed are kept and reported, since their value may already be the changed one.
+- **Drafts** (V4): only active entities are written, with `HasDraftEntity: false`; the mock server makes
+  its own drafts.
+- **Actions.** The mock server cannot know what an app's own action or function import does. The
+  recorder compares the entity before the call with how it reads afterwards, and writes the fields the
+  action set (to the same value each time) as an `executeAction` into `<EntitySet>.js` (or
+  `EntityContainer.js` for unbound ones), next to the data: `acceptTravel` sets `StatusName` to
+  "Accepted". Such a file is written only when there is none: edit it freely.
+- **Files that exist** are merged: their rows stay, recorded rows with new keys are added. A
+  `metadata.xml` that differs from the service's is kept and reported.
+- V2 dates become ISO (`/Date(1765411200000)/` → `2025-12-11T00:00:00`), as the mock server's files have them.
+
+In code: `new Recorder(page, { data: true })` and `await recorder.data()`, or `ODataRecorder` on its own;
+`mockFiles(service, { metadataPath, dataPath, read })` turns a recorded service into files (path →
+content) without touching a file system; `DataCollector` takes manifests and exchanges from anywhere
+(a browser tab too). All from `ui5-playwright-gherkin/record`.
+
+Recorded data is whatever the system showed you: check it for personal data before you commit it.
 
 ## Steps
 
