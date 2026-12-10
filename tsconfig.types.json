@@ -3,6 +3,9 @@
 	"extends": "./jsconfig.json",
 	"compilerOptions": {
 		"types": ["node"],
+		// dependencies by their own .d.ts only: not their JavaScript (an npm package "url" hoisted by
+		// another workspace would shadow Node's url module there)
+		"maxNodeModuleJsDepth": 0,
 		"noEmit": false,
 		"declaration": true,
 		"emitDeclarationOnly": true,

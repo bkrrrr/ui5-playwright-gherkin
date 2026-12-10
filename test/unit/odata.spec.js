@@ -144,12 +144,68 @@ test("first value wins; fields first seen after a change are kept and reported",
 	expect(service.afterChange).toEqual([{ set: "Orders", key: "[1]", fields: ["Note"] }]);
 });
 
+test("fields the $filter fixed are added to the rows that leave them out ($select): the mock can filter on them", () => {
+	const data = small();
+	const list = (filter) => data.exchange({ method: "GET", url: `https://x.test/srv/Orders?$select=ID,Note&$filter=${encodeURIComponent(filter)}`,
+		status: 200, response: json({ value: [{ ID: 1, Note: "a" }, { ID: 2, Note: "b" }] }) });
+	list("(Status eq 'open' and ID gt 0)");
+	list("Status eq 'done' or Status eq 'open'"); // fixes nothing
+	expect(data.result().services[0].sets.Orders).toEqual([{ Status: "open", ID: 1, Note: "a" }, { Status: "open", ID: 2, Note: "b" }]);
+	const other = small();
+	other.exchange({ method: "GET", url: "https://x.test/srv/Orders?$filter=Note eq 'it''s' and Status eq 'x'", status: 200,
+		response: json({ value: [{ ID: 3, Status: "y" }] }) });
+	expect(other.result().services[0].sets.Orders).toEqual([{ Note: "it's", ID: 3, Status: "y" }]); // what the row says stays
+});
+
 test("a service no manifest declared is found by its $batch; a missing $metadata is reported", () => {
 	const data = new DataCollector();
 	data.exchange({ method: "POST", url: "https://x.test/other/$batch", status: 200, requestType: "application/json",
 		body: json({ requests: [{ id: "1", method: "GET", url: "Orders" }] }), responseType: "application/json",
 		response: json({ responses: [{ id: "1", status: 200, body: { value: [{ ID: 1 }] } }] }) });
 	expect(data.missingMetadata()).toEqual(["https://x.test/other/"]);
+});
+
+test("in the browser (the launchpad tile): the app frame's XMLHttpRequest and fetch are watched, also after it reloads", async ({ page }) => {
+	const files = {
+		"/host.html": ["text/html", `<iframe id="f"></iframe><script type="module">
+			import { watchFrameData } from "/src/record/odata/frame.js";
+			const frame = document.getElementById("f");
+			window.watching = watchFrameData(frame);
+			frame.src = "/app/index.html";
+		</script>`],
+		// the app: its manifest first, its OData later (as UI5 does, after loading itself)
+		"/app/index.html": ["text/html", `<script>
+			setTimeout(async () => {
+				await fetch("/app/manifest.json");
+				const xhr = new XMLHttpRequest();
+				xhr.open("GET", "/srv/$metadata");
+				xhr.onload = async () => {
+					await fetch("/srv/Orders?$filter=Status eq 'open'");
+					if (!sessionStorage.again) { sessionStorage.again = 1; location.reload(); } else window.done = true;
+				};
+				xhr.send();
+			}, 100);
+		</script>`],
+		"/app/manifest.json": ["application/json", json({ "sap.app": { id: "my.app", dataSources: { mainService: { uri: "/srv/", type: "OData" } } } })],
+		"/srv/$metadata": ["application/xml", SMALL],
+		"/srv/Orders": ["application/json", json({ value: [{ ID: 1, Note: "a" }] })]
+	};
+	await page.route("http://app.test/**", async (route) => {
+		const { pathname } = new URL(route.request().url());
+		if (pathname.startsWith("/src/")) {
+			return route.fulfill({ contentType: "text/javascript", body: readFileSync(new URL(`../..${pathname}`, import.meta.url), "utf8") });
+		}
+		const file = files[pathname];
+		return file ? route.fulfill({ contentType: file[0], body: file[1] }) : route.fulfill({ status: 404 });
+	});
+	await page.goto("http://app.test/host.html");
+	const frame = page.frameLocator("#f");
+	const done = () => page.frames()[1]?.evaluate(() => globalThis.done === true).catch(() => false);
+	await expect.poll(done, { timeout: 15_000 }).toBe(true);
+	await expect(frame.locator("body")).toBeAttached();
+	const data = await page.evaluate(() => globalThis.watching.stop());
+	expect(data.services.map((s) => [s.app, s.url])).toEqual([["my.app", "http://app.test/srv/"]]);
+	expect(data.services[0].sets.Orders).toEqual([{ Status: "open", ID: 1, Note: "a" }]);
 });
 
 test("sites: more URL parameters (a mock tenant) before the #hash", () => {

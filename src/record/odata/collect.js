@@ -236,11 +236,16 @@ function rowsOf(meta, exchanges) {
 		return values.some((v) => v === undefined) ? null : JSON.stringify(values);
 	};
 
-	const add = (set, raw, reading) => {
+	const add = (set, raw, reading, implied = null) => {
 		const info = meta.sets[set];
 		if (!info || raw == null || typeof raw !== "object") return;
 		if (raw.IsActiveEntity === false) return; // a draft: the mock server makes its own
 		const row = {};
+		// fields the $filter fixed that the answer leaves out ($select): every row of it has them
+		for (const [field, value] of Object.entries(implied ?? {})) {
+			if (!(field in info.properties) || field in raw) continue;
+			row[field] = typedValue(value, info.properties[field], meta.version);
+		}
 		for (const [field, value] of Object.entries(raw)) {
 			if (field === "__metadata" || field.startsWith("@") || field.includes("@odata.")) continue;
 			const nav = info.navigation[field];
@@ -313,9 +318,10 @@ function rowsOf(meta, exchanges) {
 		if (!set) continue;
 		const body = json.d ?? json;
 		const list = [body.value, body.results, body].find(Array.isArray) ?? [body];
+		const implied = reading ? filterEquals(ex.path) : null;
 		for (const raw of list) {
 			const own = raw?.__metadata?.type ? meta.setOfType[raw.__metadata.type] ?? set : set;
-			add(own, raw, reading);
+			add(own, raw, reading, own === set ? implied : null);
 			// a changed entity: its answer is the state after the change
 			if (!reading && raw && meta.sets[own]) {
 				const k = keyOf(own, raw);
@@ -368,6 +374,66 @@ function rowsOf(meta, exchanges) {
 }
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * The fields a read's $filter fixes to one value: `Field eq value` joined by `and` at the top
+ * (a smart filter bar's "Status: Open"). Parts with `or`, functions or paths fix nothing.
+ * @returns {Record<string, string> | null}  field → the literal as written ('O', 5, true)
+ */
+function filterEquals(path) {
+	const filter = new URLSearchParams(path.split("?")[1] ?? "").get("$filter");
+	if (!filter) return null;
+	const out = {};
+	const visit = (expression) => {
+		let part = expression.trim();
+		while (/^\(.*\)$/s.test(part) && balanced(part.slice(1, -1))) part = part.slice(1, -1).trim();
+		const parts = splitAnd(part);
+		if (parts.length > 1) {
+			parts.forEach(visit);
+			return;
+		}
+		const m = /^(\w+) eq ('(?:[^']|'')*'|-?\d+(?:\.\d+)?[mMdDfFlL]?|true|false)$/.exec(part);
+		if (m) out[m[1]] = m[2];
+	};
+	visit(filter);
+	return Object.keys(out).length ? out : null;
+}
+/** `a and (b or c) and d` → its parts at the top level */
+function splitAnd(text) {
+	const parts = [];
+	let depth = 0, quoted = false, start = 0;
+	for (let i = 0; i < text.length; i++) {
+		const c = text[i];
+		if (c === "'") quoted = !quoted;
+		else if (!quoted && c === "(") depth++;
+		else if (!quoted && c === ")") depth--;
+		else if (!quoted && !depth && text.slice(i, i + 5).toLowerCase() === " and ") {
+			parts.push(text.slice(start, i));
+			start = i + 5;
+			i += 4;
+		}
+	}
+	parts.push(text.slice(start));
+	return parts;
+}
+const balanced = (text) => {
+	let depth = 0, quoted = false;
+	for (const c of text) {
+		if (c === "'") quoted = !quoted;
+		else if (!quoted && c === "(") depth++;
+		else if (!quoted && c === ")" && --depth < 0) return false;
+	}
+	return depth === 0;
+};
+
+/** A $filter literal as the field's rows have it (V2: decimals and 64-bit numbers are strings). */
+function typedValue(literal, type, version) {
+	if (literal.startsWith("'")) return literal.slice(1, -1).replace(/''/g, "'");
+	if (literal === "true" || literal === "false") return literal === "true";
+	const number = literal.replace(/[mMdDfFlL]$/, "");
+	if (version === "2.0" && /^Edm\.(?:Decimal|Int64)$/.test(type ?? "")) return number;
+	return Number(number);
+}
 
 /** A key value from a URL as the row has it: numbers and booleans unquoted. */
 function typedKey(value, type) {
