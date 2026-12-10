@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html style="height:100%">
+<head>
+<meta charset="utf-8">
+<title>Drawn late - test fixture</title>
+<!-- A form drawn field by field, as a Fiori elements filter bar fills in: "Travel Status" shows first, the
+     exact "Travel" last. A step naming "Travel" must not take "Travel Status" while the page is still drawn. -->
+<script id="sap-ui-bootstrap" src="../resources/sap-ui-core.js"
+	data-sap-ui-theme="sap_horizon"
+	data-sap-ui-libs="sap.m"
+	data-sap-ui-compat-version="edge"
+	data-sap-ui-async="true"
+	data-sap-ui-on-init="start"></script>
+<script>
+function start() {
+	sap.ui.require(["sap/ui/core/mvc/XMLView", "sap/m/Label", "sap/m/Input"], (XMLView, Label, Input) => {
+		XMLView.create({
+			definition: `<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" height="100%" displayBlock="true">
+				<Page title="Travels"><VBox id="form"/></Page></mvc:View>`
+		}).then((view) => {
+			view.placeAt(document.body);
+			const form = view.byId("form");
+			const fields = ["Travel Status", "Agency", "Customer", "Begin Date", "End Date", "Travel"];
+			fields.forEach((name, i) => setTimeout(() => {
+				const input = new Input();
+				form.addItem(new Label({ text: name, labelFor: input }));
+				form.addItem(input);
+			}, 100 * (i + 1)));
+		});
+	});
+}
+</script>
+</head>
+<body class="sapUiBody" style="height:100%;margin:0"></body>
+</html>

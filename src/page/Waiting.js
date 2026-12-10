@@ -27,13 +27,19 @@ const OPENING = ".sapUiPopupInitial:not(.sapUiHintContainer)";
  * where steps look), so they are waited for like opening ones.
  */
 const CLOSING = ".sapMDialog:not(.sapMDialogOpen), .sapMPopover.sapMPopoverOpacityTransition";
+/**
+ * A Fiori elements app, by its control ids: V2 templates ("…::sap.suite.ui.generic.template.ListReport…")
+ * and V4 building blocks ("…--fe::table::Books::LineItem").
+ */
+const FIORI_ELEMENTS = "[id*='sap.suite.ui.generic.template'], [id*='--fe::']";
 const SELECTORS = { BUSY, OPEN_POPUP, BUSY_FOR_POPUP, OPENING, CLOSING };
 
 /**
  * What keeps a user waiting right now, in one look at the page (one round trip): busy (a visible busy
  * indicator; with a popup open only the popup's own), opening (a popup still opening or closing), animating (a
- * finite CSS animation running; endless ones, busy dots and skeletons, and a MessageToast's fade, which
- * stands in nobody's way, do not count). Visible as Playwright's :visible: a box and not
+ * finite CSS animation that moves or resizes something; endless ones, busy dots and skeletons, and those that
+ * only fade or colour, which stand in nobody's way, do not count: UI5 fades some content in even with
+ * animations off, NumericContent's numbers). Visible as Playwright's :visible: a box and not
  * visibility: hidden. Looks after `frames` animation frames. Self-contained: it runs in the page.
  */
 async function uiState({ BUSY, OPEN_POPUP, BUSY_FOR_POPUP, OPENING, CLOSING, frames }) {
@@ -44,18 +50,32 @@ async function uiState({ BUSY, OPEN_POPUP, BUSY_FOR_POPUP, OPENING, CLOSING, fra
 			setTimeout(resolve, 100); // no frames while hidden
 		});
 	}
+	// when the DOM last changed, for the Finder (describeMatches): a page still being drawn may yet
+	// show a better match. Noted from the first look on, so after every action.
+	if (!window.__ui5Drawn) {
+		window.__ui5Drawn = { at: Date.now() };
+		new window.MutationObserver(() => {
+			window.__ui5Drawn.at = Date.now();
+		}).observe(document, { subtree: true, childList: true, characterData: true });
+	}
 	const visible = (el) => {
 		const box = el.getBoundingClientRect();
 		return box.width > 0 && box.height > 0 && el.ownerDocument.defaultView.getComputedStyle(el).visibility !== "hidden";
 	};
 	const any = (selector) => [...document.querySelectorAll(selector)].some(visible);
+	const looksOnly = /^(opacity|visibility|color|background|border-color|outline|box-shadow|text-shadow|filter|fill|stroke)/;
+	const moves = (animation) => {
+		const properties = animation.transitionProperty ? [animation.transitionProperty]
+			: (animation.effect?.getKeyframes?.() ?? []).flatMap((frame) => Object.keys(frame))
+				.filter((key) => !["offset", "computedOffset", "easing", "composite"].includes(key));
+		return properties.some((property) => !looksOnly.test(property.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase())));
+	};
 	const popupOpen = any(OPEN_POPUP);
 	return {
 		busy: any(popupOpen ? BUSY_FOR_POPUP : BUSY),
 		opening: any(OPENING) || any(CLOSING),
 		animating: document.getAnimations().some((animation) => animation.playState === "running" &&
-			Number.isFinite(animation.effect?.getComputedTiming?.().endTime ?? Infinity) &&
-			!animation.effect?.target?.closest?.(".sapMMessageToast"))
+			Number.isFinite(animation.effect?.getComputedTiming?.().endTime ?? Infinity) && moves(animation))
 	};
 }
 
@@ -89,7 +109,18 @@ export class Waiting {
 
 	/** @returns {Promise<{ busy: boolean, opening: boolean, animating: boolean }>} */
 	async #state(frames = 0) {
-		return this.page.evaluate(uiState, { ...SELECTORS, frames });
+		try {
+			return await this.page.evaluate(uiState, { ...SELECTORS, frames });
+		} catch (error) {
+			if (!/context was destroyed|navigat/i.test(error.message)) {
+				throw error;
+			}
+			// the action loads another page (a link): its load is the app's time, then look again
+			const start = Date.now();
+			await this.page.waitForLoadState("domcontentloaded").catch(() => {});
+			this.busy += Date.now() - start;
+			return this.#state(frames);
+		}
 	}
 
 	async untilNotBusy({ timeout = 10_000 } = {}) {
@@ -157,18 +188,26 @@ export class Waiting {
 	}
 
 	/**
-	 * The address bar has stopped changing: apps write their state into the URL after they show
-	 * (Fiori elements' sap-iapp-state). Leaving before that interrupts them. `quiet` counts from when
-	 * this address was first seen (the step before, a page load), not from now: an address that has
-	 * not changed for that long needs no more waiting.
+	 * The address bar has stopped changing: Fiori elements apps write their state into the URL after
+	 * they show (sap-iapp-state). Leaving before that interrupts them. `quiet` counts from when this
+	 * address was first seen (the step before, a page load), not from now: an address that has not
+	 * changed for that long needs no more waiting. Other apps do not write so: no wait for them, unless
+	 * `always` (a page load). The time waited is the app's, which the step time limit leaves out.
 	 */
-	async untilUrlSteady({ quiet = 500, timeout = 5_000 } = {}) {
-		const deadline = Date.now() + timeout;
+	async untilUrlSteady({ quiet = 500, timeout = 5_000, always = false } = {}) {
 		this.#note();
-		while (Date.now() - this.#seen.at < quiet && Date.now() < deadline) {
+		if (Date.now() - this.#seen.at >= quiet) {
+			return;
+		}
+		if (!always && !await this.page.locator(FIORI_ELEMENTS).count().catch(() => 0)) {
+			return;
+		}
+		const start = Date.now();
+		while (Date.now() - this.#seen.at < quiet && Date.now() < start + timeout) {
 			await this.page.waitForTimeout(30);
 			this.#note();
 		}
+		this.busy += Date.now() - start;
 	}
 
 }

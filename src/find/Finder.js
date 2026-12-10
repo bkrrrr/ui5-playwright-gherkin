@@ -19,6 +19,11 @@ export const DEFAULT_TIMEOUT = 10_000;
 const AMBIGUITY_GRACE = 2_000;
 /** How long a partial match must be the best one before it counts (the exact one may still render). */
 const PARTIAL_GRACE = 1_000;
+/**
+ * ...but only while the page is still being drawn: once its DOM has not changed for this long, nothing
+ * better comes, and a partial match counts at once.
+ */
+const DRAWN = 200;
 const PARTIAL = Symbol("partial");
 /** How often a find looks again while its element is not there yet, in ms. */
 const POLL = 50;
@@ -69,9 +74,10 @@ export class Finder {
 				}
 				if (candidates[i][PARTIAL]) {
 					// Only part of the text matches ("Travel" in "Travel Status"): while the page is
-					// still rendering the exact one may appear, so give it a moment.
+					// still being drawn the exact one may appear, so give it a moment.
 					partialSince ||= Date.now();
-					if (Date.now() - partialSince < PARTIAL_GRACE && Date.now() < deadline) {
+					const drawing = meant[0].unchanged < DRAWN;
+					if (drawing && Date.now() - partialSince < PARTIAL_GRACE && Date.now() < deadline) {
 						wait = true;
 						break;
 					}
@@ -173,65 +179,87 @@ export class Finder {
  * The visible matches of a candidate, described (describeMatches): one query, one round trip.
  * @param {Locator} candidate
  */
-async function lookAt(candidate) {
+export async function lookAt(candidate, nth) {
 	const visible = candidate.locator("visible=true");
-	const matches = await visible.evaluateAll(describeMatches).catch((error) => {
+	const matches = await visible.evaluateAll(describeMatches, nth).catch((error) => {
 		// the page navigates (a click before this step): nothing to see yet, look again
 		if (/context was destroyed|navigat|Target closed|detached/i.test(error.message)) {
 			return [];
 		}
 		throw error;
 	});
-	return { visible, matches };
+	const seen = Date.now();
+	return { visible, matches: matches.map((match) => ({ ...match, seen })) };
 }
 
 /**
  * What a user makes of matching elements, worked out in the page in one go. hidden: hidden from
  * assistive technology (UI5 keeps aria-hidden helper inputs next to its controls); contained: inside
- * another match (a label inside its button counts once); standsIn: only stands in for its UI5 control
- * (see find/click.js; null: outside the window, not known), for the first few not inside another.
+ * another match (a label inside its button counts once); standsIn and point: where a click goes (below),
+ * for the first few not inside another.
  * Self-contained: it runs in the page.
  * @param {Element[]} els
+ * @param {number} [nth]  only the nth (0-based) of them: none when there are fewer
  */
-export function describeMatches(els) {
+export function describeMatches(els, nth) {
+	const offset = typeof nth === "number" ? nth : 0;
+	if (typeof nth === "number") {
+		els = els.slice(nth, nth + 1);
+	}
 	const shown = els.filter((el) => !el.closest("[aria-hidden=true]"));
-	const standsIn = (el) => {
+	// unchanged: ms since the page's DOM last changed (as uiState in page/Waiting.js notes it)
+	const page = els[0]?.ownerDocument.defaultView;
+	if (page && !page.__ui5Drawn) {
+		page.__ui5Drawn = { at: Date.now() };
+		new page.MutationObserver(() => {
+			page.__ui5Drawn.at = Date.now();
+		}).observe(page.document, { subtree: true, childList: true, characterData: true });
+	}
+	const unchanged = page ? Date.now() - page.__ui5Drawn.at : 0;
+	// Where a click goes: standsIn, the element only stands in for its UI5 control (see find/click.js;
+	// null: outside the window, not known); point, the element's centre in the window when a click
+	// there would reach it, enabled, in the top frame: a mouse click there is what Playwright's click
+	// would do after its checks.
+	const look = (el) => {
 		// a part of a control (a control's root is clicked as it is)
 		const control = el.hasAttribute("data-sap-ui") ? null : el.closest("[data-sap-ui]");
-		if (!control) {
-			return false;
-		}
 		const view = el.ownerDocument.defaultView;
-		if (el.matches(".sapUiPseudoInvisibleText, .sapUiInvisibleText") || view.getComputedStyle(el).opacity === "0") {
-			return true; // invisible
+		if (control && (el.matches(".sapUiPseudoInvisibleText, .sapUiInvisibleText") || view.getComputedStyle(el).opacity === "0")) {
+			return { standsIn: true }; // invisible
 		}
 		const box = el.getBoundingClientRect();
 		if (!box.width || !box.height) {
-			return false;
+			return { standsIn: false };
 		}
 		// covered by another part of the same control (a Select's text over its combobox); outside the
 		// window nothing is hit: unknown (null) until it is scrolled into view
 		const x = box.left + box.width / 2;
 		const y = box.top + box.height / 2;
 		if (x < 0 || y < 0 || x >= view.innerWidth || y >= view.innerHeight) {
-			return null;
+			return { standsIn: control ? null : false };
 		}
 		const hit = el.ownerDocument.elementFromPoint(x, y);
-		return !!hit && hit !== el && !el.contains(hit) && control.contains(hit);
+		const reached = !!hit && (hit === el || el.contains(hit));
+		const enabled = !el.matches(":disabled") && !el.closest("[aria-disabled=true]");
+		return {
+			standsIn: !!control && !!hit && !reached && control.contains(hit),
+			point: reached && enabled && view === view.top ? { x, y } : undefined
+		};
 	};
 	let checked = 0;
 	return els.map((el, index) => {
 		const hidden = !shown.includes(el);
 		const contained = !hidden && shown.some((other) => other !== el && other.contains(el));
 		return {
-			index,
+			index: index + offset,
 			hidden,
 			contained,
 			name: (el.innerText || el.getAttribute("aria-label") || el.value || "").replace(/\s+/g, " ").trim().slice(0, 40),
 			input: el.matches("input, textarea, [role=textbox], [role=combobox]"),
 			labelledBy: el.getAttribute("aria-labelledby") ?? "",
 			inRow: !!el.closest("[role=row]"),
-			standsIn: !contained && checked++ < 3 ? standsIn(el) : false
+			unchanged,
+			...(!contained && checked++ < 3 ? look(el) : { standsIn: false })
 		};
 	});
 }

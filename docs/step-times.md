@@ -4,11 +4,12 @@ Runs of the repository's tests with `UI5_STEP_TIMES=1`, newest last (`node scrip
 
 ## Comparison
 
-| run | own mean | own median | own p90 | own total | raw total | steps over 1500 ms | features with one |
-|---|--:|--:|--:|--:|--:|--:|--:|
-| before | 178 | 57 | 487 | 1146 s | 4636 s | 87 | 38 |
-| after 1 | 148 | 51 | 376 | 952 s | 4910 s | 59 | 31 |
-| after 2 | 141 | 46 | 378 | 902 s | 4356 s | 49 | 27 |
+| run | own mean | own median | own p90 | own total | raw total | over 300 ms | over 500 ms | over 1000 ms | over 1500 ms | features over 1500 ms | duration |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| before | 178 | 57 | 487 | 1146 s | 4636 s | 1095 | 621 | 214 | 87 | 38 | |
+| after 1 | 148 | 51 | 376 | 952 s | 4910 s | 827 | 459 | 142 | 59 | 31 | |
+| after 2 | 141 | 46 | 378 | 902 s | 4356 s | 843 | 451 | 130 | 49 | 27 | 43.9 min |
+| after 3 | 92 | 41 | 231 | 586 s | 3151 s | 437 | 205 | 26 | 14 | 8 | 31.3 min |
 
 What changed and what was learned:
 
@@ -23,6 +24,22 @@ What changed and what was learned:
   `.or()` query (accessible names are worked out once per query); the look to settle waits two animation
   frames first and also waits for closing popups; a stand-in outside the window is scrolled into view before
   it is judged (a FileUploader click ran into the 5 s timeout).
+
+- **after 3**: traced single features with one worker (running alone halves the times: two workers on four
+  CPUs compete) and removed what waited for nothing:
+  - a press in a row waited until the URL had not changed for 500 ms (for Fiori elements' sap-iapp-state):
+    now only in Fiori elements apps (found by their control ids), and counted as the app's time;
+  - the n-th row/button is described in the same query that finds it (no extra round trips before the click);
+  - the click: when the find has just seen the element on top at its centre, enabled, in the window, the mouse
+    clicks there at once (20-60 ms) instead of Playwright's click with its checks (100-300 ms);
+  - settling waited for any CSS animation; UI5 fades content in even with animations off (NumericContent):
+    only animations that move or resize count now;
+  - a partial match waited a fixed second for an exact one; now only while the DOM is still changing
+    (a MutationObserver notes the last change);
+  - a link that loads another page: the look to settle waits for the load (app time) instead of failing.
+
+  Left over 1000 ms: selects (open, settle, pick, close: about 800 ms), and steps where the app itself blocks
+  the page while it re-renders (an Object Page header: one second after a 26 ms click).
 
 The cost is mostly the browser working out selectors (30-60 ms for a role query on a large UI5 page on the
 oven), less the round trip itself (5-10 ms). What is left over the limit: Playwright's own click (150-320 ms
@@ -470,4 +487,152 @@ Slowest steps (own):
 | 2283 | 2283 | 1 | I press the 1. row | test/features/samples/sap.f/FlexibleColumnLayoutWithOneColumnStart.feature.spec.js |
 | 2276 | 2276 | 1 | I select "Block" in the input "Popin layout options" | test/features/samples/sap.m/FacetFilterLight.feature.spec.js |
 | 2264 | 2264 | 1 | I press the 1. row | test/features/samples/sap.f/FlexibleColumnLayoutWithOneColumnStart.feature.spec.js |
+
+## after 3: mouse click at the seen point, no URL wait outside Fiori elements, no waiting for fades or settled partial matches (2026-12-10, d6cd218 + uncommitted changes)
+
+Raw times: [step-times/2026-12-10-after-3.jsonl](step-times/2026-12-10-after-3.jsonl). Milliseconds. "own" is what the step time limit counts
+(page loads and UI5 busy left out), "raw" the whole step.
+
+| | steps | mean | sd | median | p90 | p99 | max |
+|---|--:|--:|--:|--:|--:|--:|--:|
+| own | 6399 | 92 | 205 | 41 | 231 | 830 | 3108 |
+| raw | 6399 | 492 | 836 | 86 | 1966 | 3103 | 7966 |
+| own, per part | 6399 | 91 | 200 | 41 | 231 | 814 | 2376 |
+
+Per kind of step (own), most total time first:
+
+| | steps | mean | sd | median | p90 | p99 | max |
+|---|--:|--:|--:|--:|--:|--:|--:|
+| I press the button "…" | 273 | 244 | 190 | 185 | 491 | 981 | 1319 |
+| I press the n. row | 215 | 261 | 313 | 179 | 419 | 1906 | 2376 |
+| I select "…" in the input "…" | 54 | 938 | 337 | 808 | 1532 | 1835 | 1835 |
+| I should see the row "…" | 230 | 194 | 164 | 132 | 476 | 722 | 949 |
+| I press "…" key | 177 | 165 | 103 | 120 | 298 | 508 | 532 |
+| I press the button "…" at the "…" | 105 | 270 | 280 | 204 | 452 | 1829 | 2140 |
+| I should see the button "…" | 537 | 49 | 39 | 34 | 89 | 177 | 487 |
+| I write "…" into the input "…" | 96 | 263 | 160 | 210 | 496 | 903 | 903 |
+| I select "…" in the n. combobox | 32 | 789 | 132 | 800 | 926 | 1070 | 1070 |
+| I should see the title "…" | 283 | 69 | 36 | 63 | 108 | 197 | 252 |
+| I press the n. button | 62 | 284 | 201 | 226 | 560 | 996 | 996 |
+| I should see the button "…" at the "…" | 244 | 66 | 54 | 47 | 124 | 289 | 411 |
+| I should see the input "…" | 215 | 68 | 60 | 52 | 134 | 319 | 403 |
+| I press the tab "…" | 58 | 220 | 146 | 192 | 474 | 649 | 649 |
+| the value of the input "…" is "…" | 130 | 96 | 85 | 68 | 165 | 467 | 504 |
+| I press the link "…" | 42 | 251 | 161 | 202 | 422 | 712 | 712 |
+| I expect that the n. row is "…" | 70 | 122 | 85 | 96 | 203 | 526 | 526 |
+| I should see the title "…" at the "…" | 105 | 79 | 48 | 69 | 126 | 285 | 297 |
+| I should not see a dialog | 67 | 118 | 54 | 100 | 202 | 341 | 341 |
+| I press the checkbox "…" | 28 | 264 | 185 | 170 | 584 | 632 | 632 |
+| I should see the tab "…" | 120 | 56 | 37 | 41 | 125 | 166 | 174 |
+| I write "…" into the n. textbox | 27 | 233 | 126 | 191 | 422 | 625 | 625 |
+| I should not see a popover | 64 | 96 | 27 | 90 | 134 | 198 | 198 |
+| I expect that the tab "…" is "…" | 60 | 97 | 49 | 83 | 172 | 280 | 280 |
+| I press the slider "…" | 34 | 149 | 84 | 112 | 278 | 423 | 423 |
+| I press the link "…" at the "…" | 25 | 160 | 46 | 149 | 216 | 248 | 248 |
+| I should see a dialog | 67 | 55 | 90 | 25 | 103 | 599 | 599 |
+| I select "…" in "…" at the "…" | 5 | 728 | 49 | 731 | 805 | 805 | 805 |
+| I expect that the checkbox "…" is "…" | 31 | 117 | 88 | 77 | 236 | 363 | 363 |
+| I write "…" into the input "…" at the "…" | 12 | 292 | 138 | 258 | 491 | 567 | 567 |
+| I should see a popover | 64 | 54 | 94 | 19 | 189 | 605 | 605 |
+| I should see the columns | 2 | 1665 | 1444 | 3108 | 3108 | 3108 | 3108 |
+| I should see the link "…" | 66 | 48 | 29 | 39 | 80 | 204 | 204 |
+| I press the switch "…" | 15 | 172 | 117 | 99 | 332 | 447 | 447 |
+| I add the product "…" in the category "…" | 2 | 1274 | 48 | 1321 | 1321 | 1321 | 1321 |
+| I should see the slider "…" | 36 | 67 | 43 | 59 | 132 | 214 | 214 |
+| I press the n. checkbox | 14 | 170 | 56 | 164 | 209 | 325 | 325 |
+| I press the n. switch | 12 | 185 | 94 | 173 | 288 | 432 | 432 |
+| I should see the checkbox "…" | 32 | 67 | 41 | 57 | 129 | 153 | 153 |
+| I press "…" at the "…" | 6 | 354 | 266 | 380 | 708 | 708 | 708 |
+| I should see the link "…" at the "…" | 25 | 77 | 45 | 70 | 134 | 198 | 198 |
+| I press the radio "…" | 11 | 161 | 84 | 139 | 202 | 405 | 405 |
+| no errors occurred | 1126 | 2 | 1 | 1 | 3 | 7 | 13 |
+| the value of the n. textbox is "…" | 26 | 66 | 44 | 46 | 115 | 226 | 226 |
+| I expect that the switch "…" is "…" | 16 | 92 | 63 | 61 | 201 | 243 | 243 |
+| I should see the rows | 1 | 1238 | 0 | 1238 | 1238 | 1238 | 1238 |
+| I should see the input "…" at the "…" | 16 | 76 | 36 | 79 | 147 | 153 | 153 |
+| I expect that the button "…" is "…" | 16 | 75 | 31 | 72 | 142 | 145 | 145 |
+| I write "…" into "…" | 6 | 194 | 23 | 205 | 220 | 220 | 220 |
+| I press the slider "…" at the "…" | 6 | 191 | 58 | 190 | 311 | 311 | 311 |
+| I expect that the radio "…" is "…" | 12 | 90 | 61 | 73 | 94 | 287 | 287 |
+| the value of the n. combobox is "…" | 20 | 54 | 20 | 55 | 74 | 112 | 112 |
+| I press the tab "…" at the "…" | 5 | 207 | 76 | 220 | 332 | 332 | 332 |
+| I should see rows | 4 | 240 | 212 | 212 | 594 | 594 | 594 |
+| I go back | 1 | 945 | 0 | 945 | 945 | 945 | 945 |
+| I expect that the n. checkbox is "…" | 14 | 66 | 32 | 56 | 125 | 154 | 154 |
+| I press the n. slider | 5 | 185 | 40 | 181 | 231 | 231 | 231 |
+| the value of the input "…" at the "…" is "…" | 11 | 83 | 52 | 65 | 96 | 239 | 239 |
+| I expect that the n. switch is "…" | 12 | 74 | 25 | 82 | 103 | 107 | 107 |
+| I select "…" in "…" | 1 | 856 | 0 | 856 | 856 | 856 | 856 |
+| I press the n. tab | 4 | 199 | 114 | 144 | 395 | 395 | 395 |
+| the value of "…" is "…" | 10 | 77 | 40 | 74 | 169 | 169 | 169 |
+| I should see the text "…" at the "…" | 5 | 150 | 108 | 186 | 286 | 286 | 286 |
+| I should see the radio "…" | 12 | 60 | 43 | 34 | 130 | 142 | 142 |
+| I press the searchbox "…" | 2 | 352 | 67 | 419 | 419 | 419 | 419 |
+| I expect that the button "…" at the "…" is "…" | 9 | 76 | 20 | 81 | 119 | 119 | 119 |
+| I should see the switch "…" | 14 | 45 | 20 | 45 | 79 | 86 | 86 |
+| I should see the row "…" at the "…" | 1 | 621 | 0 | 621 | 621 | 621 | 621 |
+| I open the toolbar overflow if present | 1 | 586 | 0 | 586 | 586 | 586 | 586 |
+| I write "…" into "…" at the "…" | 3 | 186 | 29 | 177 | 225 | 225 | 225 |
+| I should see the text "…" in the n. row | 3 | 184 | 64 | 190 | 260 | 260 | 260 |
+| I press the option "…" | 1 | 519 | 0 | 519 | 519 | 519 | 519 |
+| I write "…" | 3 | 157 | 152 | 55 | 372 | 372 | 372 |
+| I should see the tab "…" at the "…" | 10 | 46 | 16 | 46 | 74 | 74 | 74 |
+| I write "…" into the n. input | 3 | 155 | 32 | 150 | 196 | 196 | 196 |
+| I expect that the tab "…" at the "…" is "…" | 5 | 91 | 41 | 79 | 170 | 170 | 170 |
+| I press the checkbox "…" in the row "…" | 1 | 375 | 0 | 375 | 375 | 375 | 375 |
+| the value of "…" at the "…" is "…" | 5 | 63 | 5 | 64 | 67 | 67 | 67 |
+| I press the n. radio | 1 | 299 | 0 | 299 | 299 | 299 | 299 |
+| I press the checkbox "…" in the n. row | 1 | 287 | 0 | 287 | 287 | 287 | 287 |
+| I expect that the input "…" is "…" | 4 | 70 | 21 | 77 | 95 | 95 | 95 |
+| I remember the value of "…" as "…" | 3 | 84 | 45 | 55 | 147 | 147 | 147 |
+| I should see the slider "…" at the "…" | 6 | 41 | 12 | 44 | 56 | 56 | 56 |
+| I expect that the n. radio is "…" | 1 | 223 | 0 | 223 | 223 | 223 | 223 |
+| I use a "…" | 3 | 74 | 77 | 27 | 182 | 182 | 182 |
+| I should see the text "…" | 5 | 43 | 17 | 47 | 63 | 63 | 63 |
+| I expect that "…" is "…" | 3 | 68 | 35 | 44 | 118 | 118 | 118 |
+| I write "…" into the n. searchbox | 1 | 156 | 0 | 156 | 156 | 156 | 156 |
+| the value of the n. input is "…" | 4 | 35 | 3 | 37 | 39 | 39 | 39 |
+| I press the n. button at the "…" | 1 | 127 | 0 | 127 | 127 | 127 | 127 |
+| I remember the value of the n. text in the n. row as "…" | 1 | 123 | 0 | 123 | 123 | 123 | 123 |
+| I press the textbox "…" | 1 | 122 | 0 | 122 | 122 | 122 | 122 |
+| I should see n items | 1 | 121 | 0 | 121 | 121 | 121 | 121 |
+| I hover over the button "…" | 1 | 120 | 0 | 120 | 120 | 120 | 120 |
+| I expect that the slider "…" is "…" | 2 | 60 | 11 | 70 | 70 | 70 | 70 |
+| I press the n. item at the "…" | 1 | 111 | 0 | 111 | 111 | 111 | 111 |
+| I press the n. combobox | 1 | 107 | 0 | 107 | 107 | 107 | 107 |
+| I should not see the button "…" at the "…" | 1 | 95 | 0 | 95 | 95 | 95 | 95 |
+| I should not see the button "…" | 1 | 87 | 0 | 87 | 87 | 87 | 87 |
+| I should see a text at the "…" | 2 | 31 | 6 | 36 | 36 | 36 | 36 |
+| I remember the ID of "…" as "…" | 1 | 45 | 0 | 45 | 45 | 45 | 45 |
+| I should see n rows | 1 | 43 | 0 | 43 | 43 | 43 | 43 |
+| I expect that the n. tab is "…" | 1 | 37 | 0 | 37 | 37 | 37 | 37 |
+| I should see an option | 1 | 35 | 0 | 35 | 35 | 35 | 35 |
+| the value of the n. searchbox is "…" | 1 | 32 | 0 | 32 | 32 | 32 | 32 |
+| I look at the "…" | 1 | 12 | 0 | 12 | 12 | 12 | 12 |
+| the URL should contain "…" | 4 | 2 | 0 | 2 | 3 | 3 | 3 |
+| I am logged in as "…" | 1 | 8 | 0 | 8 | 8 | 8 | 8 |
+| I open the site "…" with the parameters: "…" | 1 | 1 | 0 | 1 | 1 | 1 | 1 |
+| I look at the whole page | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| I navigate to the site "…" | 3 | -165 | 263 | 21 | 21 | 21 | 21 |
+| I open the site "…" | 1195 | -12 | 245 | 0 | 0 | 1 | 3 |
+
+Slowest steps (own):
+
+| own | raw | parts | step | feature |
+|--:|--:|--:|---|---|
+| 3108 | 3108 | 3 | I should see the columns | test/features/steps/tables.feature.spec.js |
+| 2376 | 2376 | 1 | I press the 1. row | test/features/samples/sap.ui.table/OData2.feature.spec.js |
+| 2168 | 2168 | 1 | I press the 1. row | test/features/samples/sap.f/FlexibleColumnLayoutWithFullscreenPage.feature.spec.js |
+| 2140 | 2140 | 1 | I press the button "Use Title on the Left" at the "page header" | test/features/samples/sap.uxap/ObjectPageSubSectionSized.feature.spec.js |
+| 1906 | 1906 | 1 | I press the 1. row | test/features/samples/sap.f/FlexibleColumnLayoutWithFullscreenPage.feature.spec.js |
+| 1835 | 1835 | 1 | I select "None" in the input "Hide columns with importance" | test/features/samples/sap.m/TableAutoPopin.feature.spec.js |
+| 1829 | 1829 | 1 | I press the button "Use Title on the Left" at the "page header" | test/features/samples/sap.uxap/ObjectPageSubSectionSized.feature.spec.js |
+| 1810 | 1810 | 1 | I select "None" in the input "Hide columns with importance" | test/features/samples/sap.m/TableAutoPopin.feature.spec.js |
+| 1793 | 1793 | 1 | I press the 1. row | test/features/samples/sap.ui.table/OData2.feature.spec.js |
+| 1640 | 1640 | 1 | I select "Block" in the input "Popin layout options" | test/features/samples/sap.m/FacetFilterLight.feature.spec.js |
+| 1608 | 1608 | 1 | I select "Block" in the input "Popin layout options" | test/features/samples/sap.uxap/ObjectPageSubSectionHiddenTitle.feature.spec.js |
+| 1581 | 1581 | 1 | I select "Block" in the input "Popin layout options" | test/features/samples/sap.uxap/ObjectPageSubSectionHiddenTitle.feature.spec.js |
+| 1561 | 1561 | 1 | I press the 1. row | test/features/samples/sap.f/FlexibleColumnLayoutWithOneColumnStart.feature.spec.js |
+| 1532 | 1532 | 1 | I select "Block" in the input "Popin layout options" | test/features/samples/sap.m/Table.feature.spec.js |
+| 1508 | 1508 | 1 | I select "Block" in the input "Popin layout options" | test/features/samples/sap.m/FacetFilterLight.feature.spec.js |
 

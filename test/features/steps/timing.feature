@@ -25,3 +25,15 @@ Feature: No step waits for what a user would not wait for
 		Then I should see the text "Product saved" at the "message toast"
 		When I press the button "Add"
 		Then I should see a dialog
+
+	Scenario: A field that matches only in part waits while the page is still drawn
+		Given I open the site "Drawn late"
+		When I write "Rome" into the input "Travel"
+		Then the value of the input "Travel" is "Rome"
+		And the value of the input "Travel Status" is ""
+
+	Scenario: On a page that is drawn, a field that matches only in part is taken at once
+		Given I open the site "Drawn late"
+		And I should see the input "Travel"
+		When I write "Rome" into the input "Agen"
+		Then the value of the input "Agency" is "Rome"

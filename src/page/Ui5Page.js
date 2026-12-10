@@ -107,7 +107,7 @@ export class Ui5Page {
 		}
 		await this.#load(async () => {
 			await this.page.goto(target.href);
-			await this.waiting.untilUrlSteady();
+			await this.waiting.untilUrlSteady({ always: true });
 			await this.waiting.untilReady();
 		});
 	}
@@ -355,9 +355,9 @@ export class Ui5Page {
 	 * @example await ui5.press(await ui5.findControl("button", "Save", { strict: true }))
 	 */
 	async press(element) {
-		// A press in a row leaves the list for its object. Like going back, wait until the list has
-		// written its state into the URL (Fiori elements' sap-iapp-state, right after its rows show):
-		// that write would undo a navigation started before it.
+		// A press in a row leaves the list for its object. Like going back, wait until a Fiori elements
+		// list has written its state into the URL (sap-iapp-state, right after its rows show): that
+		// write would undo a navigation started before it.
 		const inRow = element[MATCH]?.inRow ?? await element.evaluate((el) => !!el.closest("[role=row]")).catch(() => false);
 		if (inRow) {
 			await this.waiting.untilUrlSteady();
@@ -427,6 +427,8 @@ export class Ui5Page {
 		const POPUPS = ".sapMPopover, .sapMDialog, .sapMSltPicker";
 		const popups = this.page.locator(POPUPS.split(", ").map((p) => `${p}:visible`).join(", "));
 		const values = popups.locator("[role=option], [role=gridcell]").locator("visible=true");
+		// asked now, while the page is quiet: once the option is clicked the list closes and every look waits
+		const multiSelect = await box.evaluate((el) => !!el.closest(".sapMMultiComboBox"));
 		await userClick(box);
 		await this.waiting.untilSettled();
 		if (!(await values.count())) {
@@ -446,7 +448,6 @@ export class Ui5Page {
 		// another one, such as the dialog the box is in.
 		const listId = await option.evaluate((el, popups) => el.closest(popups)?.id ?? "", POPUPS);
 		await userClick(option);
-		const multiSelect = await box.evaluate((el) => !!el.closest(".sapMMultiComboBox"));
 		if (!multiSelect && listId) {
 			// single selection closes the list; waitFor checks every frame, expect only every 100-500 ms
 			await this.page.locator(`[id="${listId}"]`).waitFor({ state: "hidden" });

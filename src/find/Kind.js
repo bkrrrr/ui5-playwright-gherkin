@@ -1,7 +1,7 @@
 // A <kind> of control as a step names it: "button", "row", "tab", "text" ... and how to find one.
 // The kinds and their ARIA roles are data in src/vocabulary/kind.js.
 
-import { DEFAULT_TIMEOUT, Finder, sleep } from "./Finder.js";
+import { DEFAULT_TIMEOUT, Finder, MATCH, lookAt, sleep } from "./Finder.js";
 import { Table } from "../table/Table.js";
 import { INPUT_KINDS, KIND_ROLES, POPUP_KINDS, ROW_KINDS, TEXT_KINDS } from "../vocabulary/kind.js";
 
@@ -149,9 +149,10 @@ export class Kind {
 		const deadline = Date.now() + timeout;
 		do {
 			for (const group of groups) {
-				const visible = group.locator("visible=true");
-				if (await visible.count() >= position) {
-					return visible.nth(position - 1);
+				// the one element looked at in the page, as findOne does: the click needs not ask again
+				const { visible, matches: [match] } = await lookAt(group, position - 1);
+				if (match) {
+					return Object.assign(visible.nth(position - 1), { [MATCH]: match });
 				}
 			}
 			await sleep(50);
