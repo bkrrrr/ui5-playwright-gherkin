@@ -4,10 +4,19 @@
 // click the control's root element at once: waiting for the stand-in to become clickable only runs
 // into the timeout (5 s per step).
 
+import { MATCH, describeMatches } from "./Finder.js";
+
 /** @param {import("@playwright/test").Locator} locator */
 export async function userClick(locator) {
 	const control = locator.locator("xpath=ancestor-or-self::*[@data-sap-ui][1]");
-	if (await standsIn(locator)) {
+	// a locator from the Finder knows already; any other is asked
+	let standsIn = locator[MATCH] ? locator[MATCH].standsIn : await ask(locator);
+	if (standsIn === null) {
+		// outside the window: what covers it shows only once it is scrolled into view
+		await locator.scrollIntoViewIfNeeded({ timeout: 5_000 }).catch(() => {});
+		standsIn = await ask(locator);
+	}
+	if (standsIn) {
 		await control.click({ timeout: 5_000 });
 		return;
 	}
@@ -21,25 +30,8 @@ export async function userClick(locator) {
 	}
 }
 
-/**
- * Does the element only stand in for its UI5 control? Invisible (UI5's pseudo-invisible text, fully
- * transparent) or covered by another part of the same control. Does not wait.
- */
-async function standsIn(locator) {
-	return locator.evaluate((el) => {
-		// a part of a control (a control's root is clicked as it is)
-		const control = el.hasAttribute("data-sap-ui") ? null : el.closest("[data-sap-ui]");
-		if (!control) {
-			return false;
-		}
-		if (el.matches(".sapUiPseudoInvisibleText, .sapUiInvisibleText") || el.ownerDocument.defaultView.getComputedStyle(el).opacity === "0") {
-			return true;
-		}
-		const box = el.getBoundingClientRect();
-		if (!box.width || !box.height) {
-			return false;
-		}
-		const hit = el.ownerDocument.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-		return !!hit && hit !== el && !el.contains(hit) && control.contains(hit);
-	}, null, { timeout: 5_000 }).catch(() => false);
+/** Does it stand in for its control? One round trip, no waiting; null: outside the window. */
+async function ask(locator) {
+	const [first] = await locator.evaluateAll(describeMatches).catch(() => []);
+	return first ? first.standsIn : false;
 }

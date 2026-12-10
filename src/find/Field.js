@@ -53,7 +53,8 @@ export class Field {
 	static #namedExactly(root, label) {
 		return [
 			root.getByLabel(label, { exact: true }),
-			...INPUT_ROLES.map((role) => root.getByRole(role, { name: label, exact: true })),
+			// the input roles in one query: Playwright works out accessible names once per query
+			INPUT_ROLES.map((role) => root.getByRole(role, { name: label, exact: true })).reduce((a, b) => a.or(b)),
 			root.getByPlaceholder(label, { exact: true })
 		];
 	}
@@ -62,7 +63,7 @@ export class Field {
 	static #namedInPart(root, label) {
 		return [
 			root.getByLabel(label),
-			...INPUT_ROLES.map((role) => root.getByRole(role, { name: label })),
+			INPUT_ROLES.map((role) => root.getByRole(role, { name: label })).reduce((a, b) => a.or(b)),
 			root.getByPlaceholder(label),
 			root.getByTitle(label, { exact: true })
 		];

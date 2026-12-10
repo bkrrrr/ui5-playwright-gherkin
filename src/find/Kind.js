@@ -154,7 +154,7 @@ export class Kind {
 					return visible.nth(position - 1);
 				}
 			}
-			await sleep(100);
+			await sleep(50);
 		} while (Date.now() < deadline);
 		const counts = await Promise.all(groups.map((g) => g.locator("visible=true").count()));
 		const count = Math.max(...counts);

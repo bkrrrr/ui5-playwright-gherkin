@@ -4,22 +4,60 @@
 import { expect } from "#expect";
 
 /** Visible busy indicators of UI5 (local busy state, BusyDialog, BusyIndicator). */
-const BUSY = ".sapUiLocalBusyIndicator:visible, .sapMBusyDialog:visible, .sapUiBlockLayerOnly:visible";
+const BUSY = ".sapUiLocalBusyIndicator, .sapMBusyDialog, .sapUiBlockLayerOnly";
 /** An open dialog or popover (not a BusyDialog): what the user works with while it is open. */
-const OPEN_POPUP = "[role=dialog]:not(.sapMBusyDialog):visible, [role=alertdialog]:visible";
+const OPEN_POPUP = "[role=dialog]:not(.sapMBusyDialog), [role=alertdialog]";
 /**
  * Busy indicators that keep a user from working in an open dialog: the dialog's own, a BusyDialog,
  * the global BusyIndicator. A page busy behind the dialog does not: an app may keep a page busy
  * until the dialog is answered (an extension asking something while saving).
  */
-const BUSY_FOR_POPUP = "[role=dialog] .sapUiLocalBusyIndicator:visible, [role=alertdialog] .sapUiLocalBusyIndicator:visible, .sapMBusyDialog:visible, .sapUiBlockLayerOnly:visible";
+const BUSY_FOR_POPUP = "[role=dialog] .sapUiLocalBusyIndicator, [role=alertdialog] .sapUiLocalBusyIndicator, .sapMBusyDialog, " +
+	".sapUiBlockLayerOnly";
 /**
  * Popups (dialogs, popovers) still opening: UI5 marks them until they have opened, on a timer
  * rather than a CSS animation. Meanwhile UI5 blocks keys in them and moves the focus into them
  * when done, so a field focused before that loses the focus again. Not a hint container: UI5's
  * invisible helper popup (opacity 0) keeps the mark for a second, and no user waits for it.
  */
-const OPENING = ".sapUiPopupInitial:not(.sapUiHintContainer):visible";
+const OPENING = ".sapUiPopupInitial:not(.sapUiHintContainer)";
+/**
+ * Popups closing: a dialog fading out has lost sapMDialogOpen, a popover fading out has
+ * sapMPopoverOpacityTransition. Until they are gone a step would look into them (the open popup is
+ * where steps look), so they are waited for like opening ones.
+ */
+const CLOSING = ".sapMDialog:not(.sapMDialogOpen), .sapMPopover.sapMPopoverOpacityTransition";
+const SELECTORS = { BUSY, OPEN_POPUP, BUSY_FOR_POPUP, OPENING, CLOSING };
+
+/**
+ * What keeps a user waiting right now, in one look at the page (one round trip): busy (a visible busy
+ * indicator; with a popup open only the popup's own), opening (a popup still opening or closing), animating (a
+ * finite CSS animation running; endless ones, busy dots and skeletons, and a MessageToast's fade, which
+ * stands in nobody's way, do not count). Visible as Playwright's :visible: a box and not
+ * visibility: hidden. Looks after `frames` animation frames. Self-contained: it runs in the page.
+ */
+async function uiState({ BUSY, OPEN_POPUP, BUSY_FOR_POPUP, OPENING, CLOSING, frames }) {
+	// after an action, UI5 reacts in the next frames (renders, starts opening a popup): look after them
+	for (let i = 0; i < frames; i++) {
+		await new Promise((resolve) => {
+			window.requestAnimationFrame(resolve);
+			setTimeout(resolve, 100); // no frames while hidden
+		});
+	}
+	const visible = (el) => {
+		const box = el.getBoundingClientRect();
+		return box.width > 0 && box.height > 0 && el.ownerDocument.defaultView.getComputedStyle(el).visibility !== "hidden";
+	};
+	const any = (selector) => [...document.querySelectorAll(selector)].some(visible);
+	const popupOpen = any(OPEN_POPUP);
+	return {
+		busy: any(popupOpen ? BUSY_FOR_POPUP : BUSY),
+		opening: any(OPENING) || any(CLOSING),
+		animating: document.getAnimations().some((animation) => animation.playState === "running" &&
+			Number.isFinite(animation.effect?.getComputedTiming?.().endTime ?? Infinity) &&
+			!animation.effect?.target?.closest?.(".sapMMessageToast"))
+	};
+}
 
 export class Waiting {
 	/** @param {import("@playwright/test").Page} page */
@@ -49,21 +87,13 @@ export class Waiting {
 	/** ms spent waiting while UI5 showed itself busy: the app's time, which the step time limit leaves out. */
 	busy = 0;
 
+	/** @returns {Promise<{ busy: boolean, opening: boolean, animating: boolean }>} */
+	async #state(frames = 0) {
+		return this.page.evaluate(uiState, { ...SELECTORS, frames });
+	}
+
 	async untilNotBusy({ timeout = 10_000 } = {}) {
-		const start = Date.now();
-		let wasBusy = false;
-		try {
-			await this.#until(async () => {
-				const popupOpen = (await this.page.locator(OPEN_POPUP).count()) > 0;
-				const idle = (await this.page.locator(popupOpen ? BUSY_FOR_POPUP : BUSY).count()) === 0;
-				wasBusy ||= !idle;
-				return idle;
-			}, timeout, "UI5 is still busy");
-		} finally {
-			if (wasBusy) {
-				this.busy += Date.now() - start;
-			}
-		}
+		await this.#wait({ busy: timeout });
 	}
 
 	/**
@@ -71,20 +101,58 @@ export class Waiting {
 	 * call, a fragment loaded on first use) is waited for by the step that names it (`at the "dialog"`).
 	 */
 	async untilPopupsOpened({ timeout = 5_000 } = {}) {
-		await this.#until(async () => (await this.page.locator(OPENING).count()) === 0, timeout, "a popup is still opening");
+		await this.#wait({ busy: 0, opening: timeout });
 	}
 
 	/**
-	 * Checks until `done` says so, every 30 ms: expect's polling waits 100, 250, 500 ms between
-	 * checks, so a step would go on up to half a second after UI5 is done.
+	 * Not busy, popups have opened, and finite CSS animations have ended. Busy fails after 10 s, a
+	 * popup still opening 5 s after that; animations are waited for up to `timeout`, then it goes on.
 	 */
-	async #until(done, timeout, failure) {
-		const deadline = Date.now() + timeout;
-		while (!(await done())) {
-			if (Date.now() >= deadline) {
-				throw new Error(`${failure} after ${timeout} ms`);
+	async untilSettled({ timeout = 2_000 } = {}) {
+		this.#note();
+		await this.#wait({ busy: 10_000, opening: 5_000, animations: timeout, frames: 2 });
+	}
+
+	/**
+	 * Looks at the page (uiState) every 30 ms until what is asked for is over; when all is quiet at
+	 * once, that is one round trip. expect's polling would wait 100, 250, 500 ms between looks, so a
+	 * step would go on up to half a second after UI5 is done. Timeouts in ms, 0: not waited for;
+	 * opening and animations count from when UI5 was last busy. Time seen busy goes into `busy`. The first
+	 * look waits `frames` animation frames in the page (still one round trip): what an action set off starts.
+	 */
+	async #wait({ busy = 10_000, opening = 0, animations = 0, frames = 0 }) {
+		let start = Date.now();
+		let busySince = 0;
+		try {
+			for (;;) {
+				const state = await this.#state(frames);
+				frames = 0;
+				const now = Date.now();
+				if (busy && state.busy) {
+					busySince ||= now;
+					if (now - start >= busy) {
+						throw new Error(`UI5 is still busy after ${busy} ms`);
+					}
+				} else {
+					if (busySince) {
+						this.busy += now - busySince;
+						busySince = 0;
+						start = now;
+					}
+					if (opening && state.opening) {
+						if (now - start >= opening) {
+							throw new Error(`a popup is still opening after ${opening} ms`);
+						}
+					} else if (!animations || !state.animating || now - start >= animations) {
+						return;
+					}
+				}
+				await this.page.waitForTimeout(30);
 			}
-			await this.page.waitForTimeout(30);
+		} finally {
+			if (busySince) {
+				this.busy += Date.now() - busySince;
+			}
 		}
 	}
 
@@ -103,18 +171,4 @@ export class Waiting {
 		}
 	}
 
-	/**
-	 * Not busy, popups have opened, and finite CSS animations have ended (document.getAnimations()).
-	 * Endless animations (busy dots, skeletons) are ignored, and so is a MessageToast fading in or out:
-	 * it stands in nobody's way (its fade takes a second). After `timeout` it goes on anyway.
-	 */
-	async untilSettled({ timeout = 2_000 } = {}) {
-		this.#note();
-		await this.untilNotBusy();
-		await this.untilPopupsOpened();
-		const animationsEnded = () => !document.getAnimations().some((animation) => animation.playState === "running" &&
-			Number.isFinite(animation.effect?.getComputedTiming?.().endTime ?? Infinity) &&
-			!animation.effect?.target?.closest?.(".sapMMessageToast"));
-		await this.page.waitForFunction(animationsEnded, null, { timeout, polling: 50 }).catch(() => {});
-	}
 }

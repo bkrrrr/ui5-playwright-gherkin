@@ -6,7 +6,7 @@
 import { CucumberExpression, ParameterTypeRegistry } from "@cucumber/cucumber-expressions";
 import { Areas } from "../find/Areas.js";
 import { Field } from "../find/Field.js";
-import { Finder } from "../find/Finder.js";
+import { Finder, MATCH } from "../find/Finder.js";
 import { Kind } from "../find/Kind.js";
 import { userClick } from "../find/click.js";
 import { TargetReference } from "../grammar/TargetReference.js";
@@ -358,7 +358,8 @@ export class Ui5Page {
 		// A press in a row leaves the list for its object. Like going back, wait until the list has
 		// written its state into the URL (Fiori elements' sap-iapp-state, right after its rows show):
 		// that write would undo a navigation started before it.
-		if (await element.evaluate((el) => !!el.closest("[role=row]")).catch(() => false)) {
+		const inRow = element[MATCH]?.inRow ?? await element.evaluate((el) => !!el.closest("[role=row]")).catch(() => false);
+		if (inRow) {
 			await this.waiting.untilUrlSteady();
 		}
 		await userClick(element);

@@ -62,7 +62,9 @@ export const REGION_ROLES = ["dialog", "alertdialog", "region", "group", "toolba
 /**
  * Open dialogs and popovers, where steps look without a location; an input's picker list (Select,
  * ComboBox, suggestions) does not count. A closing dialog loses sapMDialogOpen at once but stays in
- * the DOM, fading out, for about 300 ms. One still opening does not count yet either (see OPENED).
+ * the DOM, fading out, for about 300 ms; a closing popover gets sapMPopoverOpacityTransition (its fade
+ * out). One still opening does not count yet either (see OPENED).
  */
-export const OPEN_POPUPS = `.sapMDialog.sapMDialogOpen:visible${OPENED}, .sapMPopover:visible:not(.sapMSltPicker)${OPENED}, ` +
+export const OPEN_POPUPS = `.sapMDialog.sapMDialogOpen:visible${OPENED}, ` +
+	`.sapMPopover:visible:not(.sapMSltPicker):not(.sapMPopoverOpacityTransition)${OPENED}, ` +
 	`.sapMMsgPopover:visible${OPENED}`;

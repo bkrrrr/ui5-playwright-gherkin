@@ -20,6 +20,13 @@ const AMBIGUITY_GRACE = 2_000;
 /** How long a partial match must be the best one before it counts (the exact one may still render). */
 const PARTIAL_GRACE = 1_000;
 const PARTIAL = Symbol("partial");
+/** How often a find looks again while its element is not there yet, in ms. */
+const POLL = 50;
+/**
+ * On a found locator: what describeMatches() saw of it (standsIn, inRow ...), so the action that
+ * follows needs not ask the page again.
+ */
+export const MATCH = Symbol.for("ui5-playwright-gherkin.match");
 
 export class Finder {
 	/**
@@ -48,17 +55,19 @@ export class Finder {
 		do {
 			let wait = false;
 			let hiddenOnly = null;
-			for (const candidate of candidates) {
-				const visible = candidate.locator("visible=true");
-				if (!(await visible.count())) {
+			// One after the other, best first, until one decides: the page runs queries one at a time,
+			// so asking all at once would only make it work through every candidate.
+			for (let i = 0; i < candidates.length; i++) {
+				const { visible, matches } = await lookAt(candidates[i]);
+				if (!matches.length) {
 					continue;
 				}
-				const meant = await meaningful(visible);
+				const meant = matches.filter((m) => !m.hidden && !m.contained);
 				if (!meant.length) {
 					hiddenOnly ||= visible; // only aria-hidden matches: helpers, unless nothing else matches
 					continue;
 				}
-				if (candidate[PARTIAL]) {
+				if (candidates[i][PARTIAL]) {
 					// Only part of the text matches ("Travel" in "Travel Status"): while the page is
 					// still rendering the exact one may appear, so give it a moment.
 					partialSince ||= Date.now();
@@ -76,7 +85,7 @@ export class Finder {
 					}
 					throw new Error(ambiguous(what, meant));
 				}
-				return visible.nth(meant[0].index);
+				return Object.assign(visible.nth(meant[0].index), { [MATCH]: meant[0] });
 			}
 			if (!wait && hiddenOnly) {
 				// Shown but hidden from screen readers, which get the text another way: sap.ui.table's
@@ -86,7 +95,7 @@ export class Finder {
 			if (!wait) {
 				ambiguousSince = 0;
 			}
-			await sleep(100);
+			await sleep(POLL);
 		} while (Date.now() < deadline);
 		const hint = explain ? await explain().catch(() => "") : "";
 		throw new Error(`${what} not found (waited ${timeout} ms).${hint ? " " + hint : ""}`);
@@ -117,7 +126,7 @@ export class Finder {
 					return visible;
 				}
 			}
-			await sleep(100);
+			await sleep(POLL);
 		} while (Date.now() < deadline);
 		throw new Error(`${what} not found (waited ${timeout} ms).`);
 	}
@@ -161,20 +170,70 @@ export class Finder {
 }
 
 /**
- * The matches a user means: not hidden from assistive technology (UI5 keeps aria-hidden
- * helper inputs next to its controls) and not inside another match (a label inside its
- * button counts once). Returns their index among the matches and a short name.
+ * The visible matches of a candidate, described (describeMatches): one query, one round trip.
+ * @param {Locator} candidate
  */
-async function meaningful(locator) {
-	return locator.evaluateAll((els) => els.map((el, index) => ({ el, index }))
-		.filter(({ el }) => !el.closest("[aria-hidden=true]"))
-		.filter(({ el }, _, all) => !all.some((other) => other.el !== el && other.el.contains(el)))
-		.map(({ el, index }) => ({
+async function lookAt(candidate) {
+	const visible = candidate.locator("visible=true");
+	const matches = await visible.evaluateAll(describeMatches).catch((error) => {
+		// the page navigates (a click before this step): nothing to see yet, look again
+		if (/context was destroyed|navigat|Target closed|detached/i.test(error.message)) {
+			return [];
+		}
+		throw error;
+	});
+	return { visible, matches };
+}
+
+/**
+ * What a user makes of matching elements, worked out in the page in one go. hidden: hidden from
+ * assistive technology (UI5 keeps aria-hidden helper inputs next to its controls); contained: inside
+ * another match (a label inside its button counts once); standsIn: only stands in for its UI5 control
+ * (see find/click.js; null: outside the window, not known), for the first few not inside another.
+ * Self-contained: it runs in the page.
+ * @param {Element[]} els
+ */
+export function describeMatches(els) {
+	const shown = els.filter((el) => !el.closest("[aria-hidden=true]"));
+	const standsIn = (el) => {
+		// a part of a control (a control's root is clicked as it is)
+		const control = el.hasAttribute("data-sap-ui") ? null : el.closest("[data-sap-ui]");
+		if (!control) {
+			return false;
+		}
+		const view = el.ownerDocument.defaultView;
+		if (el.matches(".sapUiPseudoInvisibleText, .sapUiInvisibleText") || view.getComputedStyle(el).opacity === "0") {
+			return true; // invisible
+		}
+		const box = el.getBoundingClientRect();
+		if (!box.width || !box.height) {
+			return false;
+		}
+		// covered by another part of the same control (a Select's text over its combobox); outside the
+		// window nothing is hit: unknown (null) until it is scrolled into view
+		const x = box.left + box.width / 2;
+		const y = box.top + box.height / 2;
+		if (x < 0 || y < 0 || x >= view.innerWidth || y >= view.innerHeight) {
+			return null;
+		}
+		const hit = el.ownerDocument.elementFromPoint(x, y);
+		return !!hit && hit !== el && !el.contains(hit) && control.contains(hit);
+	};
+	let checked = 0;
+	return els.map((el, index) => {
+		const hidden = !shown.includes(el);
+		const contained = !hidden && shown.some((other) => other !== el && other.contains(el));
+		return {
 			index,
+			hidden,
+			contained,
 			name: (el.innerText || el.getAttribute("aria-label") || el.value || "").replace(/\s+/g, " ").trim().slice(0, 40),
 			input: el.matches("input, textarea, [role=textbox], [role=combobox]"),
-			labelledBy: el.getAttribute("aria-labelledby") ?? ""
-		})));
+			labelledBy: el.getAttribute("aria-labelledby") ?? "",
+			inRow: !!el.closest("[role=row]"),
+			standsIn: !contained && checked++ < 3 ? standsIn(el) : false
+		};
+	});
 }
 
 /**
