@@ -427,14 +427,20 @@ export class Ui5Page {
 		const POPUPS = ".sapMPopover, .sapMDialog, .sapMSltPicker";
 		const popups = this.page.locator(POPUPS.split(", ").map((p) => `${p}:visible`).join(", "));
 		const values = popups.locator("[role=option], [role=gridcell]").locator("visible=true");
-		// asked now, while the page is quiet: once the option is clicked the list closes and every look waits
-		const multiSelect = await box.evaluate((el) => !!el.closest(".sapMMultiComboBox"));
+		// what the find saw of the box (else asked now, while the page is quiet: once the option is clicked
+		// the list closes and every look waits)
+		const comboBox = box[MATCH]?.comboBox ?? await box.evaluate((el) =>
+			el.closest(".sapMMultiComboBox") ? "multi" : el.closest(".sapMComboBox") ? "single" : "");
 		await userClick(box);
+		if (comboBox) {
+			// a click in a ComboBox's text does not open its list (its arrow is not focusable): F4 does
+			await this.page.keyboard.press("F4");
+		}
 		await this.waiting.untilSettled();
 		if (!(await values.count())) {
-			// ComboBox: the arrow is not focusable; a field with a dropdown value help (sap.ui.mdc)
-			// opens on F4 too
-			await box.press("F4");
+			// F4 again: a ComboBox that opened on the click closed on it; a field with a dropdown value help
+			// (sap.ui.mdc) opens on F4 too
+			await this.page.keyboard.press("F4");
 		}
 		const list = popups.last();
 		// Options of a list; a dropdown value help (sap.ui.mdc) shows its values as table rows
@@ -446,9 +452,9 @@ export class Ui5Page {
 		], { what: `option "${value}"` });
 		// The list the option is in, pinned: once it has closed, "the last visible popup" would be
 		// another one, such as the dialog the box is in.
-		const listId = await option.evaluate((el, popups) => el.closest(popups)?.id ?? "", POPUPS);
+		const listId = option[MATCH]?.popup ?? await option.evaluate((el, popups) => el.closest(popups)?.id ?? "", POPUPS);
 		await userClick(option);
-		if (!multiSelect && listId) {
+		if (comboBox !== "multi" && listId) {
 			// single selection closes the list; waitFor checks every frame, expect only every 100-500 ms
 			await this.page.locator(`[id="${listId}"]`).waitFor({ state: "hidden" });
 		}

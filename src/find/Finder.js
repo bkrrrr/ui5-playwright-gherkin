@@ -178,6 +178,7 @@ export class Finder {
 /**
  * The visible matches of a candidate, described (describeMatches): one query, one round trip.
  * @param {Locator} candidate
+ * @param {number} [nth]  only the nth (0-based) match
  */
 export async function lookAt(candidate, nth) {
 	const visible = candidate.locator("visible=true");
@@ -208,7 +209,7 @@ export function describeMatches(els, nth) {
 	}
 	const shown = els.filter((el) => !el.closest("[aria-hidden=true]"));
 	// unchanged: ms since the page's DOM last changed (as uiState in page/Waiting.js notes it)
-	const page = els[0]?.ownerDocument.defaultView;
+	const page = /** @type {any} */ (els[0]?.ownerDocument.defaultView);
 	if (page && !page.__ui5Drawn) {
 		page.__ui5Drawn = { at: Date.now() };
 		new page.MutationObserver(() => {
@@ -254,10 +255,15 @@ export function describeMatches(els, nth) {
 			index: index + offset,
 			hidden,
 			contained,
-			name: (el.innerText || el.getAttribute("aria-label") || el.value || "").replace(/\s+/g, " ").trim().slice(0, 40),
+			name: (/** @type {HTMLElement} */ (el).innerText || el.getAttribute("aria-label") ||
+				/** @type {HTMLInputElement} */ (el).value || "").replace(/\s+/g, " ").trim().slice(0, 40),
 			input: el.matches("input, textarea, [role=textbox], [role=combobox]"),
 			labelledBy: el.getAttribute("aria-labelledby") ?? "",
 			inRow: !!el.closest("[role=row]"),
+			// for select: a ComboBox opens its list on F4 (a click in its text does not), a MultiComboBox
+			// keeps it open; the popup an option is in
+			comboBox: el.closest(".sapMMultiComboBox") ? "multi" : el.closest(".sapMComboBox") ? "single" : "",
+			popup: el.closest(".sapMPopover, .sapMDialog, .sapMSltPicker")?.id ?? "",
 			unchanged,
 			...(!contained && checked++ < 3 ? look(el) : { standsIn: false })
 		};

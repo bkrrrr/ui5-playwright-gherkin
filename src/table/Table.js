@@ -7,9 +7,12 @@ import { DEFAULT_TIMEOUT, sleep } from "../find/Finder.js";
 const TABLES = "[role=grid], [role=treegrid], table";
 /** What has rows to count: tables, and lists and trees too. */
 const ROW_CONTAINERS = "[role=grid], [role=treegrid], [role=list], [role=tree], table";
-/** Rows that are not data: header rows, "no data", the growing trigger, pop-in sub rows. */
+/**
+ * Rows that are not data: header rows, "no data", the growing trigger, pop-in sub rows, and sap.ui.table's
+ * rows without data (its empty rows, and all rows while it shows "No data": its data has not come yet).
+ */
 const NOT_DATA = ":not(.sapMListTblHeader):not(.sapMListNoData):not(.sapMGrowingListTrigger)" +
-	":not(.sapMListTblSubRow):not(.sapUiTableColHdrTr)";
+	":not(.sapMListTblSubRow):not(.sapUiTableColHdrTr):not(.sapUiTableRowHidden):not(.sapUiTableEmpty *)";
 /** Cells of a row, without UI5's helper cells (highlight, navigation, selection), whatever
  * their role: the selection cell is a gridcell too. */
 const HELPER_CELLS = ":not(.sapMListTblHighlightCell):not(.sapMListTblNavigatedCell):not(.sapMListTblSelCol):not(.sapMListTblDummyCell)";

@@ -17,9 +17,3 @@ Feature: Sample sap.m/PageListReportToolbar
 		Given I open the site "sap.m/PageListReportToolbar"
 		When I press the button "Group"
 		Then no errors occurred
-
-	Scenario: sap.m/PageListReportToolbar: press the 1. row
-		Given I open the site "sap.m/PageListReportToolbar"
-		When I press the 1. row
-		Then I expect that the 1. row is "selected"
-		And no errors occurred

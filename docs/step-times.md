@@ -10,6 +10,7 @@ Runs of the repository's tests with `UI5_STEP_TIMES=1`, newest last (`node scrip
 | after 1 | 148 | 51 | 376 | 952 s | 4910 s | 827 | 459 | 142 | 59 | 31 | |
 | after 2 | 141 | 46 | 378 | 902 s | 4356 s | 843 | 451 | 130 | 49 | 27 | 43.9 min |
 | after 3 | 92 | 41 | 231 | 586 s | 3151 s | 437 | 205 | 26 | 14 | 8 | 31.3 min |
+| after 4 | 88 | 39 | 232 | 559 s | 3069 s | 408 | 188 | 18 | 6 | 5 | 30.4 min |
 
 What changed and what was learned:
 
@@ -40,6 +41,19 @@ What changed and what was learned:
 
   Left over 1000 ms: selects (open, settle, pick, close: about 800 ms), and steps where the app itself blocks
   the page while it re-renders (an Object Page header: one second after a 26 ms click).
+
+- **after 4**: the limit is 1000 ms now.
+  - "The 1. row" of a sap.ui.table without data (its "No data" overlay over empty rows) is not a row:
+    the step waits for data, where it used to click an empty row.
+  - select: on a ComboBox F4 at once after the click (a click in its text does not open the list), and
+    what the find saw (MultiComboBox, the option's list) is not asked again.
+  - the mouse clicks the seen point only on a page whose DOM has been still for 100 ms (an Object Page tab
+    was clicked while its header still moved), and also after scrolling a field into view.
+  - a link that loads another page: until UI5 shows a view there is the app's time.
+  - samples whose app is slow on purpose get their own limit by tag (`@ui5StepTimeLimit:<ms>`, written by
+    the generator with the reason): a mock backend with a 2 s delay, simulated card loading, a column that
+    opens and changes width, a table or Object Page that re-renders completely, a popover loaded on first
+    use. The steps over 1000 ms in the table above are mostly those.
 
 The cost is mostly the browser working out selectors (30-60 ms for a role query on a large UI5 page on the
 oven), less the round trip itself (5-10 ms). What is left over the limit: Playwright's own click (150-320 ms
@@ -635,4 +649,152 @@ Slowest steps (own):
 | 1561 | 1561 | 1 | I press the 1. row | test/features/samples/sap.f/FlexibleColumnLayoutWithOneColumnStart.feature.spec.js |
 | 1532 | 1532 | 1 | I select "Block" in the input "Popin layout options" | test/features/samples/sap.m/Table.feature.spec.js |
 | 1508 | 1508 | 1 | I select "Block" in the input "Popin layout options" | test/features/samples/sap.m/FacetFilterLight.feature.spec.js |
+
+## after 4 (2026-12-10, 4bba033 + uncommitted changes)
+
+Raw times: [step-times/2026-12-10-after-4.jsonl](step-times/2026-12-10-after-4.jsonl). Milliseconds. "own" is what the step time limit counts
+(page loads and UI5 busy left out), "raw" the whole step.
+
+| | steps | mean | sd | median | p90 | p99 | max |
+|---|--:|--:|--:|--:|--:|--:|--:|
+| own | 6383 | 88 | 203 | 39 | 232 | 749 | 5969 |
+| raw | 6383 | 481 | 831 | 82 | 1946 | 2896 | 10183 |
+| own, per part | 6383 | 87 | 199 | 39 | 232 | 735 | 5969 |
+
+Per kind of step (own), most total time first:
+
+| | steps | mean | sd | median | p90 | p99 | max |
+|---|--:|--:|--:|--:|--:|--:|--:|
+| I press the button "…" | 275 | 244 | 210 | 175 | 477 | 1284 | 1563 |
+| I press the n. row | 211 | 270 | 433 | 210 | 393 | 1336 | 5969 |
+| I should see the row "…" | 228 | 185 | 161 | 120 | 420 | 740 | 943 |
+| I select "…" in the input "…" | 50 | 730 | 206 | 697 | 1010 | 1525 | 1525 |
+| I write "…" into the input "…" | 97 | 275 | 173 | 213 | 478 | 1109 | 1109 |
+| I press "…" key | 176 | 150 | 103 | 102 | 274 | 518 | 526 |
+| I should see the button "…" | 537 | 47 | 50 | 32 | 87 | 209 | 845 |
+| I select "…" in the n. combobox | 33 | 710 | 125 | 711 | 890 | 1002 | 1002 |
+| I press the button "…" at the "…" | 104 | 217 | 226 | 158 | 462 | 649 | 2068 |
+| I should see the title "…" | 281 | 68 | 49 | 62 | 114 | 208 | 593 |
+| I press the n. button | 62 | 305 | 196 | 243 | 612 | 971 | 971 |
+| I should see the button "…" at the "…" | 242 | 57 | 44 | 43 | 97 | 252 | 391 |
+| I should see the input "…" | 215 | 63 | 57 | 46 | 118 | 311 | 384 |
+| I press the tab "…" | 58 | 233 | 133 | 232 | 453 | 564 | 564 |
+| the value of the input "…" is "…" | 132 | 93 | 98 | 67 | 144 | 377 | 915 |
+| I press the link "…" | 43 | 251 | 193 | 202 | 532 | 1070 | 1070 |
+| I expect that the n. row is "…" | 70 | 128 | 75 | 92 | 233 | 417 | 417 |
+| I should see the title "…" at the "…" | 103 | 77 | 41 | 68 | 129 | 195 | 250 |
+| I should not see a dialog | 67 | 114 | 54 | 96 | 159 | 374 | 374 |
+| I write "…" into the n. textbox | 27 | 268 | 121 | 237 | 409 | 767 | 767 |
+| I press the checkbox "…" | 28 | 249 | 150 | 177 | 496 | 567 | 567 |
+| I should see the tab "…" | 118 | 52 | 36 | 42 | 123 | 167 | 186 |
+| I should not see a popover | 63 | 92 | 23 | 85 | 121 | 173 | 173 |
+| I expect that the tab "…" is "…" | 60 | 88 | 49 | 72 | 156 | 273 | 273 |
+| I should see a dialog | 67 | 71 | 145 | 27 | 213 | 970 | 970 |
+| I press the slider "…" | 34 | 126 | 59 | 117 | 185 | 324 | 324 |
+| I should see a popover | 64 | 66 | 160 | 17 | 161 | 1134 | 1134 |
+| I press the link "…" at the "…" | 25 | 162 | 58 | 162 | 251 | 290 | 290 |
+| I expect that the checkbox "…" is "…" | 31 | 126 | 101 | 90 | 213 | 485 | 485 |
+| I select "…" in "…" at the "…" | 5 | 672 | 29 | 675 | 711 | 711 | 711 |
+| I write "…" into the input "…" at the "…" | 12 | 264 | 86 | 311 | 329 | 428 | 428 |
+| I should see the columns | 2 | 1569 | 1360 | 2929 | 2929 | 2929 | 2929 |
+| I should see the link "…" | 66 | 43 | 24 | 36 | 73 | 125 | 125 |
+| I press the switch "…" | 15 | 179 | 109 | 111 | 349 | 392 | 392 |
+| I press the n. switch | 12 | 217 | 109 | 184 | 391 | 502 | 502 |
+| I press the n. checkbox | 14 | 176 | 45 | 163 | 263 | 265 | 265 |
+| I add the product "…" in the category "…" | 2 | 1199 | 94 | 1292 | 1292 | 1292 | 1292 |
+| I press the radio "…" | 11 | 216 | 143 | 188 | 272 | 636 | 636 |
+| I press "…" at the "…" | 6 | 371 | 247 | 381 | 704 | 704 | 704 |
+| I should see the slider "…" | 36 | 60 | 48 | 62 | 97 | 291 | 291 |
+| I should see the checkbox "…" | 31 | 64 | 45 | 53 | 130 | 189 | 189 |
+| I should see the link "…" at the "…" | 25 | 79 | 43 | 70 | 142 | 174 | 174 |
+| no errors occurred | 1129 | 1 | 1 | 1 | 2 | 6 | 9 |
+| the value of the n. textbox is "…" | 26 | 61 | 43 | 48 | 110 | 250 | 250 |
+| I expect that the switch "…" is "…" | 16 | 89 | 55 | 64 | 183 | 207 | 207 |
+| I write "…" into "…" | 6 | 223 | 38 | 219 | 269 | 269 | 269 |
+| I press the tab "…" at the "…" | 5 | 266 | 115 | 219 | 491 | 491 | 491 |
+| the value of the n. combobox is "…" | 20 | 64 | 29 | 53 | 119 | 123 | 123 |
+| I should see the rows | 1 | 1242 | 0 | 1242 | 1242 | 1242 | 1242 |
+| I should see the input "…" at the "…" | 16 | 74 | 37 | 66 | 144 | 146 | 146 |
+| I expect that the button "…" is "…" | 16 | 74 | 35 | 63 | 116 | 189 | 189 |
+| I press the n. tab | 4 | 241 | 90 | 272 | 372 | 372 | 372 |
+| I expect that the radio "…" is "…" | 12 | 78 | 42 | 66 | 132 | 194 | 194 |
+| I should see rows | 4 | 234 | 227 | 154 | 623 | 623 | 623 |
+| I expect that the n. checkbox is "…" | 14 | 66 | 35 | 56 | 137 | 158 | 158 |
+| I press the slider "…" at the "…" | 6 | 145 | 65 | 178 | 226 | 226 | 226 |
+| I select "…" in "…" | 1 | 821 | 0 | 821 | 821 | 821 | 821 |
+| the value of the input "…" at the "…" is "…" | 11 | 74 | 18 | 74 | 94 | 115 | 115 |
+| I press the n. slider | 5 | 155 | 38 | 146 | 217 | 217 | 217 |
+| I should see the row "…" at the "…" | 1 | 760 | 0 | 760 | 760 | 760 | 760 |
+| I go back | 1 | 754 | 0 | 754 | 754 | 754 | 754 |
+| the value of "…" is "…" | 10 | 74 | 36 | 58 | 158 | 158 | 158 |
+| I should see the tab "…" at the "…" | 10 | 73 | 91 | 57 | 341 | 341 | 341 |
+| I should see the switch "…" | 14 | 52 | 31 | 46 | 74 | 148 | 148 |
+| I should see the text "…" in the n. row | 3 | 234 | 30 | 234 | 271 | 271 | 271 |
+| I press the searchbox "…" | 2 | 348 | 79 | 426 | 426 | 426 | 426 |
+| I expect that the n. switch is "…" | 12 | 57 | 28 | 44 | 91 | 133 | 133 |
+| I open the toolbar overflow if present | 1 | 664 | 0 | 664 | 664 | 664 | 664 |
+| I should see the radio "…" | 12 | 54 | 34 | 41 | 106 | 115 | 115 |
+| I write "…" into "…" at the "…" | 3 | 213 | 17 | 211 | 235 | 235 | 235 |
+| I expect that the button "…" at the "…" is "…" | 9 | 70 | 20 | 64 | 119 | 119 | 119 |
+| I press the option "…" | 1 | 553 | 0 | 553 | 553 | 553 | 553 |
+| I should see the text "…" at the "…" | 5 | 103 | 84 | 38 | 211 | 211 | 211 |
+| I write "…" into the n. input | 3 | 156 | 41 | 130 | 214 | 214 | 214 |
+| I write "…" | 3 | 126 | 78 | 92 | 233 | 233 | 233 |
+| I expect that the tab "…" at the "…" is "…" | 5 | 75 | 12 | 67 | 93 | 93 | 93 |
+| I press the checkbox "…" in the row "…" | 1 | 358 | 0 | 358 | 358 | 358 | 358 |
+| I press the checkbox "…" in the n. row | 1 | 345 | 0 | 345 | 345 | 345 | 345 |
+| I expect that the input "…" is "…" | 4 | 85 | 27 | 72 | 131 | 131 | 131 |
+| the value of "…" at the "…" is "…" | 5 | 66 | 7 | 65 | 76 | 76 | 76 |
+| I use a "…" | 3 | 107 | 123 | 24 | 281 | 281 | 281 |
+| I press the n. radio | 1 | 305 | 0 | 305 | 305 | 305 | 305 |
+| I expect that "…" is "…" | 3 | 65 | 30 | 48 | 107 | 107 | 107 |
+| I expect that the n. radio is "…" | 1 | 192 | 0 | 192 | 192 | 192 | 192 |
+| I remember the value of "…" as "…" | 3 | 62 | 34 | 39 | 111 | 111 | 111 |
+| I should see the text "…" | 5 | 37 | 16 | 41 | 55 | 55 | 55 |
+| I write "…" into the n. searchbox | 1 | 179 | 0 | 179 | 179 | 179 | 179 |
+| I should see the slider "…" at the "…" | 6 | 29 | 8 | 33 | 41 | 41 | 41 |
+| the value of the n. input is "…" | 4 | 42 | 9 | 41 | 56 | 56 | 56 |
+| I press the n. button at the "…" | 1 | 154 | 0 | 154 | 154 | 154 | 154 |
+| I should see n items | 1 | 147 | 0 | 147 | 147 | 147 | 147 |
+| I press the textbox "…" | 1 | 145 | 0 | 145 | 145 | 145 | 145 |
+| I hover over the button "…" | 1 | 141 | 0 | 141 | 141 | 141 | 141 |
+| I press the n. item at the "…" | 1 | 139 | 0 | 139 | 139 | 139 | 139 |
+| I press the n. combobox | 1 | 124 | 0 | 124 | 124 | 124 | 124 |
+| I remember the value of the n. text in the n. row as "…" | 1 | 120 | 0 | 120 | 120 | 120 | 120 |
+| I expect that the slider "…" is "…" | 2 | 48 | 1 | 49 | 49 | 49 | 49 |
+| I should not see the button "…" at the "…" | 1 | 88 | 0 | 88 | 88 | 88 | 88 |
+| I should not see the button "…" | 1 | 80 | 0 | 80 | 80 | 80 | 80 |
+| I remember the ID of "…" as "…" | 1 | 50 | 0 | 50 | 50 | 50 | 50 |
+| the value of the n. searchbox is "…" | 1 | 46 | 0 | 46 | 46 | 46 | 46 |
+| I should see an option | 1 | 42 | 0 | 42 | 42 | 42 | 42 |
+| I should see a text at the "…" | 2 | 19 | 1 | 19 | 19 | 19 | 19 |
+| I should see n rows | 1 | 36 | 0 | 36 | 36 | 36 | 36 |
+| I expect that the n. tab is "…" | 1 | 29 | 0 | 29 | 29 | 29 | 29 |
+| I am logged in as "…" | 1 | 16 | 0 | 16 | 16 | 16 | 16 |
+| the URL should contain "…" | 4 | 4 | 2 | 5 | 6 | 6 | 6 |
+| I look at the "…" | 1 | 10 | 0 | 10 | 10 | 10 | 10 |
+| I look at the whole page | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| I open the site "…" with the parameters: "…" | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| I navigate to the site "…" | 3 | -148 | 264 | 32 | 44 | 44 | 44 |
+| I open the site "…" | 1191 | -13 | 247 | 0 | 0 | 1 | 2 |
+
+Slowest steps (own):
+
+| own | raw | parts | step | feature |
+|--:|--:|--:|---|---|
+| 5969 | 5969 | 1 | I press the 1. row | test/features/samples/sap.ui.table/OData2.feature.spec.js |
+| 2929 | 2929 | 3 | I should see the columns | test/features/steps/tables.feature.spec.js |
+| 2068 | 2068 | 1 | I press the button "Use Title on the Left" at the "page header" | test/features/samples/sap.uxap/ObjectPageSubSectionSized.feature.spec.js |
+| 1677 | 1677 | 1 | I press the 1. row | test/features/samples/sap.f/FlexibleColumnLayoutWithFullscreenPage.feature.spec.js |
+| 1563 | 1563 | 1 | I press the button "Loading time Start loading" | test/features/samples/sap.ui.integration/CardsLoading.feature.spec.js |
+| 1525 | 1525 | 1 | I select "None" in the input "Hide columns with importance" | test/features/samples/sap.m/TableAutoPopin.feature.spec.js |
+| 1508 | 1508 | 1 | I press the button "Loading time Start loading" | test/features/samples/sap.ui.integration/CardsLoading.feature.spec.js |
+| 1358 | 1358 | 1 | I select "Block" in the input "Popin layout options" | test/features/samples/sap.uxap/ObjectPageSubSectionHiddenTitle.feature.spec.js |
+| 1336 | 1336 | 1 | I press the 1. row | test/features/samples/sap.f/FlexibleColumnLayoutWithOneColumnStart.feature.spec.js |
+| 1328 | 1328 | 1 | I press the 1. row | test/features/samples/sap.f/ShellBarWithFlexibleColumnLayout.feature.spec.js |
+| 1292 | 1292 | 4 | I add the product "Tablet" in the category "Tablets" | test/features/steps/macros.feature.spec.js |
+| 1284 | 1284 | 1 | I press the button "dataMode to 'Active' Start loading" | test/features/samples/sap.ui.integration/LazyLoading.feature.spec.js |
+| 1242 | 1242 | 2 | I should see the rows | test/features/steps/tables.feature.spec.js |
+| 1134 | 1134 | 1 | I should see a popover | test/features/samples/sap.m/PopoverNavCon.feature.spec.js |
+| 1109 | 1109 | 1 | I write "Test" into the input "Name on card" | test/features/samples/sap.ui.layout/BlockLayoutDefault.feature.spec.js |
 

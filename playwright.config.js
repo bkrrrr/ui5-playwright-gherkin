@@ -41,9 +41,9 @@ export default defineConfig({
 		// as recommended (README): no fading dialogs and toasts to wait for
 		ui5AnimationMode: "none",
 		// strict: a step that takes longer fails (page loads not counted), so a wait for nothing shows up.
-		// Steps take 100-600 ms; slow CI machines need the rest. A timeout run into (5 s) or a fade waited
-		// for (up to 2 s) is over it.
-		ui5StepTimeLimit: 1500,
+		// Steps take 40-300 ms (docs/step-times.md); a busy CI machine doubles that. A timeout run into (5 s), a
+		// fade or a partial match waited for (1-2 s) is over it. Apps slow on purpose: @ui5StepTimeLimit:<ms>.
+		ui5StepTimeLimit: 1000,
 		ui5Sites: {
 			"Sample": "sample.html?id={0}", "Products": "fixtures/products.html", "Products with a sub-page": "fixtures/products-nav.html",
 			"Prices": "fixtures/prices.html", "Who am I": "fixtures/whoami.html", "Drawn late": "fixtures/drawn-late.html", "*": "sample.html?id={name}"

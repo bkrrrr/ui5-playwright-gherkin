@@ -5,32 +5,42 @@
 // into the timeout (5 s per step).
 //
 // Fast: a locator from the Finder comes with what the page showed when it was found. When that was a
-// moment ago and a click at the element's centre reaches it (on top there, enabled, in the window), the
-// mouse clicks there at once. Playwright's click checks the same in several round trips (scrolled into
-// view, stable, enabled, hit) before it sends the same mouse events: 100-300 ms per click on a busy machine.
+// moment ago, on a page not being drawn any more, and a click at the element's centre reaches it (on top
+// there, enabled, in the window), the mouse clicks there at once. Playwright's click checks the same in
+// several round trips (scrolled into view, stable, enabled, hit) before it sends the same mouse events:
+// 100-300 ms per click on a busy machine.
 
 import { MATCH, describeMatches } from "./Finder.js";
 
 /** How old a look at the page may be for its point to be clicked: older, the page may have moved. */
 const FRESH = 200;
+/**
+ * How long the page's DOM must have been unchanged at that look: a page still being drawn moves things
+ * (an Object Page's header and anchor bar), and Playwright's click checks right before it clicks.
+ */
+const STILL = 100;
 
 /** @param {import("@playwright/test").Locator} locator */
 export async function userClick(locator) {
-	const match = locator[MATCH];
 	const mouse = locator.page?.()?.mouse; // not in every driver (the sandbox's clicks run in the page)
-	if (match?.point && Date.now() - match.seen < FRESH && typeof mouse?.click === "function") {
+	// a locator from the Finder knows what the page showed (an old look keeps all but where to click);
+	// any other is looked at now
+	let match = locator[MATCH];
+	if (match && Date.now() - match.seen >= FRESH) {
+		match = { ...match, point: undefined };
+	}
+	match ??= await look(locator);
+	if (match.standsIn === null) {
+		// outside the window: what covers it, and where a click lands, shows once it is scrolled into view
+		await locator.scrollIntoViewIfNeeded({ timeout: 5_000 }).catch(() => {});
+		match = await look(locator);
+	}
+	if (match.point && match.unchanged >= STILL && typeof mouse?.click === "function") {
 		await mouse.click(match.point.x, match.point.y);
 		return;
 	}
 	const control = locator.locator("xpath=ancestor-or-self::*[@data-sap-ui][1]");
-	// a locator from the Finder knows already; any other is asked
-	let standsIn = match ? match.standsIn : await ask(locator);
-	if (standsIn === null) {
-		// outside the window: what covers it shows only once it is scrolled into view
-		await locator.scrollIntoViewIfNeeded({ timeout: 5_000 }).catch(() => {});
-		standsIn = await ask(locator);
-	}
-	if (standsIn) {
+	if (match.standsIn) {
 		await control.click({ timeout: 5_000 });
 		return;
 	}
@@ -44,8 +54,8 @@ export async function userClick(locator) {
 	}
 }
 
-/** Does it stand in for its control? One round trip, no waiting; null: outside the window. */
-async function ask(locator) {
+/** What describeMatches() sees of it now: one round trip, no waiting. standsIn null: outside the window. */
+async function look(locator) {
 	const [first] = await locator.evaluateAll(describeMatches).catch(() => []);
-	return first ? first.standsIn : false;
+	return first ? { ...first, seen: Date.now() } : { standsIn: false };
 }

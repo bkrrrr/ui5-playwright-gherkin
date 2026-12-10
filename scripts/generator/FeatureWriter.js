@@ -6,6 +6,29 @@ const CHECK_OVERFLOW_BEFORE = {
 	"sap.m/TableMultiSelectMode": new Set(['I should see the button "Add randomized product"'])
 };
 
+/**
+ * Samples whose app is slow on purpose: their own step time limit (@ui5StepTimeLimit:<ms>) and why.
+ * Everything else runs under the limit of playwright.config.js.
+ */
+const SLOW = {
+	"sap.ui.integration/LazyLoading": [4000, "its cards' data comes after a delay it simulates (Time for requesting the card data)"],
+	"sap.ui.integration/CardsLoading": [4000, "its cards' data comes after a delay it simulates (Loading time)"],
+	"sap.m/PopoverNavCon": [2000, "its popover is loaded from the server on first use (Fragment.load) and then built"],
+	"sap.ui.table/OData2": [10000, "its mock backend answers every request after 2 s (MockServer autoRespondAfter)"],
+	"sap.uxap/ObjectPageSubSectionSized": [4000, "switching the title re-renders the whole Object Page"],
+	"sap.f/FlexibleColumnLayoutWithFullscreenPage": [3000, "a row opens the next column: it loads and renders its views, the columns change width"],
+	"sap.f/FlexibleColumnLayoutWithOneColumnStart": [3000, "a row opens the next column: it loads and renders its views, the columns change width"],
+	"sap.f/ShellBarWithFlexibleColumnLayout": [3000, "a row opens the next column: it loads and renders its views, the columns change width"],
+	"sap.m/Table": [2500, "a table option (popin layout, columns, selection mode) re-renders the whole table"],
+	"sap.m/TableMultiSelectMode": [2500, "a table option (popin layout, columns, selection mode) re-renders the whole table"],
+	"sap.m/TableScrollToIndex": [3000, "a row opens the next column: it loads and renders its views, the columns change width"],
+	"sap.m/TableAutoPopin": [2500, "a table option (popin layout, columns, selection mode) re-renders the whole table"],
+	"sap.m/FacetFilterLight": [2500, "a table option (popin layout, columns, selection mode) re-renders the whole table"],
+	"sap.m/FacetFilterSimple": [2500, "a table option (popin layout, columns, selection mode) re-renders the whole table"],
+	"sap.m/FacetFilterCustomFilters": [2500, "a table option (popin layout, columns, selection mode) re-renders the whole table"],
+	"sap.uxap/ObjectPageSubSectionHiddenTitle": [2500, "a table option (popin layout, columns, selection mode) re-renders the whole table"]
+};
+
 /** Steps that act are "When", what is checked after them is "Then". */
 const keywordOf = (step) => (/^(I press|I write|I select|I hover)/.test(step) ? "When" : "Then");
 
@@ -15,7 +38,9 @@ const keywordOf = (step) => (/^(I press|I write|I select|I hover)/.test(step) ? 
  * The first interaction shares the scenario with the checks (one page load less).
  */
 export function writeFeature(name, { checks, interactions }) {
-	const lines = [HEADER, "@smoke", `Feature: Sample ${name}`];
+	const slow = SLOW[name];
+	const lines = [HEADER, ...(slow ? [`# ${slow[1]}`] : []), `@smoke${slow ? ` @ui5StepTimeLimit:${slow[0]}` : ""}`,
+		`Feature: Sample ${name}`];
 	const scenario = (title, steps) => {
 		lines.push("", `\tScenario: ${title}`, `\t\tGiven I open the site "${name}"`);
 		steps.forEach(([keyword, step], i) => lines.push(`\t\t${i && steps[i - 1][0] === keyword ? "And" : keyword} ${step}`));

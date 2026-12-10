@@ -52,10 +52,11 @@ async function uiState({ BUSY, OPEN_POPUP, BUSY_FOR_POPUP, OPENING, CLOSING, fra
 	}
 	// when the DOM last changed, for the Finder (describeMatches): a page still being drawn may yet
 	// show a better match. Noted from the first look on, so after every action.
-	if (!window.__ui5Drawn) {
-		window.__ui5Drawn = { at: Date.now() };
+	const page = /** @type {any} */ (window);
+	if (!page.__ui5Drawn) {
+		page.__ui5Drawn = { at: Date.now() };
 		new window.MutationObserver(() => {
-			window.__ui5Drawn.at = Date.now();
+			page.__ui5Drawn.at = Date.now();
 		}).observe(document, { subtree: true, childList: true, characterData: true });
 	}
 	const visible = (el) => {
@@ -115,9 +116,10 @@ export class Waiting {
 			if (!/context was destroyed|navigat/i.test(error.message)) {
 				throw error;
 			}
-			// the action loads another page (a link): its load is the app's time, then look again
+			// the action loads another page (a link): its load, until UI5 shows a view there, is the app's time
 			const start = Date.now();
 			await this.page.waitForLoadState("domcontentloaded").catch(() => {});
+			await this.page.locator(".sapUiView :visible").first().waitFor({ state: "attached", timeout: 10_000 }).catch(() => {});
 			this.busy += Date.now() - start;
 			return this.#state(frames);
 		}
