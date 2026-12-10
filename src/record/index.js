@@ -12,3 +12,4 @@ export { ODataRecorder } from "./odata/ODataRecorder.js";
 export { parseMetadata } from "./odata/metadata.js";
 export { pairBatch, parseMultipart } from "./odata/batch.js";
 export { defaultMockPaths, mockFiles } from "./odata/files.js";
+export { watchFrameData } from "./odata/frame.js";
