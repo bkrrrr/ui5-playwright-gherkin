@@ -6,6 +6,8 @@
 		// dependencies by their own .d.ts only: not their JavaScript (an npm package "url" hoisted by
 		// another workspace would shadow Node's url module there)
 		"maxNodeModuleJsDepth": 0,
+		// a dependency linked by a workspace (the archsoft root) counts as one from node_modules, as in CI
+		"preserveSymlinks": true,
 		"noEmit": false,
 		"declaration": true,
 		"emitDeclarationOnly": true,

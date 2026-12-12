@@ -189,7 +189,27 @@ defineSteps({ Given, When, Then });                 // your Cucumber's
 const world = { page, ui5: new Ui5Page(page, { sites: { Orders: "index.html#/orders" } }) };
 ```
 
-The steps and classes import `expect` as `#expect` (package.json `imports`), which is Playwright's. A browser bundle must map `#expect` to its own `expect` (an alias in the bundler).
+The steps and classes import `expect` as `#expect` (package.json `imports`): Playwright's in Node, and
+[sandbox-playwright-gherkin](https://github.com/bkrrrr/sandbox-playwright-gherkin)'s under the `browser`
+condition, so a bundler that resolves for the browser needs no alias.
+
+**A run without Playwright Test** (`ui5-playwright-gherkin/runner`, Node and browser): feature files run
+with these steps (and a repo's macros) on sandbox-playwright-gherkin's runner, against any page with
+Playwright's API. In a browser, `ui5-playwright-gherkin/frame` gives that page over a same-origin frame.
+
+```js
+import { runFeatures, world } from "ui5-playwright-gherkin/runner";
+import { framePage } from "ui5-playwright-gherkin/frame";
+
+const page = framePage({ frame: document.querySelector("iframe"), baseURL: location.href });
+const { result } = runFeatures([{ uri: "features/orders.feature", source }], {
+	macros, tags: "not @skip", createWorld: () => world(page, { sites: { Orders: "index.html#/orders" } })
+});
+console.log((await result).results.map((r) => `${r.scenario.name}: ${r.status}`));
+```
+
+It also has what an editor needs: `stepChecker()` (syntax errors, steps no sentence says), `formatFeature`
+(Cucumber's layout) and `isDisabled`/`setDisabled` (the `@skip` tag).
 
 ## Recording
 
