@@ -43,6 +43,37 @@ const SELECTORS = { BUSY, OPEN_POPUP, BUSY_FOR_POPUP, OPENING, CLOSING };
  * visibility: hidden. Looks after `frames` animation frames. Self-contained: it runs in the page.
  */
 async function uiState({ BUSY, OPEN_POPUP, BUSY_FOR_POPUP, OPENING, CLOSING, frames }) {
+	// Apps still starting count as busy: when done they set their initial focus (Fiori elements: the List Report's
+	// search field) and would take it from a field a step has just clicked. Asked through their own APIs.
+
+	/** The launchpad has not yet opened the app of the address (#Object-action): it is not its current app. */
+	async function launching(page) {
+		const intent = page.location.hash.replace(/^#/, "").split(/[?&]/)[0];
+		if (!page.sap?.ushell?.Container || !/^[\w.]+-[\w.]+$/.test(intent) || intent === "Shell-home") return false;
+		const lifeCycle = await page.sap.ushell.Container.getServiceAsync("AppLifeCycle").catch(() => null);
+		const app = lifeCycle?.getCurrentApplication();
+		if (!lifeCycle) return false;
+		if (!app || app.homePage) return true;
+		const shown = await app.getIntent?.().catch(() => null);
+		return !!shown && `${shown.semanticObject}-${shown.action}` !== intent;
+	}
+
+	/** A shown page of a Fiori elements (V4) app is not ready yet. Only where Fiori elements is loaded. */
+	function pageNotReady(page) {
+		const AppComponent = page.sap?.ui?.require?.("sap/fe/core/AppComponent");
+		if (!AppComponent) return false;
+		const apps = Object.values(page.sap.ui.require("sap/ui/core/Component").registry.all())
+			.filter((c) => c instanceof AppComponent && c.getRootControl()?.getDomRef()?.offsetParent);
+		const notReady = (view) => view.getController().pageReady?.isPageReady() === false;
+		return apps.some((app) => {
+			try {
+				return app.getRootViewController().getVisibleViews().some(notReady);
+			} catch {
+				return true; // between two pages
+			}
+		});
+	}
+
 	// after an action, UI5 reacts in the next frames (renders, starts opening a popup): look after them
 	for (let i = 0; i < frames; i++) {
 		await new Promise((resolve) => {
@@ -73,7 +104,7 @@ async function uiState({ BUSY, OPEN_POPUP, BUSY_FOR_POPUP, OPENING, CLOSING, fra
 	};
 	const popupOpen = any(OPEN_POPUP);
 	return {
-		busy: any(popupOpen ? BUSY_FOR_POPUP : BUSY),
+		busy: any(popupOpen ? BUSY_FOR_POPUP : BUSY) || await launching(page) || pageNotReady(page),
 		opening: any(OPENING) || any(CLOSING),
 		animating: document.getAnimations().some((animation) => animation.playState === "running" &&
 			Number.isFinite(animation.effect?.getComputedTiming?.().endTime ?? Infinity) && moves(animation))
