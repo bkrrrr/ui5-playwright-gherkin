@@ -90,6 +90,16 @@ async function uiState({ BUSY, OPEN_POPUP, BUSY_FOR_POPUP, OPENING, CLOSING, fra
 			page.__ui5Drawn.at = Date.now();
 		}).observe(document, { subtree: true, childList: true, characterData: true });
 	}
+	// the page's own work so far: ms its main thread was blocked by long tasks (UI5 rendering a list, an app
+	// computing), which a step only waits through. Chromium reports them; elsewhere it stays 0
+	if (!page.__ui5Work) {
+		page.__ui5Work = { ms: 0 };
+		try {
+			new window.PerformanceObserver((list) => {
+				for (const task of list.getEntries()) page.__ui5Work.ms += task.duration;
+			}).observe({ type: "longtask" });
+		} catch { /* no long task timing */ }
+	}
 	const visible = (el) => {
 		const box = el.getBoundingClientRect();
 		return box.width > 0 && box.height > 0 && el.ownerDocument.defaultView.getComputedStyle(el).visibility !== "hidden";
@@ -104,6 +114,7 @@ async function uiState({ BUSY, OPEN_POPUP, BUSY_FOR_POPUP, OPENING, CLOSING, fra
 	};
 	const popupOpen = any(OPEN_POPUP);
 	return {
+		work: page.__ui5Work.ms,
 		busy: any(popupOpen ? BUSY_FOR_POPUP : BUSY) || await launching(page) || pageNotReady(page),
 		opening: any(OPENING) || any(CLOSING),
 		animating: document.getAnimations().some((animation) => animation.playState === "running" &&
@@ -139,10 +150,19 @@ export class Waiting {
 	/** ms spent waiting while UI5 showed itself busy: the app's time, which the step time limit leaves out. */
 	busy = 0;
 
-	/** @returns {Promise<{ busy: boolean, opening: boolean, animating: boolean }>} */
+	/** ms the pages' main threads were blocked by their own long tasks, as far as the looks saw: the app's time too. */
+	work = 0;
+
+	/** The page's own count at the last look: a new page (a load) starts again at 0. */
+	#workSeen = 0;
+
+	/** @returns {Promise<{ work: number, busy: boolean, opening: boolean, animating: boolean }>} */
 	async #state(frames = 0) {
 		try {
-			return await this.page.evaluate(uiState, { ...SELECTORS, frames });
+			const state = await this.page.evaluate(uiState, { ...SELECTORS, frames });
+			this.work += state.work >= this.#workSeen ? state.work - this.#workSeen : state.work;
+			this.#workSeen = state.work;
+			return state;
 		} catch (error) {
 			if (!/context was destroyed|navigat/i.test(error.message)) {
 				throw error;
