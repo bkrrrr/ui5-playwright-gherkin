@@ -494,9 +494,13 @@ export class Ui5Page {
 
 	// --- helpers --------------------------------------------------------------------------
 
-	/** ms of the app's own time so far: page loads and UI5 showing itself busy (not the steps' doing). */
+	/**
+	 * ms of the app's own time so far (not the steps' doing): page loads, UI5 showing itself busy, and the page's
+	 * main thread blocked by its own work (long tasks: UI5 rendering a list). The last one makes the step time
+	 * limit measure what a step adds, the same on a loaded machine as on an idle one.
+	 */
 	get appTime() {
-		return this.loading + this.waiting.busy;
+		return this.loading + this.waiting.busy + this.waiting.work;
 	}
 
 	/** A page load (open, reload): its time goes to `loading`, which the step time limit leaves out. */
