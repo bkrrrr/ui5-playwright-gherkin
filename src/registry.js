@@ -7,7 +7,7 @@ import { test } from "./fixtures.js";
 export const { Given, When, Then, Before, After, BeforeStep, AfterStep } = createBdd(test);
 
 // The step time limit: a step's own time, the app's time not counted (page loads and new layouts, UI5 busy,
-// popups opening and closing, the page's own work: Ui5Page.appTime), once per part of the step (a macro's
+// popups opening and closing, animations, the page's own work: Ui5Page.appTime), once per part of the step (a macro's
 // lines, a data table's rows: stepParts).
 // A step over it fails with its time, so a step that waits for nothing (a timeout run into, a fade
 // waited for) shows up in the tests instead of only making them slow. A feature or scenario whose app is
@@ -41,7 +41,7 @@ AfterStep(async ({ ui5, ui5StepTimeLimit: option, $tags, $step }) => {
 	if (took > limit) {
 		const parts = ui5.stepParts > 1 ? ` (${ui5.stepParts} parts of ${ui5StepTimeLimit} ms)` : "";
 		throw new Error(`"${$step.title}" took ${took} ms, over the step time limit of ${limit} ms${parts} ` +
-			`(ui5StepTimeLimit; the app's time not counted: page loads, UI5 busy, popups opening, rendering, requests). ` +
+			`(ui5StepTimeLimit; the app's time not counted: page loads, UI5 busy, popups opening, animations, rendering, requests). ` +
 			`A step should not wait for anything a user ` +
 			`would not wait for. An app slow on purpose (a timer): tag the scenario @ui5StepTimeLimit:<ms>.`);
 	}

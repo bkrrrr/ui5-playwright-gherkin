@@ -170,8 +170,11 @@ export class Waiting {
 	/** ms spent waiting while UI5 showed itself busy: the app's time, which the step time limit leaves out. */
 	busy = 0;
 
-	/** ms spent waiting for popups to open or close (UI5 blocks keys meanwhile): the app's time too. */
-	opening = 0;
+	/**
+	 * ms spent waiting for the page to move: popups opening or closing (UI5 blocks keys meanwhile), animations that
+	 * move or resize something (a column sliding; a transition UI5 runs even with animations off). The app's time too.
+	 */
+	moving = 0;
 
 	/** ms of the pages' own work (long tasks, requests), as far as the looks saw: the app's time too. */
 	work = 0;
@@ -249,13 +252,13 @@ export class Waiting {
 	 * once, that is one round trip. expect's polling would wait 100, 250, 500 ms between looks, so a
 	 * step would go on up to half a second after UI5 is done. Timeouts in ms, 0: not waited for;
 	 * opening and animations count from when UI5 was last busy. Time seen busy goes into `busy`, popups opening or
-	 * closing into `opening`. The first
+	 * closing and animations into `moving`. The first
 	 * look waits `frames` animation frames in the page (still one round trip): what an action set off starts.
 	 */
 	async #wait({ busy = 10_000, opening = 0, animations = 0, frames = 0 }) {
 		let start = Date.now();
 		let busySince = 0;
-		let openingSince = 0;
+		let movingSince = 0;
 		try {
 			for (;;) {
 				const state = await this.#state(frames);
@@ -273,18 +276,18 @@ export class Waiting {
 						start = now;
 					}
 					if (opening && state.opening) {
-						openingSince ||= now;
+						movingSince ||= now;
 						if (now - start >= opening) {
 							throw new Error(`a popup is still opening after ${opening} ms`);
 						}
+					} else if (animations && state.animating && now - start < animations) {
+						movingSince ||= now;
 					} else {
-						if (openingSince) {
-							this.opening += now - openingSince;
-							openingSince = 0;
+						if (movingSince) {
+							this.moving += now - movingSince;
 						}
-						if (!animations || !state.animating || now - start >= animations) {
-							return;
-						}
+						movingSince = 0;
+						return;
 					}
 				}
 				await this.page.waitForTimeout(30);
@@ -293,8 +296,8 @@ export class Waiting {
 			if (busySince) {
 				this.busy += Date.now() - busySince;
 			}
-			if (openingSince) {
-				this.opening += Date.now() - openingSince;
+			if (movingSince) {
+				this.moving += Date.now() - movingSince;
 			}
 		}
 	}

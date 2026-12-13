@@ -32,8 +32,7 @@ export async function userClick(locator) {
 	match ??= await look(locator);
 	if (match.standsIn === null) {
 		// outside the window: what covers it, and where a click lands, shows once it is scrolled into view
-		await locator.scrollIntoViewIfNeeded({ timeout: 5_000 }).catch(() => {});
-		match = await look(locator);
+		match = await look(locator, true);
 	}
 	if (match.point && match.unchanged >= STILL && typeof mouse?.click === "function") {
 		await mouse.click(match.point.x, match.point.y);
@@ -54,8 +53,11 @@ export async function userClick(locator) {
 	}
 }
 
-/** What describeMatches() sees of it now: one round trip, no waiting. standsIn null: outside the window. */
-async function look(locator) {
-	const [first] = await locator.evaluateAll(describeMatches).catch(() => []);
+/**
+ * What describeMatches() sees of it now: one round trip, no waiting. standsIn null: outside the window.
+ * scroll: scrolled into view first, in the same round trip.
+ */
+async function look(locator, scroll = false) {
+	const [first] = await locator.evaluateAll(describeMatches, scroll ? { scroll: true } : undefined).catch(() => []);
 	return first ? { ...first, seen: Date.now() } : { standsIn: false };
 }

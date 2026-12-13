@@ -461,7 +461,7 @@ export class Ui5Page {
 		await userClick(option);
 		if (comboBox !== "multi" && listId) {
 			// single selection closes the list; waitFor checks every frame, expect only every 100-500 ms. A popup
-			// closing is the app's time, as one opening is (Waiting.opening)
+			// closing is the app's time, as one opening is (Waiting.moving)
 			await this.#asAppTime(() => this.page.locator(`[id="${listId}"]`).waitFor({ state: "hidden" }));
 		}
 		await this.#done(box);
@@ -508,17 +508,17 @@ export class Ui5Page {
 
 	/**
 	 * ms of the app's own time so far (not the steps' doing): page loads and new layouts (a window resized), UI5
-	 * showing itself busy, popups opening or closing, and the page's own work: its main thread blocked (long tasks:
-	 * UI5 rendering a list) or waiting for its server (code loaded on first use, data). So the step time limit
-	 * measures what a step adds, the same on a loaded machine as on an idle one.
+	 * showing itself busy, popups opening or closing and things moving, and the page's own work: its main thread
+	 * blocked (long tasks: UI5 rendering a list) or waiting for its server (code loaded on first use, data). So the
+	 * step time limit measures what a step adds, the same on a loaded machine as on an idle one.
 	 */
 	get appTime() {
 		return this.loading + this.#waited;
 	}
 
-	/** What the waits counted as the app's time: UI5 busy, popups opening or closing, the page's own work. */
+	/** What the waits counted as the app's time: UI5 busy, the page moving (popups, animations), its own work. */
 	get #waited() {
-		return this.waiting.busy + this.waiting.opening + this.waiting.work;
+		return this.waiting.busy + this.waiting.moving + this.waiting.work;
 	}
 
 	/**
