@@ -215,6 +215,14 @@ export class Waiting {
 		return state;
 	}
 
+	/**
+	 * One look, to bring `work` up to date: the page's own work is read only when a wait looks, and a step that
+	 * only finds something (I should see a dialog) does not wait, while the page builds what it finds.
+	 */
+	async look() {
+		await this.#state().catch(() => {}); // the page closed: nothing more to count
+	}
+
 	async untilNotBusy({ timeout = 10_000 } = {}) {
 		await this.#wait({ busy: timeout });
 	}

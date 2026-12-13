@@ -25,14 +25,18 @@ BeforeStep(({ ui5, ui5StepTimeLimit, $tags }) => {
 		started.set(ui5, { at: Date.now(), appTime: ui5.appTime });
 	}
 });
-AfterStep(({ ui5, ui5StepTimeLimit: option, $tags, $step }) => {
+AfterStep(async ({ ui5, ui5StepTimeLimit: option, $tags, $step }) => {
 	const start = started.get(ui5);
 	const ui5StepTimeLimit = limitOf($tags, option);
 	if (!ui5StepTimeLimit || !start) {
 		return;
 	}
 	started.delete(ui5);
-	const took = Date.now() - start.at - (ui5.appTime - start.appTime);
+	const end = Date.now();
+	// the page's own work while the step only looked for something is read now (the look itself not counted);
+	// this look is also where the next step starts counting
+	await ui5.waiting.look();
+	const took = end - start.at - (ui5.appTime - start.appTime);
 	const limit = ui5StepTimeLimit * Math.max(1, ui5.stepParts);
 	if (took > limit) {
 		const parts = ui5.stepParts > 1 ? ` (${ui5.stepParts} parts of ${ui5StepTimeLimit} ms)` : "";
