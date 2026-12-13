@@ -176,19 +176,23 @@ export class Finder {
 }
 
 /**
- * The first of candidates[from...] that has a visible match, else candidates.length: all of them asked at once
- * (one query, in which the page works out each element's accessible name once for all of them), then halved
- * down to the first. Asked one by one instead, each candidate costs a round trip, and each name asked for makes
- * the page work out the names again. The page may change meanwhile: lookAt() tells.
+ * The first of candidates[from...] that has a visible match, up to the first partial one (then that one): with
+ * more than a few left, the exact ones asked at once (one query, in which the page works out each element's
+ * accessible name once for all of them), then halved down to the first. Asked one by one instead, each candidate
+ * costs a round trip, and each name asked for makes the page work out the names again. Partial ones are asked one
+ * by one: a part of a name matches names of everything (310 ms on a page with a list), which only the last resort
+ * should cost. The page may change meanwhile: lookAt() tells.
  * @param {Locator[]} candidates
  * @param {number} from
  */
 async function firstWithMatches(candidates, from) {
 	const anyVisible = (lo, hi) => candidates.slice(lo, hi).reduce((a, b) => a.or(b)).locator("visible=true").count()
 		.catch(() => 1); // the page navigates: let lookAt() see
+	const partial = candidates.findIndex((candidate, i) => i >= from && candidate[PARTIAL]);
 	let lo = from;
-	let hi = candidates.length;
-	if (hi - lo <= 1) {
+	let hi = partial < 0 ? candidates.length : partial;
+	if (hi - lo <= 3) {
+		// a few left: asking them in turn costs no more than asking them together and halving
 		return lo;
 	}
 	if (!await anyVisible(lo, hi)) {
@@ -297,6 +301,9 @@ export function describeMatches(els, nth) {
 			// keeps it open; the popup an option is in
 			comboBox: el.closest(".sapMMultiComboBox") ? "multi" : el.closest(".sapMComboBox") ? "single" : "",
 			popup: el.closest(".sapMPopover, .sapMDialog, .sapMSltPicker")?.id ?? "",
+			// its id, when it finds just this element in the top window: an action may use it (Ui5Page.write)
+			id: el.id && el.ownerDocument.defaultView === el.ownerDocument.defaultView.top &&
+				el.ownerDocument.getElementById(el.id) === el ? el.id : "",
 			unchanged,
 			...(!contained && checked++ < 3 ? look(el) : { standsIn: false })
 		};

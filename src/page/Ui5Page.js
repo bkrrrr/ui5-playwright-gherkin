@@ -18,6 +18,21 @@ import { AnyWithText, KindWithText, SEEABLE_TARGETS } from "../vocabulary/target
 import { Sites } from "./Sites.js";
 import { Waiting } from "./Waiting.js";
 
+/**
+ * The element a find found, by its id: each use of the found locator finds it anew (by its label: up to 200 ms on
+ * a long form, every time), by id at once. UI5 keeps a control's ids when it renders it anew. Only where the find
+ * saw a unique id in the top window (else the found locator itself).
+ * @param {Locator} found
+ * @returns {Locator}
+ */
+function pinned(found) {
+	const id = found[MATCH]?.id;
+	if (!id || typeof found.page !== "function") {
+		return found;
+	}
+	return Object.assign(found.page().locator(`[id="${id.replace(/["\\]/g, "\\$&")}"]`), { [MATCH]: found[MATCH] });
+}
+
 /** @typedef {import("@playwright/test").Locator} Locator */
 /** @typedef {import("../find/Finder.js").FindOptions} FindOptions */
 /**
@@ -391,11 +406,12 @@ export class Ui5Page {
 	 * @param {string} value
 	 */
 	async write(input, value) {
-		await userClick(input);
-		await input.fill(value);
-		await input.blur();
-		this.written = input;
-		await this.#done(input);
+		const field = pinned(input);
+		await userClick(field);
+		await field.fill(value);
+		await field.blur();
+		this.written = field;
+		await this.#done(field);
 	}
 
 	/**
@@ -425,10 +441,11 @@ export class Ui5Page {
 
 	/**
 	 * Opens a Select / ComboBox / MultiComboBox (or a dropdown value help) and picks the option.
-	 * @param {Locator} box  from findField(label)
+	 * @param {Locator} found  the box, from findField(label)
 	 * @param {string} value  the option's text
 	 */
-	async select(box, value) {
+	async select(found, value) {
+		const box = pinned(found);
 		const POPUPS = ".sapMPopover, .sapMDialog, .sapMSltPicker";
 		const popups = this.page.locator(POPUPS.split(", ").map((p) => `${p}:visible`).join(", "));
 		const values = popups.locator("[role=option], [role=gridcell]").locator("visible=true");
