@@ -17,6 +17,10 @@ import { AtArea, InRowAt, InRowContaining, InScope, LOCATIONS } from "../vocabul
 import { AnyWithText, KindWithText, SEEABLE_TARGETS } from "../vocabulary/target.js";
 import { Sites } from "./Sites.js";
 import { Waiting } from "./Waiting.js";
+import { debug, debugging } from "../debug.js";
+
+/** What holds back a page's load event: named when a load fails (UI5_DEBUG=load). */
+const BLOCKS_LOAD = new Set(["document", "script", "stylesheet"]);
 
 /**
  * The element a find found, by its id: each use of the found locator finds it anew (by its label: up to 200 ms on
@@ -126,7 +130,7 @@ export class Ui5Page {
 			return;
 		}
 		await this.#asAppTime(async () => {
-			await this.page.goto(target.href);
+			await this.#load(() => this.page.goto(target.href));
 			await this.waiting.untilUrlSteady({ always: true });
 			await this.waiting.untilReady();
 		});
@@ -167,11 +171,11 @@ export class Ui5Page {
 		this.last = null;
 		const before = this.page.url();
 		await this.#asAppTime(async () => {
-			await this.page.goto(this.sites.url(name, parameters));
+			await this.#load(() => this.page.goto(this.sites.url(name, parameters)));
 			// The same page with another #hash only changes the hash: the app shown before stays until
 			// the launchpad gets to it. Opening a site starts fresh, as a new browser tab would.
 			if (before.startsWith("http") && before.split("#")[0] === this.page.url().split("#")[0]) {
-				await this.page.reload();
+				await this.#load(() => this.page.reload());
 			}
 			await this.waiting.untilReady();
 		});
@@ -505,7 +509,7 @@ export class Ui5Page {
 		// the page shown before rearranges itself for the new size and is then reloaded: all of it is the load
 		await this.#asAppTime(async () => {
 			await this.page.setViewportSize(size);
-			await this.page.reload();
+			await this.#load(() => this.page.reload());
 			await this.waiting.untilReady();
 		});
 	}
@@ -550,6 +554,38 @@ export class Ui5Page {
 			await fn();
 		} finally {
 			this.loading += Math.max(0, Date.now() - start - (this.#waited - counted));
+		}
+	}
+
+	/**
+	 * A page load (goto, reload). With UI5_DEBUG=load (off by default) it logs each load and its time, and
+	 * one that fails says what it still waited for: the document, its scripts and style sheets, which hold back
+	 * the load event. A page over a frame has no network events.
+	 */
+	async #load(fn) {
+		const page = this.page;
+		if (!debugging("load") || typeof page.on !== "function") {
+			return fn();
+		}
+		const start = Date.now();
+		const open = new Map();
+		const started = (request) => {
+			if (BLOCKS_LOAD.has(request.resourceType())) open.set(request, Date.now());
+		};
+		const ended = (request) => open.delete(request);
+		page.on("request", started).on("requestfinished", ended).on("requestfailed", ended);
+		try {
+			const response = await fn();
+			debug("load", `${page.url()} in ${Date.now() - start} ms`);
+			return response;
+		} catch (error) {
+			const now = Date.now();
+			const waiting = [...open].map(([request, at]) => `${request.url()} (${Math.round((now - at) / 1000)} s)`);
+			if (waiting.length) error.message += `\nStill loading: ${waiting.join(", ")}`;
+			debug("load", `failed after ${now - start} ms: ${error.message}`);
+			throw error;
+		} finally {
+			page.off("request", started).off("requestfinished", ended).off("requestfailed", ended);
 		}
 	}
 
