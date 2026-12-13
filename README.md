@@ -89,6 +89,10 @@ on an idle one. This repository's tests use it, so a step that waits for nothing
 fade waited for) shows up as a failure rather than as slow tests. A scenario or feature whose app is
 slow on purpose (a timer) sets its own limit with a tag: `@ui5StepTimeLimit:6000`.
 
+`UI5_DEBUG=load` (an environment variable; off by default) logs each page load and its time on stderr
+(`[ui5:load] … in 612 ms`), and a load that fails says what it still waited for: `Still loading:
+https://…/sap-ui-core.js (31 s)`. Topics are comma-separated, `*` turns on all.
+
 `defineUi5BddConfig({ reuseContext: true })` lets the tests of a worker share one browser context: each
 test still opens its own page with a full page load, but the browser keeps UI5's files in its cache.
 Cookies, localStorage and sessionStorage are cleared after each test. It pays off when UI5 comes over
