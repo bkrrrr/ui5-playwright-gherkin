@@ -81,8 +81,8 @@ Select's list is a dialog of its own). Run tests without them:
   fades some content in even with animations off (NumericContent), and a fade stands in nobody's way.
 
 `ui5StepTimeLimit: 1000` (ms) makes a slower step fail with its time. The app's time is not counted:
-page loads (a site opened, a reload, a link to another page, back), UI5 showing itself busy, and the
-page's own work: its main thread blocked by long tasks (UI5 rendering a list; Chromium only) or waiting
+page loads (a site opened, a reload, a link to another page, back) and new layouts (a window resized),
+UI5 showing itself busy, popups opening or closing (UI5 blocks keys meanwhile), and the page's own work: its main thread blocked by long tasks (UI5 rendering a list; Chromium only) or waiting
 for its requests (code loaded on first use, data). So a step's time is the same on a loaded machine as
 on an idle one. This repository's tests use it, so a step that waits for nothing (a timeout run into, a
 fade waited for) shows up as a failure rather than as slow tests. A scenario or feature whose app is

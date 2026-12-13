@@ -86,11 +86,14 @@ export class Kind {
 		// Rows without an exposed ARIA role still count, but text for other kinds must belong to that role.
 		const rowText = this.isRow ? [Table.rows(root).filter({ hasText: text })] : [];
 		// A row's name is all its cells: `the row "HT-1000"` means the row with a cell that reads so.
-		// Found at once, without the second a partial match waits for a better one ("15" for "5").
+		// Found at once, without the second a partial match waits for a better one ("15" for "5"). Asked
+		// first: a row (list item) named exactly so shows that text too, while a table row's name never
+		// is one cell, and each name asked for makes the page work out the names of all rows (half a second
+		// in a long table). Named exactly then still finds a row named only by its aria-label.
 		const cell = root.page().getByText(text, { exact: true });
 		const rowWithCell = this.isRow ? [Table.rows(root).filter({ has: cell })] : [];
 		const partial = Finder.asPartialMatch([...namedInPart, ...containingText]);
-		return [...namedExactly, ...rowWithCell, ...partial, ...rowText];
+		return [...rowWithCell, ...namedExactly, ...partial, ...rowText];
 	}
 
 	/**

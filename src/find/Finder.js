@@ -60,9 +60,9 @@ export class Finder {
 		do {
 			let wait = false;
 			let hiddenOnly = null;
-			// One after the other, best first, until one decides: the page runs queries one at a time,
-			// so asking all at once would only make it work through every candidate.
-			for (let i = 0; i < candidates.length; i++) {
+			// One after the other, best first, until one decides; those without a match are skipped in one go
+			// (firstWithMatches), so a find that lands on a late candidate (a text) asks little more than one.
+			for (let i = 0; i < candidates.length; i = await firstWithMatches(candidates, i + 1)) {
 				const { visible, matches } = await lookAt(candidates[i]);
 				if (!matches.length) {
 					continue;
@@ -173,6 +173,36 @@ export class Finder {
 			? `Visible ${kind}: ${unique.slice(0, 12).map((n) => `"${n}"`).join(", ")}`
 			: `No visible ${kind} here.`;
 	}
+}
+
+/**
+ * The first of candidates[from...] that has a visible match, else candidates.length: all of them asked at once
+ * (one query, in which the page works out each element's accessible name once for all of them), then halved
+ * down to the first. Asked one by one instead, each candidate costs a round trip, and each name asked for makes
+ * the page work out the names again. The page may change meanwhile: lookAt() tells.
+ * @param {Locator[]} candidates
+ * @param {number} from
+ */
+async function firstWithMatches(candidates, from) {
+	const anyVisible = (lo, hi) => candidates.slice(lo, hi).reduce((a, b) => a.or(b)).locator("visible=true").count()
+		.catch(() => 1); // the page navigates: let lookAt() see
+	let lo = from;
+	let hi = candidates.length;
+	if (hi - lo <= 1) {
+		return lo;
+	}
+	if (!await anyVisible(lo, hi)) {
+		return hi;
+	}
+	while (hi - lo > 1) {
+		const mid = (lo + hi) >> 1;
+		if (await anyVisible(lo, mid)) {
+			hi = mid;
+		} else {
+			lo = mid;
+		}
+	}
+	return lo;
 }
 
 /**
