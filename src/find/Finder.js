@@ -60,9 +60,9 @@ export class Finder {
 		do {
 			let wait = false;
 			let hiddenOnly = null;
-			// One after the other, best first, until one decides: the page runs queries one at a time,
-			// so asking all at once would only make it work through every candidate.
-			for (let i = 0; i < candidates.length; i++) {
+			// One after the other, best first, until one decides; those without a match are skipped in one go
+			// (firstWithMatches), so a find that lands on a late candidate (a text) asks little more than one.
+			for (let i = 0; i < candidates.length; i = await firstWithMatches(candidates, i + 1)) {
 				const { visible, matches } = await lookAt(candidates[i]);
 				if (!matches.length) {
 					continue;
@@ -176,6 +176,40 @@ export class Finder {
 }
 
 /**
+ * The first of candidates[from...] that has a visible match, up to the first partial one (then that one): with
+ * more than a few left, the exact ones asked at once (one query, in which the page works out each element's
+ * accessible name once for all of them), then halved down to the first. Asked one by one instead, each candidate
+ * costs a round trip, and each name asked for makes the page work out the names again. Partial ones are asked one
+ * by one: a part of a name matches names of everything (310 ms on a page with a list), which only the last resort
+ * should cost. The page may change meanwhile: lookAt() tells.
+ * @param {Locator[]} candidates
+ * @param {number} from
+ */
+async function firstWithMatches(candidates, from) {
+	const anyVisible = (lo, hi) => candidates.slice(lo, hi).reduce((a, b) => a.or(b)).locator("visible=true").count()
+		.catch(() => 1); // the page navigates: let lookAt() see
+	const partial = candidates.findIndex((candidate, i) => i >= from && candidate[PARTIAL]);
+	let lo = from;
+	let hi = partial < 0 ? candidates.length : partial;
+	if (hi - lo <= 3) {
+		// a few left: asking them in turn costs no more than asking them together and halving
+		return lo;
+	}
+	if (!await anyVisible(lo, hi)) {
+		return hi;
+	}
+	while (hi - lo > 1) {
+		const mid = (lo + hi) >> 1;
+		if (await anyVisible(lo, mid)) {
+			hi = mid;
+		} else {
+			lo = mid;
+		}
+	}
+	return lo;
+}
+
+/**
  * The visible matches of a candidate, described (describeMatches): one query, one round trip.
  * @param {Locator} candidate
  * @param {number} [nth]  only the nth (0-based) match
@@ -200,12 +234,15 @@ export async function lookAt(candidate, nth) {
  * for the first few not inside another.
  * Self-contained: it runs in the page.
  * @param {Element[]} els
- * @param {number} [nth]  only the nth (0-based) of them: none when there are fewer
+ * @param {number | { scroll: true }} [nth]  only the nth (0-based) of them: none when there are fewer. scroll:
+ *   the first scrolled into view first (where a click on it lands shows only then), in the same round trip
  */
 export function describeMatches(els, nth) {
 	const offset = typeof nth === "number" ? nth : 0;
 	if (typeof nth === "number") {
 		els = els.slice(nth, nth + 1);
+	} else if (nth?.scroll) {
+		els[0]?.scrollIntoView({ block: "center", inline: "center" });
 	}
 	const shown = els.filter((el) => !el.closest("[aria-hidden=true]"));
 	// unchanged: ms since the page's DOM last changed (as uiState in page/Waiting.js notes it)
@@ -264,6 +301,9 @@ export function describeMatches(els, nth) {
 			// keeps it open; the popup an option is in
 			comboBox: el.closest(".sapMMultiComboBox") ? "multi" : el.closest(".sapMComboBox") ? "single" : "",
 			popup: el.closest(".sapMPopover, .sapMDialog, .sapMSltPicker")?.id ?? "",
+			// its id, when it finds just this element in the top window: an action may use it (Ui5Page.write)
+			id: el.id && el.ownerDocument.defaultView === el.ownerDocument.defaultView.top &&
+				el.ownerDocument.getElementById(el.id) === el ? el.id : "",
 			unchanged,
 			...(!contained && checked++ < 3 ? look(el) : { standsIn: false })
 		};

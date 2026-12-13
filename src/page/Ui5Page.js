@@ -18,6 +18,21 @@ import { AnyWithText, KindWithText, SEEABLE_TARGETS } from "../vocabulary/target
 import { Sites } from "./Sites.js";
 import { Waiting } from "./Waiting.js";
 
+/**
+ * The element a find found, by its id: each use of the found locator finds it anew (by its label: up to 200 ms on
+ * a long form, every time), by id at once. UI5 keeps a control's ids when it renders it anew. Only where the find
+ * saw a unique id in the top window (else the found locator itself).
+ * @param {Locator} found
+ * @returns {Locator}
+ */
+function pinned(found) {
+	const id = found[MATCH]?.id;
+	if (!id || typeof found.page !== "function") {
+		return found;
+	}
+	return Object.assign(found.page().locator(`[id="${id.replace(/["\\]/g, "\\$&")}"]`), { [MATCH]: found[MATCH] });
+}
+
 /** @typedef {import("@playwright/test").Locator} Locator */
 /** @typedef {import("../find/Finder.js").FindOptions} FindOptions */
 /**
@@ -59,7 +74,10 @@ export class Ui5Page {
 		this.users = users;
 		this.page = page;
 		this.sites = new Sites(sites, language, animationMode, urlParameters);
-		/** ms spent loading pages (a site opened, a reload): the step time limit does not count them. */
+		/**
+		 * ms spent loading pages (a site opened, a reload) or laying them out for a new window size: the step time
+		 * limit does not count them.
+		 */
 		this.loading = 0;
 		/**
 		 * How many checks or actions the current step is: a macro's lines, a data table's rows. The step
@@ -107,7 +125,7 @@ export class Ui5Page {
 			await this.waiting.untilSettled();
 			return;
 		}
-		await this.#load(async () => {
+		await this.#asAppTime(async () => {
 			await this.page.goto(target.href);
 			await this.waiting.untilUrlSteady({ always: true });
 			await this.waiting.untilReady();
@@ -148,7 +166,7 @@ export class Ui5Page {
 		this.focusArea = null;
 		this.last = null;
 		const before = this.page.url();
-		await this.#load(async () => {
+		await this.#asAppTime(async () => {
 			await this.page.goto(this.sites.url(name, parameters));
 			// The same page with another #hash only changes the hash: the app shown before stays until
 			// the launchpad gets to it. Opening a site starts fresh, as a new browser tab would.
@@ -388,11 +406,12 @@ export class Ui5Page {
 	 * @param {string} value
 	 */
 	async write(input, value) {
-		await userClick(input);
-		await input.fill(value);
-		await input.blur();
-		this.written = input;
-		await this.#done(input);
+		const field = pinned(input);
+		await userClick(field);
+		await field.fill(value);
+		await field.blur();
+		this.written = field;
+		await this.#done(field);
 	}
 
 	/**
@@ -422,10 +441,11 @@ export class Ui5Page {
 
 	/**
 	 * Opens a Select / ComboBox / MultiComboBox (or a dropdown value help) and picks the option.
-	 * @param {Locator} box  from findField(label)
+	 * @param {Locator} found  the box, from findField(label)
 	 * @param {string} value  the option's text
 	 */
-	async select(box, value) {
+	async select(found, value) {
+		const box = pinned(found);
 		const POPUPS = ".sapMPopover, .sapMDialog, .sapMSltPicker";
 		const popups = this.page.locator(POPUPS.split(", ").map((p) => `${p}:visible`).join(", "));
 		const values = popups.locator("[role=option], [role=gridcell]").locator("visible=true");
@@ -457,8 +477,9 @@ export class Ui5Page {
 		const listId = option[MATCH]?.popup ?? await option.evaluate((el, popups) => el.closest(popups)?.id ?? "", POPUPS);
 		await userClick(option);
 		if (comboBox !== "multi" && listId) {
-			// single selection closes the list; waitFor checks every frame, expect only every 100-500 ms
-			await this.page.locator(`[id="${listId}"]`).waitFor({ state: "hidden" });
+			// single selection closes the list; waitFor checks every frame, expect only every 100-500 ms. A popup
+			// closing is the app's time, as one opening is (Waiting.moving)
+			await this.#asAppTime(() => this.page.locator(`[id="${listId}"]`).waitFor({ state: "hidden" }));
 		}
 		await this.#done(box);
 	}
@@ -477,39 +498,58 @@ export class Ui5Page {
 		if (!size) {
 			throw new Error(`unknown device "${name}", known: ${Object.keys(this.deviceSizes).join(", ")}`);
 		}
-		await this.page.setViewportSize(size);
-		if (this.page.url().startsWith("http")) {
-			await this.#load(async () => {
-				await this.page.reload();
-				await this.waiting.untilReady();
-			});
+		if (!this.page.url().startsWith("http")) {
+			await this.page.setViewportSize(size);
+			return;
 		}
+		// the page shown before rearranges itself for the new size and is then reloaded: all of it is the load
+		await this.#asAppTime(async () => {
+			await this.page.setViewportSize(size);
+			await this.page.reload();
+			await this.waiting.untilReady();
+		});
 	}
 
-	/** Resizes the window without reloading; responsive controls rearrange themselves. */
+	/**
+	 * Resizes the window without reloading; responsive controls rearrange themselves. That is the app's time,
+	 * like a load: the browser applies the size only once the page has laid itself out anew.
+	 */
 	async resize(size) {
-		await this.page.setViewportSize(size);
-		await this.waiting.untilSettled();
+		await this.#asAppTime(async () => {
+			await this.page.setViewportSize(size);
+			await this.waiting.untilSettled();
+		});
 	}
 
 	// --- helpers --------------------------------------------------------------------------
 
 	/**
-	 * ms of the app's own time so far (not the steps' doing): page loads, UI5 showing itself busy, and the page's
-	 * main thread blocked by its own work (long tasks: UI5 rendering a list). The last one makes the step time
-	 * limit measure what a step adds, the same on a loaded machine as on an idle one.
+	 * ms of the app's own time so far (not the steps' doing): page loads and new layouts (a window resized), UI5
+	 * showing itself busy, popups opening or closing and things moving, and the page's own work: its main thread
+	 * blocked (long tasks: UI5 rendering a list) or waiting for its server (code loaded on first use, data). So the
+	 * step time limit measures what a step adds, the same on a loaded machine as on an idle one.
 	 */
 	get appTime() {
-		return this.loading + this.waiting.busy + this.waiting.work;
+		return this.loading + this.#waited;
 	}
 
-	/** A page load (open, reload): its time goes to `loading`, which the step time limit leaves out. */
-	async #load(fn) {
+	/** What the waits counted as the app's time: UI5 busy, the page moving (popups, animations), its own work. */
+	get #waited() {
+		return this.waiting.busy + this.waiting.moving + this.waiting.work;
+	}
+
+	/**
+	 * A page load (open, reload) or the page laid out for a new window size: its time goes to `loading`, which
+	 * the step time limit leaves out. The part the
+	 * waits already counted (UI5 busy while starting, the new page seen) is not counted twice.
+	 */
+	async #asAppTime(fn) {
 		const start = Date.now();
+		const counted = this.#waited;
 		try {
 			await fn();
 		} finally {
-			this.loading += Date.now() - start;
+			this.loading += Math.max(0, Date.now() - start - (this.#waited - counted));
 		}
 	}
 
