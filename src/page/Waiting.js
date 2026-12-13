@@ -74,6 +74,24 @@ async function uiState({ BUSY, OPEN_POPUP, BUSY_FOR_POPUP, OPENING, CLOSING, fra
 		});
 	}
 
+	/**
+	 * An ObjectPage (sap.uxap; every Fiori elements object page) still laying itself out after rendering (its
+	 * sections' positions, the spacer that lets the last one scroll to the top): a tab of its anchor bar pressed
+	 * meanwhile scrolls too short, and the tab is not selected. Asked through its own state (laid out once after
+	 * rendering, a layout task pending); without it, ready.
+	 */
+	function objectPageLaying(page) {
+		const ObjectPageLayout = page.sap?.ui?.require?.("sap/uxap/ObjectPageLayout");
+		if (!ObjectPageLayout) return false;
+		const Element = page.sap.ui.require("sap/ui/core/Element");
+		const byId = (id) => Element?.getElementById?.(id) ?? page.sap.ui.getCore?.().byId(id);
+		return [...document.querySelectorAll("div.sapUxAPObjectPageLayout")].some((el) => {
+			const layout = /** @type {HTMLElement} */ (el).offsetParent && byId(el.id);
+			return layout instanceof ObjectPageLayout &&
+				(layout._bDomReady === false || !!layout._oLayoutTask?.isPending?.());
+		});
+	}
+
 	// after an action, UI5 reacts in the next frames (renders, starts opening a popup): look after them
 	for (let i = 0; i < frames; i++) {
 		await new Promise((resolve) => {
@@ -135,7 +153,8 @@ async function uiState({ BUSY, OPEN_POPUP, BUSY_FOR_POPUP, OPENING, CLOSING, fra
 		document: window.performance.timeOrigin,
 		age: window.performance.now(),
 		work: page.__ui5Work.ms,
-		busy: any(popupOpen ? BUSY_FOR_POPUP : BUSY) || await launching(page) || pageNotReady(page),
+		busy: any(popupOpen ? BUSY_FOR_POPUP : BUSY) || await launching(page) || pageNotReady(page) ||
+			objectPageLaying(page),
 		opening: any(OPENING) || any(CLOSING),
 		animating: document.getAnimations().some((animation) => animation.playState === "running" &&
 			Number.isFinite(animation.effect?.getComputedTiming?.().endTime ?? Infinity) && moves(animation))
