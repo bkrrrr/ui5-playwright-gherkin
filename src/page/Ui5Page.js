@@ -477,13 +477,16 @@ export class Ui5Page {
 		if (!size) {
 			throw new Error(`unknown device "${name}", known: ${Object.keys(this.deviceSizes).join(", ")}`);
 		}
-		await this.page.setViewportSize(size);
-		if (this.page.url().startsWith("http")) {
-			await this.#load(async () => {
-				await this.page.reload();
-				await this.waiting.untilReady();
-			});
+		if (!this.page.url().startsWith("http")) {
+			await this.page.setViewportSize(size);
+			return;
 		}
+		// the page shown before rearranges itself for the new size and is then reloaded: all of it is the load
+		await this.#load(async () => {
+			await this.page.setViewportSize(size);
+			await this.page.reload();
+			await this.waiting.untilReady();
+		});
 	}
 
 	/** Resizes the window without reloading; responsive controls rearrange themselves. */
@@ -496,20 +499,25 @@ export class Ui5Page {
 
 	/**
 	 * ms of the app's own time so far (not the steps' doing): page loads, UI5 showing itself busy, and the page's
-	 * main thread blocked by its own work (long tasks: UI5 rendering a list). The last one makes the step time
-	 * limit measure what a step adds, the same on a loaded machine as on an idle one.
+	 * own work: its main thread blocked (long tasks: UI5 rendering a list) or waiting for its server (code loaded on
+	 * first use, data). So the step time limit measures what a step adds, the same on a loaded machine as on an
+	 * idle one.
 	 */
 	get appTime() {
 		return this.loading + this.waiting.busy + this.waiting.work;
 	}
 
-	/** A page load (open, reload): its time goes to `loading`, which the step time limit leaves out. */
+	/**
+	 * A page load (open, reload): its time goes to `loading`, which the step time limit leaves out. The part the
+	 * waits already counted (UI5 busy while starting, the new page seen) is not counted twice.
+	 */
 	async #load(fn) {
 		const start = Date.now();
+		const counted = this.waiting.busy + this.waiting.work;
 		try {
 			await fn();
 		} finally {
-			this.loading += Date.now() - start;
+			this.loading += Math.max(0, Date.now() - start - (this.waiting.busy + this.waiting.work - counted));
 		}
 	}
 

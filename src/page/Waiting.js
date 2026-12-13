@@ -90,15 +90,33 @@ async function uiState({ BUSY, OPEN_POPUP, BUSY_FOR_POPUP, OPENING, CLOSING, fra
 			page.__ui5Drawn.at = Date.now();
 		}).observe(document, { subtree: true, childList: true, characterData: true });
 	}
-	// the page's own work so far: ms its main thread was blocked by long tasks (UI5 rendering a list, an app
-	// computing), which a step only waits through. Chromium reports them; elsewhere it stays 0
+	// the page's own work so far, which a step only waits through: ms its main thread was blocked by long tasks
+	// (UI5 rendering a list, an app computing; Chromium only) or it waited for its server (requests: code loaded on
+	// first use, data), as the union of those times. A request that never ends (a stream) is never reported
 	if (!page.__ui5Work) {
+		const spans = [];
 		page.__ui5Work = { ms: 0 };
-		try {
-			new window.PerformanceObserver((list) => {
-				for (const task of list.getEntries()) page.__ui5Work.ms += task.duration;
-			}).observe({ type: "longtask" });
-		} catch { /* no long task timing */ }
+		const observer = new window.PerformanceObserver((list) => {
+			for (const entry of list.getEntries()) {
+				const end = entry instanceof window.PerformanceResourceTiming ? entry.responseEnd
+					: entry.startTime + entry.duration;
+				if (end > entry.startTime) spans.push([entry.startTime, end]);
+			}
+			spans.sort((a, b) => a[0] - b[0]);
+			const merged = [];
+			for (const [start, end] of spans) {
+				const last = merged.at(-1);
+				if (last && start <= last[1]) last[1] = Math.max(last[1], end);
+				else merged.push([start, end]);
+			}
+			spans.splice(0, spans.length, ...merged);
+			page.__ui5Work.ms = merged.reduce((total, [start, end]) => total + end - start, 0);
+		});
+		for (const type of ["longtask", "resource"]) {
+			try {
+				observer.observe({ type });
+			} catch { /* not reported by this browser */ }
+		}
 	}
 	const visible = (el) => {
 		const box = el.getBoundingClientRect();
@@ -114,6 +132,8 @@ async function uiState({ BUSY, OPEN_POPUP, BUSY_FOR_POPUP, OPENING, CLOSING, fra
 	};
 	const popupOpen = any(OPEN_POPUP);
 	return {
+		document: window.performance.timeOrigin,
+		age: window.performance.now(),
 		work: page.__ui5Work.ms,
 		busy: any(popupOpen ? BUSY_FOR_POPUP : BUSY) || await launching(page) || pageNotReady(page),
 		opening: any(OPENING) || any(CLOSING),
@@ -150,30 +170,46 @@ export class Waiting {
 	/** ms spent waiting while UI5 showed itself busy: the app's time, which the step time limit leaves out. */
 	busy = 0;
 
-	/** ms the pages' main threads were blocked by their own long tasks, as far as the looks saw: the app's time too. */
+	/** ms of the pages' own work (long tasks, requests), as far as the looks saw: the app's time too. */
 	work = 0;
 
-	/** The page's own count at the last look: a new page (a load) starts again at 0. */
-	#workSeen = 0;
+	/** The page's own count at the last look; null: a new page, counted from its next look on. */
+	#workSeen = /** @type {number | null} */ (0);
 
-	/** @returns {Promise<{ work: number, busy: boolean, opening: boolean, animating: boolean }>} */
+	/** The document of the last look (its performance.timeOrigin) and when that look was made. */
+	#seenDocument = { origin: 0, at: 0 };
+
+	/**
+	 * @returns {Promise<{ document: number, age: number, work: number, busy: boolean, opening: boolean,
+	 *   animating: boolean }>}
+	 */
 	async #state(frames = 0) {
+		const at = Date.now();
+		let state;
 		try {
-			const state = await this.page.evaluate(uiState, { ...SELECTORS, frames });
-			this.work += state.work >= this.#workSeen ? state.work - this.#workSeen : state.work;
-			this.#workSeen = state.work;
-			return state;
+			state = await this.page.evaluate(uiState, { ...SELECTORS, frames });
 		} catch (error) {
 			if (!/context was destroyed|navigat/i.test(error.message)) {
 				throw error;
 			}
-			// the action loads another page (a link): its load, until UI5 shows a view there, is the app's time
-			const start = Date.now();
 			await this.page.waitForLoadState("domcontentloaded").catch(() => {});
-			await this.page.locator(".sapUiView :visible").first().waitFor({ state: "attached", timeout: 10_000 }).catch(() => {});
-			this.busy += Date.now() - start;
 			return this.#state(frames);
 		}
+		const seen = this.#seenDocument;
+		this.#seenDocument = { origin: state.document, at };
+		if (seen.origin && state.document !== seen.origin) {
+			// Another page was loaded since the last look (a link, the back button, a form sent): from when its
+			// navigation started (not before the last look) until UI5 shows a view there is the app's time.
+			const started = Math.max(Date.now() - state.age, seen.at);
+			await this.page.locator(".sapUiView :visible").first().waitFor({ state: "attached", timeout: 10_000 }).catch(() => {});
+			this.busy += Date.now() - started;
+			this.#workSeen = null;
+			this.#seenDocument.at = Date.now();
+			return this.#state(frames);
+		}
+		this.work += Math.max(0, state.work - (this.#workSeen ?? state.work));
+		this.#workSeen = state.work;
+		return state;
 	}
 
 	async untilNotBusy({ timeout = 10_000 } = {}) {

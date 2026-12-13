@@ -36,7 +36,8 @@ AfterStep(({ ui5, ui5StepTimeLimit: option, $tags, $step }) => {
 	if (took > limit) {
 		const parts = ui5.stepParts > 1 ? ` (${ui5.stepParts} parts of ${ui5StepTimeLimit} ms)` : "";
 		throw new Error(`"${$step.title}" took ${took} ms, over the step time limit of ${limit} ms${parts} ` +
-			`(ui5StepTimeLimit; page loads, UI5 busy and the page's own work not counted). A step should not wait for anything a user ` +
+			`(ui5StepTimeLimit; page loads, UI5 busy and the page's own work, rendering and requests, not counted). ` +
+			`A step should not wait for anything a user ` +
 			`would not wait for. An app slow on purpose (a mock backend's delay): tag the scenario @ui5StepTimeLimit:<ms>.`);
 	}
 });
