@@ -75,7 +75,15 @@ export function mockTenant(testInfo) {
 	return `t${hash.toString(36)}${testInfo.retry ? `r${testInfo.retry}` : ""}`;
 }
 
+/**
+ * The window every test starts in: the test driver's standard desktop size, whatever the project's device. A layout
+ * that depends on the device makes a test depend on the device, so tests need a stable size; a step (`I use a "phone"`)
+ * changes it.
+ */
+export const STANDARD_WINDOW = { width: 1440, height: 900 };
+
 const withUi5 = bddTest.extend(ui5Fixtures);
+withUi5.use({ viewport: STANDARD_WINDOW });
 
 /** reuseContext is set by defineUi5BddConfig and read here, in every worker. */
 export const test = process.env.UI5_REUSE_CONTEXT === "1" ? withSharedContext(withUi5) : withUi5;
