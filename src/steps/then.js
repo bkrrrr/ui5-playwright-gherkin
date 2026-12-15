@@ -71,12 +71,18 @@ export function thenSteps({ Then }) {
 	defineSentence(Then, "I should see (the )rows<location>", async ({ ui5 }, where, dataTable) => {
 		const table = await ui5.table(await where.root());
 		ui5.stepParts = dataTable.hashes().length; // one check per row
-		for (const expected of dataTable.hashes()) {
-			if (expected.$row) {
-				await table.expectRow(Number(expected.$row), expected);
-			} else {
-				await table.expectSomeRow(expected);
+		try {
+			for (const expected of dataTable.hashes()) {
+				if (expected.$row) {
+					await table.expectRow(Number(expected.$row), expected);
+				} else {
+					await table.expectSomeRow(expected);
+				}
 			}
+		} catch (error) {
+			// the report shows the error only: the rows it was looking for go with it
+			const lines = dataTable.raw().map((cells) => `| ${cells.join(" | ")} |`);
+			throw new Error(`${error.message}\n\nexpected rows:\n${lines.join("\n")}`, { cause: error });
 		}
 	}, { locations: TABLE_LOCATIONS, dataTable: true });
 
