@@ -12,6 +12,19 @@ const INPUT_STATE = new RegExp(`^(${INPUT_STATES.join("|").replace(/ /g, " ?")})
 /** "rows" -> "row", "boxes" -> "box": the kind of a count. */
 const singular = (words) => words.replace(/(xes|ches|shes|sses)$/, (m) => m.slice(0, -2)).replace(/s$/, "");
 
+/**
+ * A step with a data table: when its check fails, the error lists the table's lines too. The report shows the
+ * error only, so the table it was checking goes with it.
+ */
+const showingTable = async (dataTable, check) => {
+	try {
+		await check();
+	} catch (error) {
+		const lines = dataTable.raw().map((cells) => `| ${cells.join(" | ")} |`);
+		throw new Error(`${error.message}\n\nexpected:\n${lines.join("\n")}`, { cause: error });
+	}
+};
+
 /** Registers the Then steps with a Then from playwright-bdd or any Cucumber. */
 export function thenSteps({ Then }) {
 	/**
@@ -71,7 +84,7 @@ export function thenSteps({ Then }) {
 	defineSentence(Then, "I should see (the )rows<location>", async ({ ui5 }, where, dataTable) => {
 		const table = await ui5.table(await where.root());
 		ui5.stepParts = dataTable.hashes().length; // one check per row
-		try {
+		await showingTable(dataTable, async () => {
 			for (const expected of dataTable.hashes()) {
 				if (expected.$row) {
 					await table.expectRow(Number(expected.$row), expected);
@@ -79,11 +92,7 @@ export function thenSteps({ Then }) {
 					await table.expectSomeRow(expected);
 				}
 			}
-		} catch (error) {
-			// the report shows the error only: the rows it was looking for go with it
-			const lines = dataTable.raw().map((cells) => `| ${cells.join(" | ")} |`);
-			throw new Error(`${error.message}\n\nexpected rows:\n${lines.join("\n")}`, { cause: error });
-		}
+		});
 	}, { locations: TABLE_LOCATIONS, dataTable: true });
 
 	/**
@@ -98,22 +107,24 @@ export function thenSteps({ Then }) {
 	defineSentence(Then, "I should see the columns<location>", async ({ ui5, page }, where, dataTable) => {
 		const original = page.viewportSize();
 		ui5.stepParts = dataTable.raw().length; // one check per line, each in its window size
-		try {
-			for (const line of dataTable.raw()) {
-				const size = ui5.deviceSize(line[0]);
-				if (size) {
-					await ui5.resize(size);
+		await showingTable(dataTable, async () => {
+			try {
+				for (const line of dataTable.raw()) {
+					const size = ui5.deviceSize(line[0]);
+					if (size) {
+						await ui5.resize(size);
+					}
+					const expected = (size ? line.slice(1) : line).map((cell) => cell.trim()).filter(Boolean);
+					const table = await ui5.table(await where.root());
+					const message = size ? `columns on a ${line[0].trim()}` : "columns";
+					await expect.poll(() => table.visibleColumns(), { message }).toEqual(expected);
 				}
-				const expected = (size ? line.slice(1) : line).map((cell) => cell.trim()).filter(Boolean);
-				const table = await ui5.table(await where.root());
-				const message = size ? `columns on a ${line[0].trim()}` : "columns";
-				await expect.poll(() => table.visibleColumns(), { message }).toEqual(expected);
+			} finally {
+				if (original) {
+					await ui5.resize(original);
+				}
 			}
-		} finally {
-			if (original) {
-				await ui5.resize(original);
-			}
-		}
+		});
 	}, { locations: TABLE_LOCATIONS, dataTable: true });
 
 	/** @example Then the URL should contain "filter=open" */
