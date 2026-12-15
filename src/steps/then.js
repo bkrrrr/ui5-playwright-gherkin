@@ -4,8 +4,7 @@
 // Made only of the public API (../api.js), as your own steps would be: see docs/api.md.
 
 import { expect } from "#expect";
-import { test } from "../fixtures.js";
-import { AnyWithText, INPUT_STATES, SEEABLE_TARGETS, TABLE_LOCATIONS, defineSentence } from "../api.js";
+import { AnyWithText, INPUT_STATES, SEEABLE_TARGETS, TABLE_LOCATIONS, defineSentence, nestedStep } from "../api.js";
 
 /** States of inputs: on a bare text (`"Email" is "Error"`) they mean the input with that label. */
 const INPUT_STATE = new RegExp(`^(${INPUT_STATES.join("|").replace(/ /g, " ?")})$`, "i");
@@ -17,7 +16,7 @@ const singular = (words) => words.replace(/(xes|ches|shes|sses)$/, (m) => m.slic
  * A step with a data table: the table is a nested step of its own, so the report shows the lines it checks
  * whether the check passes or fails (the report shows steps and their errors, not the step's arguments).
  */
-const showingTable = (dataTable, check) => test.step(
+const showingTable = (dataTable, check) => nestedStep(
 	`expected: ${dataTable.raw().map((cells) => cells.join(" | ")).join(" ; ")}`, check);
 
 /** Registers the Then steps with a Then from playwright-bdd or any Cucumber. */

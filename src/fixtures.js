@@ -79,3 +79,6 @@ const withUi5 = bddTest.extend(ui5Fixtures);
 
 /** reuseContext is set by defineUi5BddConfig and read here, in every worker. */
 export const test = process.env.UI5_REUSE_CONTEXT === "1" ? withSharedContext(withUi5) : withUi5;
+
+/** A nested step of the running step, shown in the report under it (a step's table, its checks). */
+export const nestedStep = (title, body) => test.step(title, body);

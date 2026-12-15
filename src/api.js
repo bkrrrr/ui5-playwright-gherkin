@@ -22,3 +22,4 @@ export { userClick } from "./find/click.js";
 export { Table } from "./table/Table.js";
 export { ElementState } from "./state/ElementState.js";
 export { extend } from "./extend.js";
+export { nestedStep } from "./fixtures.js";
