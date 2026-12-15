@@ -1,5 +1,6 @@
 // The Playwright test with this package's options and the `ui5` fixture (a Ui5Page).
 
+import { devices } from "@playwright/test";
 import { test as bddTest } from "playwright-bdd";
 import { Ui5Page } from "./page/Ui5Page.js";
 import { withSharedContext } from "./sharedContext.js";
@@ -76,14 +77,22 @@ export function mockTenant(testInfo) {
 }
 
 /**
- * The window every test starts in: the test driver's standard desktop size, whatever the project's device. A layout
- * that depends on the device makes a test depend on the device, so tests need a stable size; a step (`I use a "phone"`)
- * changes it.
+ * What the app sees in every test: the test driver's standard desktop size and environment, whatever the project's
+ * device. The app lays itself out for what it sees (its width, touch, the user agent UI5 reads, the viewport meta
+ * tag, which a phone profile applies), so tests need the same here on every device; a step (`I use a "phone"`)
+ * changes the size. Visually small on a phone is fine: the app's size does not change.
  */
 export const STANDARD_WINDOW = { width: 1440, height: 900 };
+const STANDARD_ENVIRONMENT = {
+	viewport: STANDARD_WINDOW,
+	isMobile: false,
+	hasTouch: false,
+	deviceScaleFactor: 1,
+	userAgent: devices["Desktop Chrome"].userAgent
+};
 
 const withUi5 = bddTest.extend(ui5Fixtures);
-withUi5.use({ viewport: STANDARD_WINDOW });
+withUi5.use(STANDARD_ENVIRONMENT);
 
 /** reuseContext is set by defineUi5BddConfig and read here, in every worker. */
 export const test = process.env.UI5_REUSE_CONTEXT === "1" ? withSharedContext(withUi5) : withUi5;
