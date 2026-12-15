@@ -91,8 +91,12 @@ const STANDARD_ENVIRONMENT = {
 	userAgent: devices["Desktop Chrome"].userAgent
 };
 
-const withUi5 = bddTest.extend(ui5Fixtures);
-withUi5.use(STANDARD_ENVIRONMENT);
+// given as fixtures, not with use(): use() is only allowed while Playwright loads a test file, and this module is
+// also imported outside a test run (Abnamo's core reads the step registry)
+const withUi5 = bddTest.extend({
+	...ui5Fixtures,
+	...Object.fromEntries(Object.entries(STANDARD_ENVIRONMENT).map(([name, value]) => [name, async ({}, use) => use(value)]))
+});
 
 /** reuseContext is set by defineUi5BddConfig and read here, in every worker. */
 export const test = process.env.UI5_REUSE_CONTEXT === "1" ? withSharedContext(withUi5) : withUi5;
