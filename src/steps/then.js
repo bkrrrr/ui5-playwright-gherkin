@@ -4,7 +4,7 @@
 // Made only of the public API (../api.js), as your own steps would be: see docs/api.md.
 
 import { expect } from "#expect";
-import { AnyWithText, INPUT_STATES, SEEABLE_TARGETS, TABLE_LOCATIONS, defineSentence } from "../api.js";
+import { AnyWithText, INPUT_STATES, SEEABLE_TARGETS, TABLE_LOCATIONS, defineSentence, nestedStep } from "../api.js";
 
 /** States of inputs: on a bare text (`"Email" is "Error"`) they mean the input with that label. */
 const INPUT_STATE = new RegExp(`^(${INPUT_STATES.join("|").replace(/ /g, " ?")})$`, "i");
@@ -13,17 +13,11 @@ const INPUT_STATE = new RegExp(`^(${INPUT_STATES.join("|").replace(/ /g, " ?")})
 const singular = (words) => words.replace(/(xes|ches|shes|sses)$/, (m) => m.slice(0, -2)).replace(/s$/, "");
 
 /**
- * A step with a data table: when its check fails, the error lists the table's lines too. The report shows the
- * error only, so the table it was checking goes with it.
+ * A step with a data table: the table is a nested step of its own, so the report shows the lines it checks
+ * whether the check passes or fails (the report shows steps and their errors, not the step's arguments).
  */
-const showingTable = async (dataTable, check) => {
-	try {
-		await check();
-	} catch (error) {
-		const lines = dataTable.raw().map((cells) => `| ${cells.join(" | ")} |`);
-		throw new Error(`${error.message}\n\nexpected:\n${lines.join("\n")}`, { cause: error });
-	}
-};
+const showingTable = (dataTable, check) => nestedStep(
+	`expected: ${dataTable.raw().map((cells) => cells.join(" | ")).join(" ; ")}`, check);
 
 /** Registers the Then steps with a Then from playwright-bdd or any Cucumber. */
 export function thenSteps({ Then }) {
