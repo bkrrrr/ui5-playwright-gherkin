@@ -94,6 +94,10 @@
     "./steps.json": "./steps.json"
   },
   "imports": {
+    "#step": {
+      "browser": "./src/step/browser.js",
+      "default": "./src/step/playwright.js"
+    },
     "#expect": {
       "browser": "./src/expect/browser.js",
       "default": "./src/expect/playwright.js"

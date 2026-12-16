@@ -87,3 +87,40 @@ test("extend normalizes kind and area keys", () => {
 		delete api.POPUP_AREAS["quick drawer"];
 	}
 });
+
+// The browser side (api.js, runner.js: the steps a browser driver runs, Abnamo's core bundles them): no module it
+// imports, with the `browser` condition, may need Playwright or Node. A browser bundle with them fails to load
+// ("Failed to resolve module specifier \"fs\"").
+test("the API and the runner import nothing of Playwright or Node in a browser", async () => {
+	const { dirname, resolve } = await import("node:path");
+	const root = resolve(import.meta.dirname, "../..");
+	const imports = JSON.parse(await readFile(resolve(root, "package.json"), "utf8")).imports;
+	const seen = new Set(), packages = new Map();
+	const visit = async (file) => {
+		if (seen.has(file)) return;
+		seen.add(file);
+		const source = await readFile(file, "utf8");
+		for (const [, specifier] of source.matchAll(/^\s*(?:import|export)\s[^;]*?from\s*"([^"]+)"|^\s*import\s*"([^"]+)"/gm)) {
+			if (!specifier) continue;
+			if (specifier.startsWith(".")) await visit(resolve(dirname(file), specifier));
+			else if (specifier.startsWith("#")) await visit(resolve(root, imports[specifier].browser ?? imports[specifier].default));
+			else packages.set(specifier, file.slice(root.length + 1));
+		}
+	};
+	await visit(resolve(root, "src/api.js"));
+	await visit(resolve(root, "src/runner.js"));
+	const nodeOnly = [...packages].filter(([name]) => /^(node:|fs$|path$|@playwright\/test$|playwright(-core|-bdd)?($|\/))/.test(name));
+	expect(nodeOnly.map(([name, file]) => `${name} (${file})`)).toEqual([]);
+});
+
+// Abnamo's runner runs the steps in Node, not in Playwright Test: a step's nested step (a data table's) runs there
+// as part of the step, where test.step() would throw "test.step() can only be called from a test"
+test("a nested step outside a Playwright test runs its body", async () => {
+	const { execFileSync } = await import("node:child_process");
+	const { resolve } = await import("node:path");
+	const step = resolve(import.meta.dirname, "../../src/step/playwright.js");
+	const out = execFileSync(process.execPath, ["--input-type=module", "-e",
+		`const { nestedStep } = await import(${JSON.stringify(step)}); console.log(await nestedStep("table", async () => "ran"));`],
+		{ env: { ...process.env, TEST_WORKER_INDEX: "", TEST_PARALLEL_INDEX: "" } }).toString().trim();
+	expect(out).toBe("ran");
+});

@@ -13,11 +13,20 @@ const INPUT_STATE = new RegExp(`^(${INPUT_STATES.join("|").replace(/ /g, " ?")})
 const singular = (words) => words.replace(/(xes|ches|shes|sses)$/, (m) => m.slice(0, -2)).replace(/s$/, "");
 
 /**
- * A step with a data table: the table is a nested step of its own, so the report shows the lines it checks
- * whether the check passes or fails (the report shows steps and their errors, not the step's arguments).
+ * A step with a data table: when its check fails, the error lists the table's lines, in every runner (Playwright's
+ * report, Abnamo's results in the browser and in Node). In a Playwright test the table is also a nested step of
+ * its own, so the report shows the lines it checks when the check passes too.
  */
-const showingTable = (dataTable, check) => nestedStep(
-	`expected: ${dataTable.raw().map((cells) => cells.join(" | ")).join(" ; ")}`, check);
+const showingTable = (dataTable, check) => {
+	const lines = dataTable.raw().map((cells) => `| ${cells.join(" | ")} |`);
+	return nestedStep(`expected: ${lines.join(" ")}`, async () => {
+		try {
+			await check();
+		} catch (error) {
+			throw new Error(`${error.message}\n\nexpected:\n${lines.join("\n")}`, { cause: error });
+		}
+	});
+};
 
 /** Registers the Then steps with a Then from playwright-bdd or any Cucumber. */
 export function thenSteps({ Then }) {

@@ -56,3 +56,19 @@ test("@skip on the Feature line disables a feature, and goes again", () => {
 	expect(isDisabled(off)).toBe(true);
 	expect(setDisabled(off, false)).toBe(source);
 });
+
+// a data-table step that fails: the error lists the table's lines, as hosts show it (Abnamo's results in the
+// browser and in Node, where no Playwright report has the table)
+test("a failed data-table step's error lists the table's lines", async ({ page, baseURL }) => {
+	const source = `Feature: F
+	Scenario: S
+		Given I open the site "Products"
+		Then I should see the columns
+			| Name | Category | Price |
+`;
+	const { result } = runFeatures([{ uri: "f.feature", source }], { createWorld: () => world(page, { sites: SITES, baseURL }) });
+	const [scenario] = (await result).results;
+	const failed = scenario.steps.find((s) => s.status === "failed");
+	expect(failed.text).toBe("I should see the columns");
+	expect(failed.error.message).toContain("expected:\n| Name | Category | Price |");
+});
