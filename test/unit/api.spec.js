@@ -87,3 +87,28 @@ test("extend normalizes kind and area keys", () => {
 		delete api.POPUP_AREAS["quick drawer"];
 	}
 });
+
+// The browser side (api.js, runner.js: the steps a browser driver runs, Abnamo's core bundles them): no module it
+// imports, with the `browser` condition, may need Playwright or Node. A browser bundle with them fails to load
+// ("Failed to resolve module specifier \"fs\"").
+test("the API and the runner import nothing of Playwright or Node in a browser", async () => {
+	const { dirname, resolve } = await import("node:path");
+	const root = resolve(import.meta.dirname, "../..");
+	const imports = JSON.parse(await readFile(resolve(root, "package.json"), "utf8")).imports;
+	const seen = new Set(), packages = new Map();
+	const visit = async (file, from) => {
+		if (seen.has(file)) return;
+		seen.add(file);
+		const source = await readFile(file, "utf8");
+		for (const [, specifier] of source.matchAll(/^\s*(?:import|export)\s[^;]*?from\s*"([^"]+)"|^\s*import\s*"([^"]+)"/gm)) {
+			if (!specifier) continue;
+			if (specifier.startsWith(".")) await visit(resolve(dirname(file), specifier), file);
+			else if (specifier.startsWith("#")) await visit(resolve(root, imports[specifier].browser ?? imports[specifier].default), file);
+			else packages.set(specifier, file.slice(root.length + 1));
+		}
+	};
+	await visit(resolve(root, "src/api.js"));
+	await visit(resolve(root, "src/runner.js"));
+	const nodeOnly = [...packages].filter(([name]) => /^(node:|fs$|path$|@playwright\/test$|playwright(-core|-bdd)?($|\/))/.test(name));
+	expect(nodeOnly.map(([name, file]) => `${name} (${file})`)).toEqual([]);
+});
