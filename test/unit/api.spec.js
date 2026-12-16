@@ -112,3 +112,15 @@ test("the API and the runner import nothing of Playwright or Node in a browser",
 	const nodeOnly = [...packages].filter(([name]) => /^(node:|fs$|path$|@playwright\/test$|playwright(-core|-bdd)?($|\/))/.test(name));
 	expect(nodeOnly.map(([name, file]) => `${name} (${file})`)).toEqual([]);
 });
+
+// Abnamo's runner runs the steps in Node, not in Playwright Test: a step's nested step (a data table's) runs there
+// as part of the step, where test.step() would throw "test.step() can only be called from a test"
+test("a nested step outside a Playwright test runs its body", async () => {
+	const { execFileSync } = await import("node:child_process");
+	const { resolve } = await import("node:path");
+	const step = resolve(import.meta.dirname, "../../src/step/playwright.js");
+	const out = execFileSync(process.execPath, ["--input-type=module", "-e",
+		`const { nestedStep } = await import(${JSON.stringify(step)}); console.log(await nestedStep("table", async () => "ran"));`],
+		{ env: { ...process.env, TEST_WORKER_INDEX: "", TEST_PARALLEL_INDEX: "" } }).toString().trim();
+	expect(out).toBe("ran");
+});
