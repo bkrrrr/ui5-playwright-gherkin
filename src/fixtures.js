@@ -12,7 +12,10 @@ import { withSharedContext } from "./sharedContext.js";
  *   ui5Language: string | undefined, ui5AnimationMode: string | undefined, ui5StepTimeLimit: number | undefined,
  *   ui5MockTenant: boolean, ui5Remembered: Map<string, string>,
  *   ui5Users: Record<string, { username: string, password: string }>, ui5: Ui5Page },
- *   {}, import("@playwright/test").PlaywrightTestArgs & import("@playwright/test").PlaywrightTestOptions>}
+ *   {}, import("@playwright/test").PlaywrightTestArgs & import("@playwright/test").PlaywrightTestOptions &
+ *   import("playwright-bdd").BddTestFixtures,
+ *   import("@playwright/test").PlaywrightWorkerArgs & import("@playwright/test").PlaywrightWorkerOptions &
+ *   import("playwright-bdd").BddWorkerFixtures>}
  */
 const ui5Fixtures = {
 	/**
