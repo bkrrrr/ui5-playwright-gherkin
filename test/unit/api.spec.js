@@ -96,14 +96,14 @@ test("the API and the runner import nothing of Playwright or Node in a browser",
 	const root = resolve(import.meta.dirname, "../..");
 	const imports = JSON.parse(await readFile(resolve(root, "package.json"), "utf8")).imports;
 	const seen = new Set(), packages = new Map();
-	const visit = async (file, from) => {
+	const visit = async (file) => {
 		if (seen.has(file)) return;
 		seen.add(file);
 		const source = await readFile(file, "utf8");
 		for (const [, specifier] of source.matchAll(/^\s*(?:import|export)\s[^;]*?from\s*"([^"]+)"|^\s*import\s*"([^"]+)"/gm)) {
 			if (!specifier) continue;
-			if (specifier.startsWith(".")) await visit(resolve(dirname(file), specifier), file);
-			else if (specifier.startsWith("#")) await visit(resolve(root, imports[specifier].browser ?? imports[specifier].default), file);
+			if (specifier.startsWith(".")) await visit(resolve(dirname(file), specifier));
+			else if (specifier.startsWith("#")) await visit(resolve(root, imports[specifier].browser ?? imports[specifier].default));
 			else packages.set(specifier, file.slice(root.length + 1));
 		}
 	};

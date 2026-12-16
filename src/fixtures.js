@@ -93,9 +93,12 @@ const STANDARD_ENVIRONMENT = {
 
 // given as fixtures, not with use(): use() is only allowed while Playwright loads a test file, and this module is
 // also imported outside a test run (Abnamo's core reads the step registry)
+// Playwright reads a fixture's first parameter, so it must be an object pattern, also an empty one
+// eslint-disable-next-line no-empty-pattern
+const fixed = (value) => async ({}, use) => use(value);
 const withUi5 = bddTest.extend({
 	...ui5Fixtures,
-	...Object.fromEntries(Object.entries(STANDARD_ENVIRONMENT).map(([name, value]) => [name, async ({}, use) => use(value)]))
+	...Object.fromEntries(Object.entries(STANDARD_ENVIRONMENT).map(([name, value]) => [name, fixed(value)]))
 });
 
 /** reuseContext is set by defineUi5BddConfig and read here, in every worker. */
