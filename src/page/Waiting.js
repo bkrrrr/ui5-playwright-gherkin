@@ -3,8 +3,13 @@
 
 import { expect } from "#expect";
 
-/** Visible busy indicators of UI5 (local busy state, BusyDialog, BusyIndicator). */
-const BUSY = ".sapUiLocalBusyIndicator, .sapMBusyDialog, .sapUiBlockLayerOnly";
+/**
+ * Visible busy indicators of UI5 (local busy state, BusyDialog, BusyIndicator), and a routing target's
+ * placeholder: the block layer UI5 lays over a page while the next one loads. Fiori elements shows the
+ * new address (an object page while it creates one) before that page, and the old page stays visible
+ * under the layer meanwhile, its fields found by a step that does not wait.
+ */
+const BUSY = ".sapUiLocalBusyIndicator, .sapMBusyDialog, .sapUiBlockLayerOnly, .sapUiPlaceholder";
 /** An open dialog or popover (not a BusyDialog): what the user works with while it is open. */
 const OPEN_POPUP = "[role=dialog]:not(.sapMBusyDialog), [role=alertdialog]";
 /**

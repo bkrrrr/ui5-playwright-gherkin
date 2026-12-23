@@ -1,5 +1,6 @@
 // The Playwright test with this package's options and the `ui5` fixture (a Ui5Page).
 
+import { devices } from "@playwright/test";
 import { test as bddTest } from "playwright-bdd";
 import { Ui5Page } from "./page/Ui5Page.js";
 import { withSharedContext } from "./sharedContext.js";
@@ -11,7 +12,10 @@ import { withSharedContext } from "./sharedContext.js";
  *   ui5Language: string | undefined, ui5AnimationMode: string | undefined, ui5StepTimeLimit: number | undefined,
  *   ui5MockTenant: boolean, ui5Remembered: Map<string, string>,
  *   ui5Users: Record<string, { username: string, password: string }>, ui5: Ui5Page },
- *   {}, import("@playwright/test").PlaywrightTestArgs & import("@playwright/test").PlaywrightTestOptions>}
+ *   {}, import("@playwright/test").PlaywrightTestArgs & import("@playwright/test").PlaywrightTestOptions &
+ *   import("playwright-bdd").BddTestFixtures,
+ *   import("@playwright/test").PlaywrightWorkerArgs & import("@playwright/test").PlaywrightWorkerOptions &
+ *   import("playwright-bdd").BddWorkerFixtures>}
  */
 const ui5Fixtures = {
 	/**
@@ -75,10 +79,32 @@ export function mockTenant(testInfo) {
 	return `t${hash.toString(36)}${testInfo.retry ? `r${testInfo.retry}` : ""}`;
 }
 
-const withUi5 = bddTest.extend(ui5Fixtures);
+/**
+ * What the app sees in every test: the test driver's standard desktop size and environment, whatever the project's
+ * device. The app lays itself out for what it sees (its width, touch, the user agent UI5 reads, the viewport meta
+ * tag, which a phone profile applies), so tests need the same here on every device; a step (`I use a "phone"`)
+ * changes the size. Visually small on a phone is fine: the app's size does not change.
+ */
+export const STANDARD_WINDOW = { width: 1440, height: 900 };
+const STANDARD_ENVIRONMENT = {
+	viewport: STANDARD_WINDOW,
+	isMobile: false,
+	hasTouch: false,
+	deviceScaleFactor: 1,
+	userAgent: devices["Desktop Chrome"].userAgent
+};
+
+// given as fixtures, not with use(): use() is only allowed while Playwright loads a test file, and this module is
+// also imported outside a test run (Abnamo's core reads the step registry)
+// Playwright reads a fixture's first parameter, so it must be an object pattern, also an empty one
+// eslint-disable-next-line no-empty-pattern
+const fixed = (value) => async ({}, use) => use(value);
+const withUi5 = bddTest.extend({
+	...ui5Fixtures,
+	...Object.fromEntries(Object.entries(STANDARD_ENVIRONMENT).map(([name, value]) => [name, fixed(value)]))
+});
 
 /** reuseContext is set by defineUi5BddConfig and read here, in every worker. */
 export const test = process.env.UI5_REUSE_CONTEXT === "1" ? withSharedContext(withUi5) : withUi5;
 
-/** A nested step of the running step, shown in the report under it (a step's table, its checks). */
-export const nestedStep = (title, body) => test.step(title, body);
+export { nestedStep } from "#step";
