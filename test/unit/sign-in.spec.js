@@ -20,6 +20,13 @@ test.describe("with the config's httpCredentials", () => {
 	});
 });
 
+test("of a list of credentials, the app's own", async ({ page, baseURL }) => {
+	const other = { username: "other", password: "wrong", origin: "https://other.example.com" };
+	const ui5 = new Ui5Page(page, { baseURL, signIn: [other, { ...tester, origin: new URL(baseURL).origin }] });
+	await ui5.open(SITE);
+	await expect(page.getByText("Signed in as tester")).toBeVisible();
+});
+
 test("a refused user fails with its name", async ({ page }) => {
 	const ui5 = new Ui5Page(page, { signIn: { username: "tester", password: "wrong" } });
 	await expect(ui5.open(SITE)).rejects.toThrow("the sign-in page did not accept the user \"tester\"");

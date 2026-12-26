@@ -38,6 +38,7 @@ function pinned(found) {
 }
 
 /** @typedef {import("@playwright/test").Locator} Locator */
+/** @typedef {import("@playwright/test").HTTPCredentials} Credentials */
 /** @typedef {import("../find/Finder.js").FindOptions} FindOptions */
 /**
  * Where to look, as a step's <location> says it; nothing: the open dialog, else the area looked at,
@@ -72,8 +73,9 @@ export class Ui5Page {
 	 * @param {string} [options.animationMode]                 sap-ui-animation-mode for every site ("none")
 	 * @param {Map<string, string>} [options.remembered]       values of `I remember`, shared in a journey
 	 * @param {Record<string, {username: string, password: string}>} [options.users]  roles and their test users
-	 * @param {{username: string, password: string}} [options.signIn]  who signs in where the system shows its sign-in
-	 *   page instead of the app (S/4HANA's); a role's test user after `I am logged in as`
+	 * @param {Credentials | Credentials[]} [options.signIn]  who signs in where the system shows its sign-in page
+	 *   instead of the app (S/4HANA's), as Playwright's httpCredentials: of a list the one for baseURL's origin;
+	 *   a role's test user after `I am logged in as`
 	 * @param {string} [options.baseURL]                       what relative site URLs are relative to
 	 * @param {Record<string, string>} [options.urlParameters]  more URL parameters for every site (sap-client ...)
 	 */
@@ -83,7 +85,9 @@ export class Ui5Page {
 	} = {}) {
 		/** Test users by role, for `I am logged in as`. */
 		this.users = users;
-		this.signIn = signIn;
+		/** @type {{ username: string, password?: string } | undefined} */
+		this.signIn = [signIn ?? []].flat()
+			.find(({ origin }) => !origin || !baseURL || origin.toLowerCase() === new URL(baseURL).origin);
 		this.page = page;
 		this.sites = new Sites(sites, language, animationMode, urlParameters);
 		/**
