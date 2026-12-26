@@ -8,13 +8,14 @@ const SITE = "/system/whoami.html";
 const tester = { username: "tester", password: "secret" };
 
 test.describe("with the config's httpCredentials", () => {
-	test.use({ httpCredentials: tester });
+	test.use({ httpCredentials: tester, ui5Sites: { "Me": `${SITE}#/me`, "Who am I": SITE } });
 
 	test("opening a site signs in at the sign-in page and shows the app asked for", async ({ page, ui5 }) => {
-		await ui5.open(`${SITE}#/me`);
+		await ui5.open("Me");
 		await expect(page.getByText("Signed in as tester")).toBeVisible();
-		expect(new URL(page.url()).pathname).toBe(SITE);
-		await ui5.open(SITE); // signed in already: no sign-in page
+		expect(page.url()).toContain(`${SITE}?sap-language=EN`);
+		expect(new URL(page.url()).hash).toBe("#/me");
+		await ui5.open("Who am I"); // signed in already: no sign-in page
 		await expect(page.getByText("Signed in as tester")).toBeVisible();
 	});
 });

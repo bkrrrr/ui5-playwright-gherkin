@@ -66,7 +66,8 @@ createServer(async (req, res) => {
 			res.writeHead(200, { "content-type": "text/html" }).end(`<title>Sign In</title><form method="post">
 				<input type="hidden" name="target" value="${form.get("target")}">
 				<label>User <input name="user"></label> <label>Password <input name="password" type="password"></label>
-				<button>Continue</button></form>`);
+				<button>Continue</button></form>
+				<script>document.forms[0].action = location.pathname + location.hash; // the #hash goes along</script>`);
 			return;
 		}
 		if (path.startsWith("system/")) {
