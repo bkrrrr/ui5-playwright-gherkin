@@ -50,6 +50,12 @@ export class Recorder {
 		const before = this.page.url();
 		await this.page.goto(this.ui5.sites.url(site));
 		if (before.startsWith("http") && before.split("#")[0] === this.page.url().split("#")[0]) await this.page.reload();
+		// signing in is not what the user does: not recorded
+		this.recording = false;
+		await this.#flag();
+		await this.ui5.signInIfAsked();
+		this.recording = true;
+		await this.#flag();
 	}
 
 	#flag() {
@@ -114,7 +120,6 @@ export class Recorder {
 		this.recording = true;
 		this.#recordData();
 		await this.#open(site);
-		await this.#flag();
 		await this.ui5.waiting.untilReady().catch(() => {});
 		this.interactions.push({ kind: "open", site });
 		this.#changed();

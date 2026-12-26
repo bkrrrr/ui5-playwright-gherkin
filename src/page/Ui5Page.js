@@ -47,6 +47,11 @@ function pinned(found) {
  * @property {string|number} [inRow]  a row by text (`in the row "HT-1000"`) or position (`in the 2. row`)
  */
 
+/** What a system shows where the app should be: a UI5 view, or a page to sign in first (not a UI5 app's own field). */
+const APP_OR_SIGN_IN = ".sapUiView, input[type=password]:visible";
+const PASSWORD = "input[type=password]:visible";
+const USER_NAME = "input:is([type=text], [type=email], :not([type])):visible";
+
 /** Every <target><location> combination, as Cucumber expressions, for locate(). Made on first use. */
 let patterns;
 function targetPatterns() {
@@ -67,15 +72,18 @@ export class Ui5Page {
 	 * @param {string} [options.animationMode]                 sap-ui-animation-mode for every site ("none")
 	 * @param {Map<string, string>} [options.remembered]       values of `I remember`, shared in a journey
 	 * @param {Record<string, {username: string, password: string}>} [options.users]  roles and their test users
+	 * @param {{username: string, password: string}} [options.signIn]  who signs in where the system shows its sign-in
+	 *   page instead of the app (S/4HANA's); a role's test user after `I am logged in as`
 	 * @param {string} [options.baseURL]                       what relative site URLs are relative to
 	 * @param {Record<string, string>} [options.urlParameters]  more URL parameters for every site (sap-client ...)
 	 */
 	constructor(page, {
 		sites = {}, deviceSizes = {}, language, animationMode, remembered = new Map(), baseURL, users = {},
-		urlParameters = {}
+		signIn, urlParameters = {}
 	} = {}) {
 		/** Test users by role, for `I am logged in as`. */
 		this.users = users;
+		this.signIn = signIn;
 		this.page = page;
 		this.sites = new Sites(sites, language, animationMode, urlParameters);
 		/**
@@ -131,6 +139,7 @@ export class Ui5Page {
 		}
 		await this.#asAppTime(async () => {
 			await this.#load(() => this.page.goto(target.href));
+			await this.signInIfAsked();
 			await this.waiting.untilUrlSteady({ always: true });
 			await this.waiting.untilReady();
 		});
@@ -177,6 +186,7 @@ export class Ui5Page {
 			if (before.startsWith("http") && before.split("#")[0] === this.page.url().split("#")[0]) {
 				await this.#load(() => this.page.reload());
 			}
+			await this.signInIfAsked();
 			await this.waiting.untilReady();
 		});
 	}
@@ -195,8 +205,36 @@ export class Ui5Page {
 	}
 
 	/**
-	 * Logs in as the test user of a role (basic auth, as test systems use): from now on this page sends
-	 * that user's login with every request to the app's own host, and only there.
+	 * Signs in when the system shows its sign-in page instead of the app (S/4HANA's: a name and a password on one
+	 * page), and waits for the page after it. Without `signIn` it leaves the page alone.
+	 */
+	async signInIfAsked() {
+		if (!this.signIn) {
+			return;
+		}
+		const shown = this.page.locator(APP_OR_SIGN_IN).first();
+		const asked = async () => {
+			await shown.waitFor({ state: "attached", timeout: 30_000 });
+			return await shown.getAttribute("type") === "password";
+		};
+		if (!await asked()) {
+			return;
+		}
+		const { username, password = "" } = this.signIn;
+		const field = this.page.locator(PASSWORD).first();
+		await this.page.locator("form").filter({ has: this.page.locator(PASSWORD) }).locator(USER_NAME).first().fill(username);
+		await field.fill(password);
+		const next = this.page.waitForEvent("load");
+		await field.press("Enter");
+		await next;
+		if (await asked()) {
+			throw new Error(`the sign-in page did not accept the user "${username}": ${this.page.url()}`);
+		}
+	}
+
+	/**
+	 * Logs in as the test user of a role: from now on this page sends that user (basic auth, as test systems and
+	 * S/4HANA take it) with every request to the app's own host, and only there; a sign-in page gets the same user.
 	 */
 	async logInAs(role) {
 		const user = this.users[role];
@@ -213,6 +251,7 @@ export class Ui5Page {
 		const handler = (route) => route.continue({ headers: { ...route.request().headers(), authorization } });
 		await this.page.route(match, handler);
 		this.login = { match, handler };
+		this.signIn = user;
 	}
 
 	/**
@@ -510,6 +549,7 @@ export class Ui5Page {
 		await this.#asAppTime(async () => {
 			await this.page.setViewportSize(size);
 			await this.#load(() => this.page.reload());
+			await this.signInIfAsked();
 			await this.waiting.untilReady();
 		});
 	}

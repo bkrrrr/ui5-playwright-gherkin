@@ -38,6 +38,12 @@ async function fromCdn(path) {
 	return inflight.get(path);
 }
 
+async function text(req) {
+	const parts = [];
+	for await (const part of req) parts.push(part);
+	return Buffer.concat(parts).toString();
+}
+
 createServer(async (req, res) => {
 	const path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^([/\\])+/, "");
 	const type = types[extname(path)] || "application/octet-stream";
@@ -49,10 +55,32 @@ createServer(async (req, res) => {
 			res.writeHead(status, { "content-type": type, ...cache }).end(body);
 			return;
 		}
+		// a system with a sign-in page, as S/4HANA: the fixtures under system/, for whoever the page let in
+		const signedIn = /signed-in=([^;]+)/.exec(req.headers.cookie ?? "")?.[1];
+		if (path === "sign-in") {
+			const form = new URLSearchParams(req.method === "POST" ? await text(req) : new URL(req.url, "http://x").search);
+			if (form.get("password") === "secret") {
+				res.writeHead(303, { location: form.get("target"), "set-cookie": `signed-in=${form.get("user")}; Path=/` }).end();
+				return;
+			}
+			res.writeHead(200, { "content-type": "text/html" }).end(`<title>Sign In</title><form method="post">
+				<input type="hidden" name="target" value="${form.get("target")}">
+				<label>User <input name="user"></label> <label>Password <input name="password" type="password"></label>
+				<button>Continue</button></form>`);
+			return;
+		}
+		if (path.startsWith("system/")) {
+			if (!signedIn) {
+				res.writeHead(302, { location: `/sign-in?target=${encodeURIComponent(req.url)}` }).end();
+				return;
+			}
+			res.writeHead(200, { "content-type": type }).end(await readFile(join(root, path.replace(/^system/, "fixtures"))));
+			return;
+		}
 		if (path === "api/whoami") {
-			// the user of a basic-auth login, for the login step's tests
+			// the user of the sign-in page, else of a basic-auth login, for the login step's tests
 			const auth = req.headers.authorization ?? "";
-			const user = auth.startsWith("Basic ") ? Buffer.from(auth.slice(6), "base64").toString().split(":")[0] : "nobody";
+			const user = signedIn ?? (auth.startsWith("Basic ") ? Buffer.from(auth.slice(6), "base64").toString().split(":")[0] : "nobody");
 			res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ user }));
 			return;
 		}

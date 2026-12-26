@@ -46,7 +46,8 @@ export default defineConfig({
 		ui5StepTimeLimit: 1000,
 		ui5Sites: {
 			"Sample": "sample.html?id={0}", "Products": "fixtures/products.html", "Products with a sub-page": "fixtures/products-nav.html",
-			"Prices": "fixtures/prices.html", "Who am I": "fixtures/whoami.html", "Drawn late": "fixtures/drawn-late.html", "*": "sample.html?id={name}"
+			"Prices": "fixtures/prices.html", "Who am I": "fixtures/whoami.html",
+			"Who am I, behind a sign-in page": "system/whoami.html", "Drawn late": "fixtures/drawn-late.html", "*": "sample.html?id={name}"
 		},
 		ui5Users: { tester: { username: "tester", password: "secret" } },
 		trace: "retain-on-failure",

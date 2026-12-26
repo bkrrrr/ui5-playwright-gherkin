@@ -58,11 +58,12 @@ const ui5Fixtures = {
 		await use(new Map());
 	},
 	ui5: async ({
-		page, ui5Sites, ui5DeviceSizes, ui5Language, ui5AnimationMode, ui5Remembered, ui5Users, ui5MockTenant, baseURL
+		page, ui5Sites, ui5DeviceSizes, ui5Language, ui5AnimationMode, ui5Remembered, ui5Users, ui5MockTenant,
+		baseURL, httpCredentials
 	}, use, testInfo) => {
 		await use(new Ui5Page(page, {
 			sites: ui5Sites, deviceSizes: ui5DeviceSizes, language: ui5Language, animationMode: ui5AnimationMode,
-			remembered: ui5Remembered, users: ui5Users, baseURL,
+			remembered: ui5Remembered, users: ui5Users, baseURL, signIn: httpCredentials,
 			urlParameters: ui5MockTenant ? { "sap-client": mockTenant(testInfo) } : {}
 		}));
 	}

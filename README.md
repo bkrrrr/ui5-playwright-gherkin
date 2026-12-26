@@ -111,6 +111,10 @@ accepts an order or deletes a row never changes what the next one sees, and the 
 UI5 passes the parameter on to the app's OData services by itself. Data for the mock server can be
 recorded: see "Recording the data".
 
+**A system with a sign-in page** (S/4HANA: name and password on one page).
+Playwright's `httpCredentials` are for it too: a step that opens a site and gets the sign-in page signs
+in there with them, and goes on once the app shows. The recorder does the same, and records none of it.
+
 **Your own steps.** When no step says what you need, write one with the API the package's own steps
 are made of (they use nothing else). The full guide is [docs/api.md](docs/api.md).
 
@@ -119,9 +123,9 @@ import { expect } from "@playwright/test";
 import { When, Then, defineSentence } from "ui5-playwright-gherkin";
 
 // a plain step: find like a user, then act
-When("I log in as {string}", async ({ ui5 }, user) => {
-	await ui5.write(await ui5.findField("User", { editable: true }), user);
-	await ui5.press(await ui5.findControl("button", "Log On", { strict: true }));
+When("I search for the customer {string}", async ({ ui5 }, name) => {
+	await ui5.write(await ui5.findField("Customer", { editable: true }), name);
+	await ui5.press(await ui5.findControl("button", "Go", { strict: true }));
 });
 
 // a sentence that takes every <target> and <location>, like the package's own steps
@@ -255,7 +259,7 @@ on any Playwright page.
 
 Preview limits: the app's main frame only (not inside iframes),
 one tab, Enter and Escape as the only recorded keys. Password fields are never recorded: log in
-in the window, then remove the login steps (or log in through your test setup).
+in the window, then remove the login steps (or give `Recorder` a `Ui5Page` with `signIn`: it logs in itself).
 
 ### Recording the data (for a mock server)
 
@@ -331,7 +335,7 @@ A few steps outside the pattern:
 |---|---|
 | `Given I open the site "<name>"` | a name from `ui5Sites`, or a URL/path |
 | `Given I open the site "<name>" with the parameters: "a", "b"` | fills `{0}`, `{1}` of the site's URL |
-| `Given I am logged in as "<role>"` | the test user of a role from `ui5Users` (`{ employee: { username, password } }`): sent with every request to the app's host (basic auth, as test systems use); comes before `I open the site` |
+| `Given I am logged in as "<role>"` | the test user of a role from `ui5Users` (`{ employee: { username, password } }`): sent with every request to the app's host (basic auth), and used on the system's sign-in page if it shows one; comes before `I open the site` |
 | `Given I navigate to the site "<name>"` | goes there without starting over: stays when it is shown, changes only the `#hash` when the page is loaded (the launchpad switches apps) |
 | `Given I use a "phone"` | window size: `phone`, `tablet`, `desktop` |
 | `When I go back` | the browser's back button (in the launchpad: the app before) |
