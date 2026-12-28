@@ -234,15 +234,12 @@ export async function lookAt(candidate, nth) {
  * for the first few not inside another.
  * Self-contained: it runs in the page.
  * @param {Element[]} els
- * @param {number | { scroll: true }} [nth]  only the nth (0-based) of them: none when there are fewer. scroll:
- *   the first scrolled into view first (where a click on it lands shows only then), in the same round trip
+ * @param {number} [nth]  only the nth (0-based) of them: none when there are fewer
  */
 export function describeMatches(els, nth) {
 	const offset = typeof nth === "number" ? nth : 0;
 	if (typeof nth === "number") {
 		els = els.slice(nth, nth + 1);
-	} else if (nth?.scroll) {
-		els[0]?.scrollIntoView({ block: "center", inline: "center" });
 	}
 	const shown = els.filter((el) => !el.closest("[aria-hidden=true]"));
 	// unchanged: ms since the page's DOM last changed (as uiState in page/Waiting.js notes it)
@@ -274,7 +271,7 @@ export function describeMatches(els, nth) {
 		const x = box.left + box.width / 2;
 		const y = box.top + box.height / 2;
 		if (x < 0 || y < 0 || x >= view.innerWidth || y >= view.innerHeight) {
-			return { standsIn: control ? null : false };
+			return { standsIn: control ? null : false, outside: true };
 		}
 		const hit = el.ownerDocument.elementFromPoint(x, y);
 		const reached = !!hit && (hit === el || el.contains(hit));

@@ -459,14 +459,15 @@ export class Ui5Page {
 			el.closest(".sapMMultiComboBox") ? "multi" : el.closest(".sapMComboBox") ? "single" : "");
 		await userClick(box);
 		if (comboBox) {
-			// a click in a ComboBox's text does not open its list (its arrow is not focusable): F4 does
-			await this.page.keyboard.press("F4");
+			// a click in a ComboBox's text does not open its list (its arrow is not focusable): F4 does. On the
+			// box, wherever the focus is: an app still setting its initial focus takes it from the box clicked
+			await box.press("F4");
 		}
 		await this.waiting.untilSettled();
-		if (!(await values.count())) {
+		if (!(await values.count()) && await box.getAttribute("aria-expanded") !== "true") {
 			// F4 again: a ComboBox that opened on the click closed on it; a field with a dropdown value help
-			// (sap.ui.mdc) opens on F4 too
-			await this.page.keyboard.press("F4");
+			// (sap.ui.mdc) opens on F4 too. Not when it is open and its values are still to come: F4 would close it
+			await box.press("F4");
 		}
 		const list = popups.last();
 		// Options of a list; a dropdown value help (sap.ui.mdc) shows its values as table rows

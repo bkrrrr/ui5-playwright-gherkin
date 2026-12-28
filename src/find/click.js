@@ -30,9 +30,10 @@ export async function userClick(locator) {
 		match = { ...match, point: undefined };
 	}
 	match ??= await look(locator);
-	if (match.standsIn === null) {
+	if (match.outside) {
 		// outside the window: what covers it, and where a click lands, shows once it is scrolled into view
-		match = await look(locator, true);
+		await locator.evaluateAll(scrollIntoView).catch(() => {});
+		match = await look(locator);
 	}
 	if (match.point && match.unchanged >= STILL && typeof mouse?.click === "function") {
 		await mouse.click(match.point.x, match.point.y);
@@ -54,10 +55,30 @@ export async function userClick(locator) {
 }
 
 /**
- * What describeMatches() sees of it now: one round trip, no waiting. standsIn null: outside the window.
- * scroll: scrolled into view first, in the same round trip.
+ * Scrolls the first element into view and waits until it stands still there. The page notices the scrolling only
+ * in its next frame and may move then (sap.f.DynamicPage collapses its header, all below moves up): between a
+ * button pressed and released the click would be lost. Playwright's click checks before it scrolls, not after.
+ * Self-contained: it runs in the page.
  */
-async function look(locator, scroll = false) {
-	const [first] = await locator.evaluateAll(describeMatches, scroll ? { scroll: true } : undefined).catch(() => []);
+async function scrollIntoView([el]) {
+	if (!el) return;
+	const top = () => el.getBoundingClientRect().top;
+	const frame = () => new Promise((resolve) => {
+		window.requestAnimationFrame(resolve);
+		setTimeout(resolve, 100); // no frames while hidden
+	});
+	el.scrollIntoView({ block: "center", inline: "center" });
+	const end = Date.now() + 2_000;
+	await frame();
+	for (let still = 0, last = top(); still < 2 && Date.now() < end;) {
+		await frame();
+		still = top() === last ? still + 1 : 0;
+		last = top();
+	}
+}
+
+/** What describeMatches() sees of it now: one round trip, no waiting. standsIn null: outside the window. */
+async function look(locator) {
+	const [first] = await locator.evaluateAll(describeMatches).catch(() => []);
 	return first ? { ...first, seen: Date.now() } : { standsIn: false };
 }
