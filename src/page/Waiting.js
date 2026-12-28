@@ -51,18 +51,6 @@ async function uiState({ BUSY, OPEN_POPUP, BUSY_FOR_POPUP, OPENING, CLOSING, fra
 	// Apps still starting count as busy: when done they set their initial focus (Fiori elements: the List Report's
 	// search field) and would take it from a field a step has just clicked. Asked through their own APIs.
 
-	/** The launchpad has not yet opened the app of the address (#Object-action): it is not its current app. */
-	async function launching(page) {
-		const intent = page.location.hash.replace(/^#/, "").split(/[?&]/)[0];
-		if (!page.sap?.ushell?.Container || !/^[\w.]+-[\w.]+$/.test(intent) || intent === "Shell-home") return false;
-		const lifeCycle = await page.sap.ushell.Container.getServiceAsync("AppLifeCycle").catch(() => null);
-		const app = lifeCycle?.getCurrentApplication();
-		if (!lifeCycle) return false;
-		if (!app || app.homePage) return true;
-		const shown = await app.getIntent?.().catch(() => null);
-		return !!shown && `${shown.semanticObject}-${shown.action}` !== intent;
-	}
-
 	/** A shown page of a Fiori elements (V4) app is not ready yet. Only where Fiori elements is loaded. */
 	function pageNotReady(page) {
 		const AppComponent = page.sap?.ui?.require?.("sap/fe/core/AppComponent");
@@ -158,15 +146,22 @@ async function uiState({ BUSY, OPEN_POPUP, BUSY_FOR_POPUP, OPENING, CLOSING, fra
 		document: window.performance.timeOrigin,
 		age: window.performance.now(),
 		work: page.__ui5Work.ms,
-		busy: any(popupOpen ? BUSY_FOR_POPUP : BUSY) || await launching(page) || pageNotReady(page) ||
-			objectPageLaying(page),
+		busy: any(popupOpen ? BUSY_FOR_POPUP : BUSY) || pageNotReady(page) || objectPageLaying(page),
 		opening: any(OPENING) || any(CLOSING),
 		animating: document.getAnimations().some((animation) => animation.playState === "running" &&
 			Number.isFinite(animation.effect?.getComputedTiming?.().endTime ?? Infinity) && moves(animation))
 	};
 }
 
+/** More of what keeps a user waiting, from extensions (extend({ busy })): each runs in the page. */
+const busyChecks = new Set();
+
 export class Waiting {
+	/** @param {(() => boolean | Promise<boolean>)[]} [checks]  each self-contained: it runs in the page */
+	static addBusy(checks = []) {
+		for (const check of checks) busyChecks.add(check);
+	}
+
 	/** @param {import("@playwright/test").Page} page */
 	constructor(page) {
 		this.page = page;
@@ -218,6 +213,7 @@ export class Waiting {
 		let state;
 		try {
 			state = await this.page.evaluate(uiState, { ...SELECTORS, frames });
+			for (const check of busyChecks) state.busy ||= await this.page.evaluate(check);
 		} catch (error) {
 			if (!/context was destroyed|navigat/i.test(error.message)) {
 				throw error;

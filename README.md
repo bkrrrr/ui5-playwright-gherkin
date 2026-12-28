@@ -177,6 +177,7 @@ import { extend } from "ui5-playwright-gherkin";
 extend({
 	areas: { "filter bar": ".sapUiCompFilterBar" },   // a known area gets more controls; a new name is a new area
 	popupAreas: {},                                    // the same for popups, found anywhere in the document
+	busy: [],                                          // functions run in the page: steps wait while one returns true
 	kinds: { tile: ["link", "article"] }               // <kind>s and the ARIA roles they stand for
 });
 ```

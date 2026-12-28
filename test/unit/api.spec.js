@@ -88,6 +88,20 @@ test("extend normalizes kind and area keys", () => {
 	}
 });
 
+test("extend({ busy }): steps wait until the extension's check is over", async ({ page }) => {
+	api.extend({ busy: [() => globalThis.document.documentElement.hasAttribute("data-app-starting")] });
+	const ui5 = await open(page, "sample.html?id=Button");
+	await page.evaluate(() => {
+		const root = globalThis.document.documentElement;
+		root.setAttribute("data-app-starting", "");
+		setTimeout(() => root.removeAttribute("data-app-starting"), 700);
+	});
+	const before = ui5.appTime;
+	await ui5.waiting.untilNotBusy();
+	expect(await page.locator("html").getAttribute("data-app-starting")).toBeNull();
+	expect(ui5.appTime - before, "the time counts as the app's").toBeGreaterThan(300);
+});
+
 // The browser side (api.js, runner.js: the steps a browser driver runs, Abnamo's core bundles them): no module it
 // imports, with the `browser` condition, may need Playwright or Node. A browser bundle with them fails to load
 // ("Failed to resolve module specifier \"fs\"").

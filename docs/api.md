@@ -162,7 +162,8 @@ import { extend } from "ui5-playwright-gherkin/extend";
 extend({
 	kinds: { card: ["article", "group"] },          // the card "Sales"
 	areas: { "filter bar": ".sapUiCompFilterBar" },  // at the "filter bar" (added to the known one)
-	popupAreas: { "side panel": ".mySidePanel" }     // found anywhere in the document
+	popupAreas: { "side panel": ".mySidePanel" },    // found anywhere in the document
+	busy: [() => !!document.querySelector(".myAppStarting")]   // steps wait while this is true; runs in the page
 });
 ```
 
