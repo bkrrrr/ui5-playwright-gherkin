@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html style="height:100%">
+<head>
+<meta charset="utf-8">
+<title>Focus taken - test fixture</title>
+<!-- As a Fiori elements list report that still sets its initial focus: a moment after a field was clicked,
+     the focus moves to the search field. -->
+<script id="sap-ui-bootstrap" src="../resources/sap-ui-core.js"
+	data-sap-ui-theme="sap_horizon"
+	data-sap-ui-libs="sap.m"
+	data-sap-ui-compat-version="edge"
+	data-sap-ui-async="true"
+	data-sap-ui-on-init="start"></script>
+<script>
+function start() {
+	sap.ui.require(["sap/ui/core/mvc/XMLView"], (XMLView) => {
+		XMLView.create({
+			definition: `<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns:core="sap.ui.core" xmlns="sap.m" height="100%" displayBlock="true">
+				<Page title="Travels"><VBox>
+					<SearchField id="search" width="20rem"/>
+					<Label text="Status" labelFor="status"/>
+					<ComboBox id="status"><core:Item key="A" text="Accepted"/><core:Item key="O" text="Open"/></ComboBox>
+				</VBox></Page></mvc:View>`
+		}).then((view) => {
+			view.placeAt(document.body);
+			document.addEventListener("click", () => setTimeout(() => view.byId("search").focus(), 0), { once: true });
+		});
+	});
+}
+</script>
+</head>
+<body class="sapUiBody" style="height:100%;margin:0"></body>
+</html>
