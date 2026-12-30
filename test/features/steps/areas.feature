@@ -27,6 +27,8 @@ Feature: Locations
 		Then I should see the button "Edit" at the "page header"
 		And I should see the row "HT-2001" at the "page content"
 		And I should see the title "Products" at the "toolbar"
+		When I press the button "Toggle Footer"
+		Then I should see the button "Accept" at the "page footer"
 
 	Scenario: In a row
 		Given I open the site "ListSelection"

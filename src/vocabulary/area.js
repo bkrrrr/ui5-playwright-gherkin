@@ -14,8 +14,9 @@ export const PAGE_AREAS = {
 		".sapUxAPObjectPageHeaderTitle, .sapUxAPObjectPageHeaderContent, .sapMSemanticPageHeader, .sapTntToolPageHeader, " +
 		"[role=banner]",
 	"page title": ".sapFDynamicPageTitleWrapper, .sapMPageHeader, .sapUxAPObjectPageHeaderTitle, [role=banner]",
-	"page footer": ".sapFDynamicPageFooter, .sapMPageFooter, .sapMSemanticPageFooter, .sapUxAPObjectPageFooter, " +
-		"[role=contentinfo]",
+	// a DynamicPage's footer floats: its container has no height, only the bar in it is visible
+	"page footer": ".sapFDynamicPageFooter, .sapFDynamicPageActualFooterControl, .sapMPageFooter, " +
+		".sapMSemanticPageFooter, .sapUxAPObjectPageFooter, [role=contentinfo]",
 	"page content": ".sapFDynamicPageContent, .sapMPageEnableScrolling, .sapUxAPObjectPageContainer, .sapTntToolPageMain, " +
 		"[role=main]",
 	navigation: ".sapTntSideNavigation, .sapUxAPAnchorBar, [role=navigation]",
