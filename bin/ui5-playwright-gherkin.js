@@ -16,6 +16,7 @@ import { appendFile, glob, mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import * as playwright from "@playwright/test";
 import { Ui5Page } from "../src/page/Ui5Page.js";
 import { Recorder } from "../src/record/Recorder.js";
 import { defaultMockPaths, mockFiles } from "ui5-odata-vault/record";
@@ -57,11 +58,6 @@ if (options.help || command !== "record" || !site) {
 	process.exit(options.help ? 0 : 1);
 }
 
-const playwright = await import("@playwright/test").catch(() => null);
-if (!playwright) {
-	console.error("The recorder needs @playwright/test: npm install -D @playwright/test && npx playwright install chromium");
-	process.exit(1);
-}
 const browserType = playwright[options.browser];
 if (!browserType?.launch) {
 	console.error(`Unknown browser "${options.browser}": chromium, firefox or webkit`);

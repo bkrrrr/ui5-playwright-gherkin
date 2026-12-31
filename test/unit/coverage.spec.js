@@ -1,24 +1,16 @@
 // Which code a repo's tests run (ui5-playwright-gherkin coverage), in small repos written here.
 import { execFile } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import MagicString from "magic-string";
 import { fileOf, isCode, linesRun, reportOf, saveCounts, settingsOf, startCounting } from "../../src/counting.js";
+import { repo } from "./repo.js";
 import { expect, test } from "./test.js";
 
 const BIN = join(import.meta.dirname, "../../bin/ui5-playwright-gherkin.js");
 
-let repos = 0;
-function repo(files) {
-	const dir = test.info().outputPath(`repo-${repos++}`);
-	for (const [path, text] of Object.entries(files)) {
-		mkdirSync(dirname(join(dir, path)), { recursive: true });
-		writeFileSync(join(dir, path), text);
-	}
-	return dir;
-}
 const settings = (coverage) => JSON.stringify({ type: "module", coverage });
 const reported = (dir) => JSON.parse(readFileSync(join(dir, "test-results/coverage/coverage-report.json"), "utf8"));
 const TWICE = "export const twice = (n) => n * 2;\nexport function never() {\n\treturn 1;\n}\n";
