@@ -1,6 +1,6 @@
 // Which code a repo's tests run (ui5-playwright-gherkin coverage), in small repos written here.
 import { execFile } from "node:child_process";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -56,10 +56,33 @@ test("parts: each has to reach it; --count adds up the runs of several CI jobs, 
 	const early = await command(dir);
 	expect(early.code).toBe(1);
 	expect(early.out).toContain("100 % of the lines of a,");
-	expect(early.out).toContain("25 % of the lines of b,");
+	expect(early.out).toContain("50 % of the lines of b,");
+	await command(dir, "--count", "node", "a.js");
 	await command(dir, "--count", "node", "b.js", "all");
 	expect(await command(dir)).toMatchObject({ code: 0, out: expect.stringContaining("100 % of the lines of b,") });
 	expect(existsSync(join(dir, "test-results/coverage/index.html"))).toBe(true);
+});
+
+test("Playwright compiles what it loads: the counts are the same as in Node", async () => {
+	const source = `// a comment
+export function used(n) {
+	if (n > 100) {
+		return "big";
+	}
+	return [1, 2].map((x) => {
+		return x * n;
+	});
+}
+`;
+	const files = { "package.json": settings({ code: ["src"] }), "src/used.js": source,
+		"playwright.config.js": "export default {};\n", "run.js": "import { used } from './src/used.js';\nused(1);\n",
+		"used.spec.js": "import { test } from '@playwright/test';\nimport { used } from './src/used.js';\ntest('it', () => { used(1); });\n" };
+	const [node, playwright] = [repo(files), repo(files)];
+	await Promise.all([command(node, "node", "run.js"), command(playwright, "npx", "playwright", "test")]);
+	const { files: [{ data }] } = JSON.parse(readFileSync(join(node, "test-results/coverage/coverage-report.json"), "utf8"));
+	expect(data.lines).toMatchObject({ 3: "1/2", 4: 0, 7: 2 });
+	expect(JSON.parse(readFileSync(join(playwright, "test-results/coverage/coverage-report.json"), "utf8")).files[0].data.lines)
+		.toEqual(data.lines);
 });
 
 test("what is code: the repo says so", () => {
@@ -135,7 +158,7 @@ test.describe("in the page", () => {
 		await saveCounts(page);
 		await page.close();
 		const { open } = linesRun(await (await reportOf(dir)).generate());
-		expect(open).toEqual({ "src/ask.js": [3, 7, 8, 9] });
+		expect(open).toEqual({ "src/ask.js": [3, 4, 7, 8, 9] });
 	});
 });
 

@@ -27,15 +27,18 @@ function sourcesOf(repo) {
  * rest of the file did not run here.
  */
 function evaluated(repo, { source = "", functions }) {
-	const text = source.replace(/^\(([^]*)\)$/, "$1"), before = source.indexOf(text);
+	const text = source.replace(/^\(((?:async )?function\b[^]*)\)$/, "$1"), before = source.indexOf(text);
 	if (!/^(?:async\s|function\b|\(|[\w$]+\s*=>)/.test(text)) return null;
 	const { file, text: whole } = sourcesOf(repo).find((ours) => ours.text.includes(text)) ?? {};
 	if (!file) return null;
 	const at = whole.indexOf(text), last = at + text.length;
 	const moved = (offset) => Math.min(Math.max(offset - before, 0) + at, last);
-	const nowhere = { functionName: "", isBlockCoverage: true,
-		ranges: [{ startOffset: 0, endOffset: whole.length, count: 0 }] };
-	return { url: pathToFileURL(file).href, source: whole, functions: [nowhere, ...functions.slice(1).map((fn) => ({
+	const around = { functionName: "", isBlockCoverage: true, ranges: [
+		{ startOffset: 0, endOffset: whole.length, count: 1 },
+		{ startOffset: 0, endOffset: at, count: 0 },
+		{ startOffset: last, endOffset: whole.length, count: 0 }
+	] };
+	return { url: pathToFileURL(file).href, source: whole, functions: [around, ...functions.slice(1).map((fn) => ({
 		...fn, ranges: fn.ranges.map((range) => ({
 			...range, startOffset: moved(range.startOffset), endOffset: moved(range.endOffset) }))
 	}))] };

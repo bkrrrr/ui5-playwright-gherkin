@@ -47,7 +47,7 @@ async function record(baseURL, ...args) {
 		launchOptions: { headless: true, args: [`--remote-debugging-port=${port}`] }
 	})} };\n`);
 	const command = start(cwd, "record", "Products", ...args);
-	await command.printed("I open the site");
+	await command.printed("Scenario:");
 	const browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
 	const [page] = browser.contexts()[0].pages();
 	return { cwd, command, page };
@@ -86,6 +86,7 @@ test("the data the app reads goes into the mock server's files; closing the wind
 	await new Promise((done) => service.listen(0, "127.0.0.1", done));
 	const { cwd, command, page } = await record(baseURL, "--data", "webapp", "--out", "products.feature");
 	writeFileSync(join(cwd, "products.feature"), "Feature: Mine\n");
+	await page.getByRole("button", { name: "Add" }).waitFor();
 	await page.evaluate(async (url) => {
 		for (const path of ["$metadata", "Products"]) await (await fetch(url + path)).text();
 	}, `http://127.0.0.1:${service.address().port}/shop/`);
@@ -95,4 +96,11 @@ test("the data the app reads goes into the mock server's files; closing the wind
 	service.close();
 	expect(command.out).toContain("Products 1 new, 0 updated");
 	expect(readFileSync(join(cwd, "products.feature"), "utf8")).toMatch(/^Feature: Mine\n\n {2}Scenario: Recorded\n/);
+});
+
+test("closing the window while the app still loads stops, too", async ({ baseURL }) => {
+	const { command, page } = await record(baseURL);
+	await page.close();
+	expect(await command.ended, command.out).toBe(0);
+	expect(command.out).toContain("I open the site \"Products\"");
 });

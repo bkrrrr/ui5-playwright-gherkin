@@ -16,7 +16,7 @@ const testDir = defineUi5BddConfig({
 export default defineConfig({
 	fullyParallel: true,
 	forbidOnly: CI,
-	retries: CI ? 1 : 0,
+	retries: 0,
 	workers: CI ? 2 : undefined,
 	timeout: 60_000,
 	expect: { timeout: 10_000 },

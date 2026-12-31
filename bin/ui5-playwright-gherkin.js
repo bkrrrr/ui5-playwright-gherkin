@@ -89,7 +89,7 @@ async function loadProjectConfig() {
 }
 
 const use = await loadProjectConfig();
-const browser = await browserType.launch({ headless: false, ...use.launchOptions });
+const browser = await browserType.launch({ headless: false, ...use.launchOptions, handleSIGINT: false });
 const context = await browser.newContext({
 	viewport: null,
 	...(use.baseURL ? { baseURL: use.baseURL } : {}),
@@ -126,7 +126,9 @@ const recorder = new Recorder(page, {
 
 console.log(`Recording ${site}. Close the browser window or press Ctrl+C to stop.\n`);
 console.log(`  Scenario: ${options.scenario}`);
-await recorder.start(site);
+await recorder.start(site).catch((error) => {
+	if (!page.isClosed()) throw error;
+});
 
 let stopping = null;
 const stop = () => (stopping ??= (async () => {
@@ -144,6 +146,7 @@ const stop = () => (stopping ??= (async () => {
 })());
 page.on("close", stop);
 process.on("SIGINT", stop);
+if (page.isClosed()) await stop(); // while the app was still loading
 
 /** The recorded data as mock server files under the --data webapp folder. */
 async function writeData(data) {
