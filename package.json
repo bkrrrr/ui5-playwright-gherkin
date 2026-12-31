@@ -1,8 +1,8 @@
 {
   "name": "ui5-playwright-gherkin",
-  "version": "0.3.15",
+  "version": "0.3.16",
   "description": "Gherkin (Cucumber) steps for testing SAPUI5/OpenUI5 apps with Playwright, driving the UI through the DOM only",
-  "homepage": "https://bkrrrr.github.io/ui5-playwright-gherkin/",
+  "homepage": "https://github.com/bkrrrr/ui5-playwright-gherkin#readme",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/bkrrrr/ui5-playwright-gherkin.git"
@@ -132,7 +132,8 @@
   "dependencies": {
     "@cucumber/cucumber-expressions": "^20.2.0",
     "@cucumber/gherkin-utils": "^11.0.0",
-    "sandbox-playwright-gherkin": "^0.1.2"
+    "sandbox-playwright-gherkin": "^0.1.2",
+    "ui5-odata-vault": "^0.1.0"
   },
   "types": "./types/index.d.ts"
 }

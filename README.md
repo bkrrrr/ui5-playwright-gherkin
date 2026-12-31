@@ -277,14 +277,16 @@ no backend (with `ui5MockTenant`, every test on a copy of its own).
   action set (to the same value each time) as an `executeAction` into `<EntitySet>.js` (or
   `EntityContainer.js` for unbound ones), next to the data: `acceptTravel` sets `StatusName` to
   "Accepted". Such a file is written only when there is none: edit it freely.
-- **Files that exist** are merged: their rows stay, recorded rows with new keys are added. A
-  `metadata.xml` that differs from the service's is kept and reported.
+- **Files that exist** are merged, and the latest recording wins: recorded values replace the ones there, new
+  rows and fields are added, and what the recording did not read stays. A `metadata.xml` that differs from the
+  service's is replaced and reported.
 - V2 dates become ISO (`/Date(1765411200000)/` → `2025-12-11T00:00:00`), as the mock server's files have them.
 
 In code: `new Recorder(page, { data: true })` and `await recorder.data()`, or `ODataRecorder` on its own;
 `mockFiles(service, { metadataPath, dataPath, read })` turns a recorded service into files (path →
 content) without touching a file system; `DataCollector` takes manifests and exchanges from anywhere
-(a browser tab too). All from `ui5-playwright-gherkin/record`.
+(a browser tab too). All from `ui5-playwright-gherkin/record`; the data recorder itself is
+[ui5-odata-vault](https://github.com/bkrrrr/ui5-odata-vault).
 
 Recorded data is whatever the system showed you: check it for personal data before you commit it.
 

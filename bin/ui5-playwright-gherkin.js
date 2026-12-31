@@ -14,7 +14,7 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { Ui5Page } from "../src/page/Ui5Page.js";
 import { Recorder } from "../src/record/Recorder.js";
-import { defaultMockPaths, mockFiles } from "../src/record/odata/files.js";
+import { defaultMockPaths, mockFiles } from "ui5-odata-vault/record";
 
 const USAGE = `Usage: ui5-playwright-gherkin record <site or URL> [options]
 
@@ -144,9 +144,9 @@ async function writeData(data) {
 			await mkdir(dirname(path), { recursive: true });
 			await writeFile(path, content);
 		}
-		const summary = Object.entries(sets).map(([set, s]) => `${set} +${s.added}`).join(", ");
+		const summary = Object.entries(sets).map(([set, s]) => `${set} ${s.added} new, ${s.updated} updated`).join(", ");
 		console.log(`Data of ${service.url}: ${summary || "nothing read"}`);
-		if (metadataDiffers) console.log("  ! the service's $metadata differs from the metadata.xml there (kept)");
+		if (metadataDiffers) console.log("  ! the service's $metadata differed from the metadata.xml there (replaced)");
 		for (const late of service.afterChange) {
 			console.log(`  ! ${late.set} ${late.key}: ${late.fields.join(", ")} first read after the recording changed it`);
 		}
