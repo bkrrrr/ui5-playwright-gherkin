@@ -62,11 +62,11 @@ test("how it is used, and what it refuses", async () => {
 	expect(lynx.out).toContain("Unknown browser \"lynx\"");
 });
 
-test("what is clicked becomes a scenario in the feature file; Ctrl+C stops", async ({ baseURL }) => {
+test("what is clicked becomes a scenario in the feature file; closing the window stops", async ({ baseURL }) => {
 	const { cwd, command, page } = await record(baseURL, "--out", "products.feature", "--scenario", "A product");
 	await page.getByRole("button", { name: "Add" }).click();
 	await expect(page.getByRole("dialog")).toBeVisible();
-	command.child.kill("SIGINT");
+	await page.close();
 	expect(await command.ended, command.out).toBe(0);
 	expect(command.out).toContain("2 steps written to products.feature");
 	expect(readFileSync(join(cwd, "products.feature"), "utf8")).toBe(`Feature: Recorded
@@ -77,7 +77,7 @@ test("what is clicked becomes a scenario in the feature file; Ctrl+C stops", asy
 `);
 });
 
-test("the data the app reads goes into the mock server's files; closing the window stops", async ({ baseURL }) => {
+test("the data the app reads goes into the mock server's files; Ctrl+C stops", async ({ baseURL }) => {
 	const cors = { "access-control-allow-origin": "*" };
 	const service = createServer((req, res) => (req.url.endsWith("$metadata")
 		? res.writeHead(200, { ...cors, "content-type": "application/xml" }).end(METADATA)
@@ -90,7 +90,7 @@ test("the data the app reads goes into the mock server's files; closing the wind
 	await page.evaluate(async (url) => {
 		for (const path of ["$metadata", "Products"]) await (await fetch(url + path)).text();
 	}, `http://127.0.0.1:${service.address().port}/shop/`);
-	await page.close();
+	command.child.kill("SIGINT"); // the page stays open until all it read is recorded
 	expect(await command.ended, command.out).toBe(0);
 	service.closeAllConnections();
 	service.close();

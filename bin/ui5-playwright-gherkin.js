@@ -122,8 +122,10 @@ const recorder = new Recorder(page, {
 
 console.log(`Recording ${site}. Close the browser window or press Ctrl+C to stop.\n`);
 console.log(`  Scenario: ${options.scenario}`);
-await recorder.start(site).catch((error) => {
-	if (!page.isClosed()) throw error;
+await recorder.start(site).catch(async (error) => {
+	// a window closed while it loads: the load fails first, then the page says that it is closed
+	const closed = page.isClosed() || await page.waitForEvent("close", { timeout: 2_000 }).catch(() => null);
+	if (!closed) throw error;
 });
 
 let stopping = null;

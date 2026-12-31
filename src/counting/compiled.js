@@ -21,7 +21,7 @@ const compiled = new Map();
 /** What Playwright compiled so far: a file's text → the texts it became */
 export function compiledTexts(folder = process.env[FOLDER]) {
 	if (!folder || !existsSync(folder)) return compiled;
-	const paths = readdirSync(folder, { recursive: true }).filter((path) => path.endsWith(".js") && !read.has(path));
+	const paths = readdirSync(folder, { recursive: true, encoding: "utf8" }).filter((path) => path.endsWith(".js") && !read.has(path));
 	for (const path of paths) {
 		read.add(path);
 		// Playwright's checksum in the first line is not part of what runs
