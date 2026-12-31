@@ -14,7 +14,7 @@ import { capture } from "./capture.js";
 import { countCheck } from "./count.js";
 import { describe, quote } from "./describe.js";
 import { toSteps } from "./steps.js";
-import { ODataRecorder } from "./odata/ODataRecorder.js";
+import { ODataRecorder } from "ui5-odata-vault/record";
 
 const EDITABLE = "input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([readonly]), " +
 	"textarea, [contenteditable=true]";
@@ -33,7 +33,10 @@ export class Recorder {
 	constructor(page, { ui5 = new Ui5Page(page), onSteps = () => {}, onProblem = () => {}, data = false } = {}) {
 		this.page = page;
 		this.withData = data;
+		/** @type {ODataRecorder | null} */
 		this.odata = null;
+		/** @type {{ services: import("ui5-odata-vault/record").RecordedService[] } | null} */
+		this.recordedData = null;
 		this.ui5 = ui5;
 		this.onSteps = onSteps;
 		this.onProblem = onProblem;
@@ -93,7 +96,7 @@ export class Recorder {
 	/**
 	 * The OData data the app read while recording (option `data`), per service: rows per entity set,
 	 * the state before the recording changed anything. Null without the option.
-	 * @returns {Promise<{ services: import("./odata/collect.js").RecordedService[] } | null>}
+	 * @returns {Promise<{ services: import("ui5-odata-vault/record").RecordedService[] } | null>}
 	 */
 	async data() {
 		return this.odata ? this.odata.result() : this.recordedData ?? null;

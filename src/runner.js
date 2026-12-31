@@ -4,7 +4,8 @@
 // Extensions registered with ./extend (such as @abnamo/sapui5-playwright-gherkin/extension) take part.
 
 import { createRegistry, formatSnippet, parse, runFeatures as run } from "sandbox-playwright-gherkin";
-import prettyModule from "@cucumber/gherkin-utils/dist/src/pretty.js";
+// the module itself, not the package's index (which brings Query along into a browser bundle)
+import pretty from "@cucumber/gherkin-utils/dist/pretty.js";
 import { defineSteps } from "./steps/index.js";
 import { defineMacroText } from "./macros-text.js";
 import { Ui5Page } from "./page/Ui5Page.js";
@@ -102,9 +103,6 @@ export function stepChecker() {
 	};
 }
 
-// the module itself, not the package's index (which brings Query along into a browser bundle)
-/** @type {(gherkinDocument: object) => string} */
-const pretty = /** @type {any} */ (prettyModule).default ?? prettyModule;
 /**
  * The feature file in Cucumber's own layout (@cucumber/gherkin-utils): two spaces per level, tables aligned;
  * comments go to the indentation of the line they precede. Null while it does not parse.
