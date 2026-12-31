@@ -1,5 +1,5 @@
 // With UI5_DEBUG=load, a page load that times out says what it still waited for. Off by default.
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test.js";
 import { Ui5Page } from "../../src/page/Ui5Page.js";
 
 const SITE = "http://load.test";

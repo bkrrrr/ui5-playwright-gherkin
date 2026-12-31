@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { firstErrorLine, formatFailure, formatTitlePath } from "../../src/reporters/short-failures.js";
+import { expect, test } from "./test.js";
+import ShortFailuresReporter, { firstErrorLine, formatFailure, formatTitlePath } from "../../src/reporters/short-failures.js";
 
 test("formats sample feature titlePath as [project] sample: <library>/<Sample>", () => {
 	expect(formatTitlePath([
@@ -61,4 +61,39 @@ test("formats a failed sample step with title, step text, and first error line",
 		"  And I should see the button \"Add randomized product\"",
 		"  Error: button \"Add randomized product\" not found (waited 10000 ms)."
 	].join("\n"));
+});
+
+test("a failure without a step shows its own error; without any error, the test", () => {
+	const failed = /** @type {any} */ ({ titlePath: () => ["", "", "a.spec.js"] });
+	expect(formatFailure(failed, /** @type {any} */ ({ steps: [], error: { message: "Error: late" } }))).toBe("a.spec.js\n  Error: late");
+	expect(formatFailure(failed, /** @type {any} */ ({ errors: [] }))).toBe("a.spec.js");
+});
+
+test("a whole run: a mark per passed test, then the failures and the counts", () => {
+	const printed = [], { log, error } = console, write = process.stdout.write;
+	const reporter = new ShortFailuresReporter();
+	const testCase = (id, outcome) => ({ id, retries: 1, results: [{}], outcome: () => outcome, titlePath: () => ["", "unit", "a.spec.js", id] });
+	const [good, flaky, bad, skipped] = [testCase("good", "expected"), testCase("flaky", "flaky"), testCase("bad", "unexpected"), testCase("skipped", "skipped")];
+	const run = /** @type {any} */ ({ allTests: () => [good, flaky, bad, skipped, { results: [] }] });
+	const end = (of, status, retry = 0) => reporter.onTestEnd(/** @type {any} */ (of), /** @type {any} */ ({ status, retry, error: { message: "Error: no" } }));
+	console.log = console.error = (line) => printed.push(line);
+	process.stdout.write = (text) => printed.push(text) > 0;
+	try {
+		reporter.onBegin(/** @type {any} */ ({}), run);
+		end(good, "passed");
+		reporter.onError({ message: "Error: outside a test" });
+		end(flaky, "failed");
+		end(flaky, "passed", 1);
+		end(bad, "failed", 1);
+		end(skipped, "skipped");
+		reporter.onEnd(/** @type {any} */ ({ duration: 1234 }));
+		reporter.onBegin(/** @type {any} */ ({}), /** @type {any} */ ({ allTests: () => [] }));
+		reporter.onEnd(/** @type {any} */ ({ duration: 0 }));
+	} finally {
+		Object.assign(console, { log, error });
+		process.stdout.write = write;
+	}
+	expect(reporter.printsToStdio()).toBe(true);
+	expect(printed).toEqual(["✓", "\n", "Error: outside a test", "✓", "\n", "\n[unit] bad\n  Error: no",
+		"\n1 passed, 1 failed, 1 flaky, 1 skipped (1.2s)", "\n0 tests (0.0s)"]);
 });

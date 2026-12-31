@@ -1,5 +1,5 @@
 // Macro files that are wrong fail when they load, with the file and line.
-import { test, expect } from "@playwright/test";
+import { expect, test } from "./test.js";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

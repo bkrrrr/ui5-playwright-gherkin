@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test.js";
 import { writeFeature } from "../../scripts/generator/FeatureWriter.js";
 
 test("opens TableMultiSelectMode's overflow before checking its hidden action", () => {

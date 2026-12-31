@@ -1,6 +1,6 @@
 // The API for own steps (src/api.js, docs/api.md): this package's steps are made of it only, and it
 // does what docs/api.md shows.
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test.js";
 import { readdir, readFile } from "node:fs/promises";
 import * as api from "../../src/api.js";
 import { Waiting } from "../../src/page/Waiting.js";

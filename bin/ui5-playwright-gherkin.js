@@ -6,17 +6,30 @@
 // Ctrl+C to stop; the scenario is printed, and with --out added to that feature file. With --data,
 // the OData data the app read goes into the UI5 tooling mock server's files under that webapp folder.
 // Early preview: see README "Recording".
+//
+// ui5-playwright-gherkin coverage [--count] [<command>]
+//
+// Runs a repo's tests and says which of its code they run: docs/coverage.md
 
 import { existsSync, readFileSync } from "node:fs";
 import { appendFile, glob, mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import * as playwright from "@playwright/test";
 import { Ui5Page } from "../src/page/Ui5Page.js";
 import { Recorder } from "../src/record/Recorder.js";
 import { defaultMockPaths, mockFiles } from "ui5-odata-vault/record";
 
+if (process.argv[2] === "coverage") {
+	const { coverage } = await import("../src/counting/run.js");
+	const [onlyCount, ...rest] = process.argv.slice(3), judge = onlyCount !== "--count";
+	const command = judge ? process.argv.slice(3) : rest;
+	process.exit(await coverage(process.cwd(), command, { judge }));
+}
+
 const USAGE = `Usage: ui5-playwright-gherkin record <site or URL> [options]
+       ui5-playwright-gherkin coverage [--count] [<test command>]
 
   --out <file>        add the recorded scenario to this feature file (created if missing)
   --data <webapp>     also record the OData data the app reads, as files of the UI5 tooling mock
@@ -45,11 +58,6 @@ if (options.help || command !== "record" || !site) {
 	process.exit(options.help ? 0 : 1);
 }
 
-const playwright = await import("@playwright/test").catch(() => null);
-if (!playwright) {
-	console.error("The recorder needs @playwright/test: npm install -D @playwright/test && npx playwright install chromium");
-	process.exit(1);
-}
 const browserType = playwright[options.browser];
 if (!browserType?.launch) {
 	console.error(`Unknown browser "${options.browser}": chromium, firefox or webkit`);
@@ -77,7 +85,7 @@ async function loadProjectConfig() {
 }
 
 const use = await loadProjectConfig();
-const browser = await browserType.launch({ headless: false });
+const browser = await browserType.launch({ headless: false, ...use.launchOptions, handleSIGINT: false });
 const context = await browser.newContext({
 	viewport: null,
 	...(use.baseURL ? { baseURL: use.baseURL } : {}),
@@ -114,7 +122,11 @@ const recorder = new Recorder(page, {
 
 console.log(`Recording ${site}. Close the browser window or press Ctrl+C to stop.\n`);
 console.log(`  Scenario: ${options.scenario}`);
-await recorder.start(site);
+await recorder.start(site).catch(async (error) => {
+	// a window closed while it loads: the load fails first, then the page says that it is closed
+	const closed = page.isClosed() || await page.waitForEvent("close", { timeout: 2_000 }).catch(() => null);
+	if (!closed) throw error;
+});
 
 let stopping = null;
 const stop = () => (stopping ??= (async () => {
@@ -132,6 +144,7 @@ const stop = () => (stopping ??= (async () => {
 })());
 page.on("close", stop);
 process.on("SIGINT", stop);
+if (page.isClosed()) await stop(); // while the app was still loading
 
 /** The recorded data as mock server files under the --data webapp folder. */
 async function writeData(data) {

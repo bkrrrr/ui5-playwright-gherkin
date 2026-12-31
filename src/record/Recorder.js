@@ -160,7 +160,9 @@ export class Recorder {
 	async #handle(event) {
 		switch (event.kind) {
 			case "write": {
-				const input = this.#marked("data-ui5g-target", event.id);
+				// typing stays native: UI5 may have rendered the field again (Enter), without the mark
+				const marked = this.#marked("data-ui5g-target", event.id);
+				const input = event.elementId ? marked.or(this.page.locator(`[id=${JSON.stringify(event.elementId)}]`)) : marked;
 				const field = await this.#name(input, { input: true });
 				if (field) this.interactions.push({ kind: "write", field: field.text, value: event.value });
 				else this.onProblem(`no step can name the field with "${event.value}", so it was not recorded`);

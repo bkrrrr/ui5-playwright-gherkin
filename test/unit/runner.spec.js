@@ -1,6 +1,6 @@
 // ./runner: this package's steps on sandbox-playwright-gherkin's runner, as hosts run them without Playwright Test
 // (the sandbox page, Abnamo). Here against a Playwright page; in a browser the page is ./frame's.
-import { test, expect } from "@playwright/test";
+import { expect, test } from "./test.js";
 import { formatFeature, isDisabled, runFeatures, setDisabled, stepChecker, world } from "../../src/runner.js";
 
 const SITES = { Products: "fixtures/products.html" };

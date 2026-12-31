@@ -1,7 +1,10 @@
 // Tests of what Gherkin cannot express: failures and their messages, and counts of tables
 // that render only part of their rows.
-import { expect, test } from "@playwright/test";
+/* global document, Element */
+import { expect, test } from "./test.js";
 import { Kind } from "../../src/find/Kind.js";
+import { Areas } from "../../src/find/Areas.js";
+import { userClick } from "../../src/find/click.js";
 import { Finder } from "../../src/find/Finder.js";
 import { KIND_ROLES, TEXT_KINDS } from "../../src/vocabulary/kind.js";
 import { AnyWithText, KindWithText } from "../../src/vocabulary/target.js";
@@ -82,3 +85,79 @@ for (const [id, rows] of [
 		await expect.poll(() => Table.count(page.locator("body"))).toBe(rows);
 	});
 }
+
+const PRODUCTS = `<table><thead><tr><th>Name</th><th>Status</th></tr></thead><tbody>
+	<tr><td class="sapMListTblHighlightCell"><div class="sapMLIBHighlightError"></div></td><td>Monitor</td><td>Sold out</td></tr>
+	</tbody></table>`;
+
+test("an unknown column: says which there are", async ({ page }) => {
+	await page.setContent(PRODUCTS);
+	await expect(new Table(page.locator("table")).columnIndex("Price", { timeout: 100 }))
+		.rejects.toThrow('column "Price" not found, columns are: Name | Status');
+});
+
+test("a row is checked by its cells and its highlight", async ({ page }) => {
+	await page.setContent(PRODUCTS);
+	const table = new Table(page.locator("table"));
+	await table.expectRow(1, { $row: "1", $highlight: "Error", Name: "Monitor", Status: "" });
+	const error = await table.expectRow(1, { Name: "Notebook" }).catch((e) => e).then((e) => e.message);
+	expect(error).toContain('row 1, column "Name"');
+});
+
+test("no table, no rows", async ({ page }) => {
+	await page.setContent("<p>Nothing here</p>");
+	expect(await Table.count(page.locator("body"))).toBe(0);
+});
+
+test("the areas \"page\" and \"view\"; one that is not there", async ({ page }) => {
+	await page.setContent('<main><div class="sapUiView">Orders</div></main>');
+	const main = page.locator("main");
+	expect(await (await Areas.find(page, main, "page")).evaluate((el) => el.tagName)).toBe("MAIN");
+	await expect(await Areas.find(page, main, "view")).toHaveText("Orders");
+	await expect(Areas.find(page, main, "dialog", { timeout: 100 })).rejects.toThrow('area "dialog" not found (waited 100 ms)');
+});
+
+test("all rows and all texts of a page", async ({ page }) => {
+	await page.setContent(PRODUCTS);
+	await expect(Kind.of("row").findAll(page.locator("body"))).toHaveCount(1);
+	expect(await Kind.of("text").findAll(page.locator("body")).allInnerTexts()).toContain("Monitor");
+});
+
+test("a missing target names first what contains the text", async ({ page }) => {
+	await page.setContent("<button>Send</button><button>Save</button><button>Saved searches of all users</button>");
+	const names = await Finder.visibleNames(page.locator("body"), ["button"], "searches");
+	expect(names).toMatch(/^Visible buttons: "Saved searches of all users"/);
+});
+
+// a UI5 control whose text lies over the part a step finds: a user's click there reaches the control
+test("a click on a part covered by another part of its control goes to the control", async ({ page }) => {
+	await page.setContent(`<div data-sap-ui="select" id="select" style="position:relative;width:200px;height:40px">
+		<input style="position:absolute;inset:0"><span style="position:absolute;inset:0">Laptops</span></div>`);
+	await page.locator("#select").evaluate((el) => el.addEventListener("click", () => { document.title = "clicked"; }));
+	await userClick(page.locator("input"));
+	await expect(page).toHaveTitle("clicked");
+});
+
+test("covered only when it is clicked: the click goes to the control as well", async ({ page }) => {
+	await page.setContent(`<div data-sap-ui="select" id="select" style="position:relative;width:200px;height:40px">
+		<input style="position:absolute;inset:0"></div>`);
+	await page.locator("#select").evaluate((el) => {
+		el.addEventListener("click", () => { document.title = "clicked"; });
+		// drawn after the look at the page, before the click
+		const cover = document.createElement("span");
+		cover.style.cssText = "position:absolute;inset:0";
+		const input = el.querySelector("input");
+		input.getBoundingClientRect = function () {
+			setTimeout(() => el.append(cover));
+			return Element.prototype.getBoundingClientRect.call(this);
+		};
+	});
+	await userClick(page.locator("input"));
+	await expect(page).toHaveTitle("clicked");
+});
+
+test("a click on something that is gone fails with Playwright's own error", async ({ page }) => {
+	test.setTimeout(20_000);
+	await page.setContent("<p>Empty</p>");
+	await expect(userClick(page.locator("button"))).rejects.toThrow(/Timeout 5000ms exceeded/);
+});

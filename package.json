@@ -1,6 +1,6 @@
 {
   "name": "ui5-playwright-gherkin",
-  "version": "0.3.16",
+  "version": "0.3.17",
   "description": "Gherkin (Cucumber) steps for testing SAPUI5/OpenUI5 apps with Playwright, driving the UI through the DOM only",
   "homepage": "https://github.com/bkrrrr/ui5-playwright-gherkin#readme",
   "repository": {
@@ -16,6 +16,7 @@
     "test": "bddgen && playwright test --max-failures=10",
     "test:samples": "bddgen && playwright test --grep @smoke --max-failures=10",
     "test:steps": "bddgen && playwright test --grep-invert @smoke --max-failures=10",
+    "coverage": "node bin/ui5-playwright-gherkin.js coverage npm run test:steps",
     "serve": "node test/host/server.js",
     "features:samples": "node scripts/generate-sample-features.js",
     "lint": "eslint .",
@@ -42,6 +43,8 @@
     "@types/punycode": "^2.1.4",
     "eslint": "10.17.0",
     "globals": "17.15.1",
+    "magic-string": "^1.5.4",
+    "monocart-coverage-reports": "3.3.3",
     "playwright-bdd": "10.0.0",
     "typescript": "^7.0.2"
   },
@@ -57,6 +60,10 @@
     "./catalog": {
       "types": "./types/catalog.d.ts",
       "default": "./src/catalog.js"
+    },
+    "./coverage": {
+      "types": "./types/counting.d.ts",
+      "default": "./src/counting.js"
     },
     "./extend": {
       "types": "./types/extend.d.ts",
@@ -113,10 +120,18 @@
   ],
   "peerDependencies": {
     "@playwright/test": ">=1.50",
+    "magic-string": ">=1",
+    "monocart-coverage-reports": ">=3",
     "playwright-bdd": ">=8"
   },
   "peerDependenciesMeta": {
     "@playwright/test": {
+      "optional": true
+    },
+    "magic-string": {
+      "optional": true
+    },
+    "monocart-coverage-reports": {
       "optional": true
     },
     "playwright-bdd": {
@@ -135,5 +150,11 @@
     "sandbox-playwright-gherkin": "^0.1.2",
     "ui5-odata-vault": "^0.1.0"
   },
-  "types": "./types/index.d.ts"
+  "types": "./types/index.d.ts",
+  "coverage": {
+    "code": [
+      "src",
+      "bin"
+    ]
+  }
 }
