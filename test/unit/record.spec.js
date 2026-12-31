@@ -291,6 +291,19 @@ test("after stop the page is the user's again, also after a navigation; restart 
 	expect(await recorder.stop()).toEqual(["Given I open the site \"Products\"", "When I press the button \"Add\""]);
 });
 
+test("a click before the app is ready comes after the step that opens the site", async ({ page }) => {
+	const ui5 = new Ui5Page(page, { sites: { Products: "fixtures/products.html" } });
+	const recorder = new Recorder(page, { ui5 });
+	const untilReady = ui5.waiting.untilReady.bind(ui5.waiting);
+	ui5.waiting.untilReady = async () => { // the site is not called ready before the user has clicked
+		ui5.waiting.untilReady = untilReady;
+		await page.getByRole("button", { name: "Add" }).click();
+		await recorder.idle();
+	};
+	await recorder.start("Products");
+	expect(await recorder.stop()).toEqual(["Given I open the site \"Products\"", "When I press the button \"Add\""]);
+});
+
 test("recording starts on a page that already shows the app (only the #hash changes)", async ({ page }) => {
 	test.setTimeout(120_000);
 	const ui5 = new Ui5Page(page, { sites: { Products: "fixtures/products.html#start" } });
