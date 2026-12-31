@@ -1,5 +1,5 @@
 // An action reaches what it is meant for, also when the page moves or takes the focus in the same moment.
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test.js";
 import { Ui5Page } from "../../src/page/Ui5Page.js";
 
 /** A page that collapses its header once scrolled, as sap.f.DynamicPage does: its rows then move up. */

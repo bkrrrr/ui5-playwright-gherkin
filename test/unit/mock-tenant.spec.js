@@ -1,5 +1,5 @@
 // A tenant of the mock server per test: its key, and how it gets into a site's URL.
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test.js";
 import { mockTenant } from "../../src/fixtures.js";
 import { Sites } from "../../src/page/Sites.js";
 

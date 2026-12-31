@@ -412,6 +412,11 @@ Writing good steps:
 | a cell's link | `When I press the link "Details" in the row "HT-1000"` |
 | find what you created, in another app | `When I remember the ID of "Travel" as "travel"` · `And I open the site "Approve Travels"` · `And I write "$travel" into "Travel"` · `And I press the button "Go"` · `And I press the row "$travel"` |
 
+## Code coverage
+
+`npx ui5-playwright-gherkin coverage npm test` runs your tests and says which of your app's code they run:
+[docs/coverage.md](docs/coverage.md).
+
 ## Limitations
 
 - **What a user cannot see, steps cannot reach.** No access to models, feature toggles or controller state:

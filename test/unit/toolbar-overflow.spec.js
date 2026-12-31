@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test.js";
 import { Ui5Page } from "../../src/page/Ui5Page.js";
 
 test("opens the toolbar overflow only when its trigger is visible", async ({ page }) => {

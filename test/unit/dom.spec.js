@@ -1,6 +1,6 @@
 // Tests of what Gherkin cannot express: failures and their messages, and counts of tables
 // that render only part of their rows.
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test.js";
 import { Kind } from "../../src/find/Kind.js";
 import { Finder } from "../../src/find/Finder.js";
 import { KIND_ROLES, TEXT_KINDS } from "../../src/vocabulary/kind.js";

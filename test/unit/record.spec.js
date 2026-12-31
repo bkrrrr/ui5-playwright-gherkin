@@ -1,6 +1,6 @@
 // The recorder: steps from interactions (pure rules), and naming elements the way the steps
 // do, checked by replaying the name with the steps' own resolver.
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test.js";
 import { extend, PAGE_AREAS, POPUP_AREAS } from "../../src/api.js";
 import { Ui5Page } from "../../src/page/Ui5Page.js";
 import { Waiting } from "../../src/page/Waiting.js";

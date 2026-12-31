@@ -1,5 +1,5 @@
 // The URL of a site: its pattern filled in, the app's language and UI5's animation mode added.
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test.js";
 import { Sites } from "../../src/page/Sites.js";
 
 test("adds sap-language and sap-ui-animation-mode before the #hash", () => {

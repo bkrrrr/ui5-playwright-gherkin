@@ -1,5 +1,5 @@
 // The catalog must explain every step the package defines, and steps.json must be current.
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test.js";
 import { readFile } from "node:fs/promises";
 import { catalog } from "../../src/catalog.js";
 

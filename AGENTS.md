@@ -28,6 +28,7 @@ The same step code runs in Playwright (Node) and in the browser on sandbox-playw
 npm run lint
 npm run catalog                    # rewrite steps.json from the step definitions
 oven run npm run test:steps        # hand-written features against demo kit samples
+oven run npm run coverage          # the same; CI wants 98 % of the lines run
 oven run npm run test:samples      # generated smoke features over all sap.m samples (sharded in CI)
 ```
 

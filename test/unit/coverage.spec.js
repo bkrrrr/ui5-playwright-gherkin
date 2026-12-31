@@ -1,0 +1,172 @@
+// Which code a repo's tests run (ui5-playwright-gherkin coverage), in small repos written here.
+import { execFile } from "node:child_process";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { dirname, join } from "node:path";
+import { pathToFileURL } from "node:url";
+import MagicString from "magic-string";
+import { fileOf, isCode, linesRun, reportOf, saveCounts, settingsOf, startCounting } from "../../src/counting.js";
+import { expect, test } from "./test.js";
+
+const BIN = join(import.meta.dirname, "../../bin/ui5-playwright-gherkin.js");
+
+let repos = 0;
+function repo(files) {
+	const dir = test.info().outputPath(`repo-${repos++}`);
+	for (const [path, text] of Object.entries(files)) {
+		mkdirSync(dirname(join(dir, path)), { recursive: true });
+		writeFileSync(join(dir, path), text);
+	}
+	return dir;
+}
+const settings = (coverage) => JSON.stringify({ type: "module", coverage });
+const TWICE = "export const twice = (n) => n * 2;\nexport function never() {\n\treturn 1;\n}\n";
+const USES = "import { twice } from './src/twice.js';\ntwice(1);\n";
+const command = (cwd, ...args) => new Promise((done) => {
+	execFile(process.execPath, [BIN, "coverage", ...args], { cwd },
+		(error, stdout, stderr) => done({ code: error?.code ?? 0, out: stdout + stderr }));
+});
+
+test("the command: fine, too little of the code, a failing test, a command that is not there", async () => {
+	const files = (lines, script) => ({
+		"package.json": settings({ code: ["src"], lines }), "src/twice.js": TWICE, "run.js": script
+	});
+	const [fine, little, failing, none] = await Promise.all([
+		command(repo(files(20, USES)), "node", "run.js"),
+		command(repo(files(undefined, USES)), "node", "run.js"),
+		command(repo(files(20, `${USES}process.exitCode = 3;`)), "node", "run.js"),
+		command(repo(files(20, USES)), "not-a-command")
+	]);
+	expect(fine.code, fine.out).toBe(0);
+	expect(little.code).toBe(1);
+	expect(little.out).toMatch(/The tests run [\d.]+ % of the lines, at least 98 % is wanted/);
+	expect(failing.code).toBe(3);
+	expect(none.code).toBe(1);
+});
+
+test("parts: each has to reach it; --count adds up the runs of several CI jobs, the last one judges", async () => {
+	const dir = repo({
+		"package.json": settings({ code: ["a/src", "b/src"], parts: ["a", "b"], lines: 90 }),
+		"a/src/a.js": "export const one = 1;\n", "b/src/b.js": TWICE,
+		"a.js": "import './a/src/a.js';\n",
+		"b.js": "import { never, twice } from './b/src/b.js';\ntwice(1);\nif (process.argv[2]) never();\n"
+	});
+	expect((await command(dir, "--count", "node", "a.js")).code).toBe(0);
+	expect((await command(dir, "--count", "node", "b.js")).out).toBe("");
+	const early = await command(dir);
+	expect(early.code).toBe(1);
+	expect(early.out).toContain("100 % of the lines of a,");
+	expect(early.out).toContain("25 % of the lines of b,");
+	await command(dir, "--count", "node", "b.js", "all");
+	expect(await command(dir)).toMatchObject({ code: 0, out: expect.stringContaining("100 % of the lines of b,") });
+	expect(existsSync(join(dir, "test-results/coverage/index.html"))).toBe(true);
+});
+
+test("what is code: the repo says so", () => {
+	const all = { code: ["webapp"], not: ["webapp/test"] };
+	const paths = ["webapp/a.js", "webapp/a.ts", "webapp/a.d.ts", "webapp/a.xml", "webapp/test/a.js", "src/a.js",
+		"webapp/node_modules/a.js"];
+	expect(paths.filter((path) => isCode(all, path))).toEqual(["webapp/a.js", "webapp/a.ts"]);
+	expect(() => settingsOf(repo({ "package.json": "{}" }))).toThrow(/says nothing about its code/);
+});
+
+test("the file behind an address of the page", () => {
+	const dir = repo({ "package.json": settings({ code: ["webapp"], served: { "/": "webapp", "/lib/": "lib" } }), "webapp/a.js": "", "webapp/b.ts": "", "lib/c.js": "" });
+	expect(fileOf(dir, "http://localhost/a.js?x=1")).toEqual(join(dir, "webapp/a.js"));
+	expect(fileOf(dir, "http://localhost/b.js")).toEqual(join(dir, "webapp/b.js"));
+	expect(fileOf(dir, "http://localhost/lib/c.js")).toEqual(join(dir, "lib/c.js"));
+	expect(fileOf(dir, "http://localhost/none.js")).toEqual(null);
+	expect(fileOf(dir, "evaluate")).toEqual(null);
+});
+
+const PAGE = `function first() {
+	return 1;
+}
+function second() {
+	return 2;
+}
+location.hash ? second() : first();
+`;
+
+test.describe("in the page", () => {
+	const counting = process.env.UI5_COVERAGE;
+	test.afterEach(() => {
+		if (counting) process.env.UI5_COVERAGE = counting;
+		else delete process.env.UI5_COVERAGE;
+	});
+
+	test("its counts, over a reload and a second page; nothing happens in a plain test run", async ({ browser }) => {
+		const dir = repo({
+			"package.json": settings({ code: ["webapp"], served: { "/": "webapp" } }), "webapp/a.js": PAGE
+		});
+		const server = createServer((req, res) => (req.url === "/a.js"
+			? res.setHeader("content-type", "text/javascript").end(PAGE)
+			: res.setHeader("content-type", "text/html").end("<script src=a.js></script>")));
+		await new Promise((done) => server.listen(0, "127.0.0.1", done));
+		const page = await browser.newPage(), url = `http://127.0.0.1:${server.address().port}/`;
+		delete process.env.UI5_COVERAGE;
+		await startCounting(page);
+		await saveCounts(page);
+		expect(existsSync(join(dir, "test-results"))).toBe(false);
+		process.env.UI5_COVERAGE = dir;
+		await startCounting(page);
+		await page.goto(url);
+		await page.goto(`${url}#second`);
+		await page.reload();
+		await saveCounts(page);
+		await page.close();
+		server.closeAllConnections();
+		server.close();
+		expect(linesRun(await (await reportOf(dir)).generate())).toEqual({ percent: 100, total: 7, open: {} });
+	});
+
+	test("a function given to evaluate() counts in the file that has it", async ({ browser }) => {
+		const ask = "function ask(more) {\n\tif (more) {\n\t\treturn 2;\n\t}\n\treturn 1;\n}";
+		const dir = repo({
+			"package.json": settings({ code: ["src"] }),
+			"src/ask.js": `export ${ask}\nexport function never() {\n\treturn 3;\n}\n`
+		});
+		process.env.UI5_COVERAGE = dir;
+		const page = await browser.newPage();
+		await startCounting(page);
+		await page.evaluate(new Function(`return ${ask}`)(), false);
+		await page.evaluate(() => "not in this repo");
+		await page.evaluate("1 + 1");
+		await saveCounts(page);
+		await page.close();
+		const { open } = linesRun(await (await reportOf(dir)).generate());
+		expect(open).toEqual({ "src/ask.js": [3, 7, 8, 9] });
+	});
+});
+
+test("a file that Node runs by itself and the browser in a bundle: what either ran is run", async () => {
+	const source = "export function inNode() {\n\treturn 1;\n}\nexport function inPage() {\n\treturn 2;\n}\nexport function never() {\n\treturn 3;\n}\n";
+	const bundle = new MagicString(source);
+	bundle.prepend("(() => {\n").append("inPage();\n})();\n").replaceAll("export ", "");
+	const dir = repo({ "package.json": settings({ code: ["src"], served: { "/": "dist" } }) });
+	const url = (path) => pathToFileURL(join(dir, path)).href;
+	const map = bundle.generateMap({ source: url("src/a.js"), includeContent: true, hires: "boundary" });
+	const entry = (path, text, ran) => ({ url: url(path), source: text, scriptId: "1", functions: [
+		{ functionName: "", isBlockCoverage: true, ranges: [{ startOffset: 0, endOffset: text.length, count: 1 }] },
+		...[...text.matchAll(/function (\w+)[^]*?\n}/g)].map(({ 0: { length }, 1: functionName, index }) => ({ functionName, isBlockCoverage: true,
+			ranges: [{ startOffset: index, endOffset: index + length, count: functionName === ran ? 1 : 0 }] }))
+	] });
+	const report = await reportOf(dir);
+	await report.add([entry("src/a.js", source, "inNode")]);
+	await report.add([entry("dist/a.js", `${bundle}//# sourceMappingURL=${map.toUrl()}\n`, "inPage")]);
+	expect(linesRun(await report.generate()).open).toEqual({ "src/a.js": [8, 9] });
+});
+
+test("TypeScript the page's server transpiles: its map names the source without a folder", async () => {
+	const source = "export const a: number = 1;\nfunction never(): number {\n\treturn a;\n}\n";
+	const served = new MagicString(source);
+	served.replaceAll(": number", "");
+	const dir = repo({ "package.json": settings({ code: ["webapp"], served: { "/": "webapp" } }), "webapp/controller/A.controller.ts": source });
+	const text = `${served}//# sourceMappingURL=${served.generateMap({ source: "A.controller.ts", includeContent: true, hires: "boundary" }).toUrl()}`;
+	const never = text.indexOf("function"), report = await reportOf(dir);
+	await report.add([{ url: pathToFileURL(join(dir, "webapp/controller/A.controller.js")).href, source: text, scriptId: "1", functions: [
+		{ functionName: "", isBlockCoverage: true, ranges: [{ startOffset: 0, endOffset: text.length, count: 1 }] },
+		{ functionName: "never", isBlockCoverage: true, ranges: [{ startOffset: never, endOffset: text.indexOf("}") + 1, count: 0 }] }
+	] }]);
+	expect(linesRun(await report.generate())).toEqual({ percent: 25, total: 4, open: { "webapp/controller/A.controller.ts": [2, 3, 4] } });
+});

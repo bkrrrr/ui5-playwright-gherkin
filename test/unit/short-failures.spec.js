@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test.js";
 import { firstErrorLine, formatFailure, formatTitlePath } from "../../src/reporters/short-failures.js";
 
 test("formats sample feature titlePath as [project] sample: <library>/<Sample>", () => {
