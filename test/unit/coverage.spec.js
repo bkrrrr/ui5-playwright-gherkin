@@ -181,7 +181,7 @@ test("it", async ({ page }) => {
 
 		const plain = repo(files);
 		process.env.UI5_COVERAGE = plain;
-		const { ask } = await import(/* @vite-ignore */ pathToFileURL(join(plain, "src/ask.js")).href);
+		const [, ask] = files["src/ask.js"].match(/^export (function ask[^]*?\n\})/);
 		const page = await browser.newPage();
 		await startCounting(page);
 		await page.evaluate(new Function(`return ${ask}`)(), false);
