@@ -37,12 +37,12 @@
   "type": "module",
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@playwright/test": "1.64.1",
-    "@types/node": "^26.6.11",
+    "@playwright/test": "1.66.1",
+    "@types/node": "^26.6.12",
     "@types/punycode": "^2.1.4",
-    "eslint": "10.16.0",
-    "globals": "17.14.0",
-    "playwright-bdd": "9.2.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "playwright-bdd": "10.0.0",
     "typescript": "^7.0.2"
   },
   "exports": {
@@ -130,8 +130,8 @@
     "ui5-playwright-gherkin": "bin/ui5-playwright-gherkin.js"
   },
   "dependencies": {
-    "@cucumber/cucumber-expressions": "^20.2.0",
-    "@cucumber/gherkin-utils": "^11.0.0",
+    "@cucumber/cucumber-expressions": "^20.3.0",
+    "@cucumber/gherkin-utils": "^13.0.0",
     "sandbox-playwright-gherkin": "^0.1.2",
     "ui5-odata-vault": "^0.1.0"
   },
