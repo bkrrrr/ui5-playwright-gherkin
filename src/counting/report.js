@@ -2,13 +2,13 @@
 //
 // The repo says in its package.json what its code is:
 //   "coverage": { "code": ["webapp"], "not": ["webapp/test"], "served": { "/": "webapp" }, "lines": 98 }
-//   code    folders with the code; "not": folders and files in them that are none
+//   code    folders with the code, or single files; "not": folders and files in them that are none
 //   served  where the browser gets it: address → folder
 //   lines   percent of the lines that a test must run (the report also marks the lines of which only a part ran)
 //   parts   folders that must each reach it, for a repo of several packages; without it, the repo as a whole
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, extname, isAbsolute, join, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { mapIn } from "./compiled.js";
 
 /** Where the counts and the report of a repo go */
@@ -42,6 +42,13 @@ export function isCode({ code, not }, path) {
 		&& isIn(path, code) && !isIn(path, not);
 }
 
+const isFolder = (path) => statSync(path, { throwIfNoEntry: false })?.isDirectory() ?? false;
+
+/** Code that is named by itself, not by its folder: nothing of it has run until a count says so */
+export const notRunYet = (repo) => settingsOf(repo).code.map((path) => join(resolve(repo), path))
+	.filter((path) => existsSync(path) && !isFolder(path))
+	.map((path) => ({ url: pathToFileURL(path).href, type: "js", source: readFileSync(path, "utf8"), empty: true }));
+
 /** The report of a repo: what was counted so far, with the code no test has loaded */
 export async function reportOf(repo) {
 	const { CoverageReport } = await import("monocart-coverage-reports");
@@ -59,7 +66,7 @@ export async function reportOf(repo) {
 		entryFilter: ({ url }) => url.startsWith("file:") &&
 			(isOurs(fileURLToPath(url)) || served.includes(dirname(fileURLToPath(url)))),
 		sourceFilter: isOurs,
-		all: { dir: settings.code.map((from) => join(repo, from)), filter: isOurs },
+		all: { dir: settings.code.map((from) => join(repo, from)).filter(isFolder), filter: isOurs },
 		// transpiled TypeScript names its source without the folder;
 		// a file by itself gets a map onto itself: its counts merge with those of a bundle only when both have one
 		onEntry(entry) {

@@ -23,7 +23,7 @@ In `package.json`:
 
 | Setting | |
 |---|---|
-| `code` | folders with your code (`.js`, `.mjs`, `.cjs`, `.ts`); a file no test loads counts as not run |
+| `code` | folders with your code, or single files (`.js`, `.mjs`, `.cjs`, `.ts`); a file no test loads counts as not run |
 | `not` | folders and files in them that are not to be tested |
 | `served` | where the browser gets it: address → folder. A bundle counts for the files it was made of, if it has a source map |
 | `lines` | percent of the lines, 98 without it |

@@ -56,6 +56,14 @@ test("parts: each has to reach it; --count adds up the runs of several CI jobs, 
 	expect(existsSync(join(dir, "test-results/coverage/index.html"))).toBe(true);
 });
 
+test("single files are code, too, whether a test loads them or not", async () => {
+	const dir = repo({ "package.json": settings({ code: ["src/twice.js", "other.js"] }), "src/twice.js": TWICE,
+		"src/not-named.js": TWICE, "other.js": "export const other = 1;\n", "run.js": USES });
+	expect((await command(dir, "node", "run.js")).code).toBe(1);
+	expect(linesRun(reported(dir))).toMatchObject({ open: { "src/twice.js": [3, 4], "other.js": [1] } });
+	expect(reported(dir).files).toHaveLength(2);
+});
+
 test("Playwright compiles what it loads: the counts are the same as in Node", async () => {
 	const source = `// a comment
 export function used(n) {

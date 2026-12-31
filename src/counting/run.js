@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compiledTexts, compilingTo } from "./compiled.js";
-import { FOLDER, linesRun, reportOf, settingsOf } from "./report.js";
+import { FOLDER, linesRun, notRunYet, reportOf, settingsOf } from "./report.js";
 
 /** What Node counted in one process: the counts of a compiled file are those of the compiled text */
 function countsOf(process, compiled) {
@@ -38,7 +38,9 @@ async function count(repo, [command = "", ...args]) {
 
 /** Whether every part of the repo has enough of its lines run */
 async function isEnough(repo) {
-	const { lines: least, parts } = settingsOf(repo), result = await (await reportOf(repo)).generate();
+	const { lines: least, parts } = settingsOf(repo), report = await reportOf(repo), named = notRunYet(repo);
+	if (named.length) await report.add(named);
+	const result = await report.generate();
 	const found = parts.map((part) => ({ part, ...linesRun(result, part) }));
 	for (const { part, percent } of found) {
 		console.log(`The tests run ${percent} % of the lines${part && ` of ${part}`}, at least ${least} % is wanted`);
