@@ -4,15 +4,15 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync }
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { compiledFrom, compilingTo } from "./compiled.js";
+import { compiledTexts, compilingTo } from "./compiled.js";
 import { FOLDER, linesRun, reportOf, settingsOf } from "./report.js";
 
 /** What Node counted in one process: the counts of a compiled file are those of the compiled text */
-function countsOf(process, compiledTo) {
+function countsOf(process, compiled) {
 	const { result, "source-map-cache": maps = {} } = JSON.parse(readFileSync(process, "utf8"));
 	return result.filter(({ url }) => url.startsWith("file:") && existsSync(fileURLToPath(url))).map((script) => {
 		const file = readFileSync(fileURLToPath(script.url), "utf8"), sourceMap = maps[script.url]?.data ?? undefined;
-		const [source = file] = sourceMap ? compiledFrom(file, compiledTo) : [];
+		const [source = file] = (sourceMap && compiled.get(file)) || [];
 		return { ...script, sourceMap, source };
 	});
 }
@@ -30,8 +30,8 @@ async function count(repo, [command = "", ...args]) {
 		...process.env, UI5_COVERAGE: repo, NODE_V8_COVERAGE: counts, ...compilingTo(compiledTo),
 		PATH: `${join(repo, "node_modules/.bin")}${delimiter}${process.env.PATH}`
 	} });
-	const report = await reportOf(repo);
-	for (const process of readdirSync(counts)) await report.add(countsOf(join(counts, process), compiledTo));
+	const report = await reportOf(repo), compiled = compiledTexts(compiledTo);
+	for (const process of readdirSync(counts)) await report.add(countsOf(join(counts, process), compiled));
 	rmSync(folder, { recursive: true, force: true });
 	return status ?? 1;
 }

@@ -14,17 +14,20 @@ export function mapIn(text) {
 	return encoded ? JSON.parse(Buffer.from(encoded, "base64").toString()) : null;
 }
 
-/** @type {Map<string, { text: string, source: string }>} */
-const read = new Map();
+const read = new Set();
+/** @type {Map<string, string[]>} a file's text → the texts compiled from it */
+const compiled = new Map();
 
-/** What Playwright made of a file so far: the texts compiled from this one */
-export function compiledFrom(source, folder = process.env[FOLDER]) {
-	if (!folder || !existsSync(folder)) return [];
-	const paths = readdirSync(folder, { recursive: true }).filter((path) => path.endsWith(".js"));
-	for (const path of paths.map((name) => join(folder, name)).filter((name) => !read.has(name))) {
+/** What Playwright compiled so far: a file's text → the texts it became */
+export function compiledTexts(folder = process.env[FOLDER]) {
+	if (!folder || !existsSync(folder)) return compiled;
+	const paths = readdirSync(folder, { recursive: true }).filter((path) => path.endsWith(".js") && !read.has(path));
+	for (const path of paths) {
+		read.add(path);
 		// Playwright's checksum in the first line is not part of what runs
-		const text = readFileSync(path, "utf8").replace(/^\/\/ [\da-f]{40}\n/, "");
-		read.set(path, { text, source: mapIn(text)?.sourcesContent?.[0] });
+		const text = readFileSync(join(folder, path), "utf8").replace(/^\/\/ [\da-f]{40}\n/, "");
+		const source = mapIn(text)?.sourcesContent?.[0];
+		if (source) compiled.set(source, [...compiled.get(source) ?? [], text]);
 	}
-	return [...read.values()].filter((file) => file.source === source).map(({ text }) => text);
+	return compiled;
 }

@@ -3,7 +3,7 @@
 import { globSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { compiledFrom } from "./compiled.js";
+import { compiledTexts } from "./compiled.js";
 import { fileOf, isCode, reportOf, settingsOf } from "./report.js";
 
 /** The repo being counted, if one is */
@@ -33,8 +33,9 @@ function filesOf(repo) {
 const found = new Map();
 function fileWith(repo, code) {
 	if (!found.has(code)) {
+		const compiled = compiledTexts();
 		const versions = filesOf(repo).flatMap(({ url, text }) =>
-			[text, ...compiledFrom(text)].map((version) => ({ url, text: version })));
+			[text, ...compiled.get(text) ?? []].map((version) => ({ url, text: version })));
 		found.set(code, versions.find(({ text }) => code && text.includes(code)) ?? {});
 	}
 	return found.get(code);
@@ -45,6 +46,7 @@ function fileWith(repo, code) {
  * browser knows its text only. It is counted in the file that has it; the rest of the file did not run here.
  */
 function evaluated(repo, { source = "", functions }) {
+	if (source.startsWith("((utilityScript")) return []; // Playwright's own call, around every evaluate()
 	for (const { ranges: [given] } of functions.slice(1, 3)) {
 		const code = source.slice(given.startOffset, given.endOffset);
 		const { url, text } = fileWith(repo, code);
