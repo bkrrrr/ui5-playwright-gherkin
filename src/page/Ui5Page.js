@@ -171,10 +171,10 @@ export class Ui5Page {
 		this.last = null;
 		const before = this.page.url();
 		await this.#asAppTime(async () => {
-			await this.#load(() => this.page.goto(this.sites.url(name, parameters)));
-			// The same page with another #hash only changes the hash: the app shown before stays until
+			const response = await this.#load(() => this.page.goto(this.sites.url(name, parameters)));
+			// The same page with another #hash only changes the hash (no response): the app shown before stays until
 			// the launchpad gets to it. Opening a site starts fresh, as a new browser tab would.
-			if (before.startsWith("http") && before.split("#")[0] === this.page.url().split("#")[0]) {
+			if (!response && before.startsWith("http") && before.split("#")[0] === this.page.url().split("#")[0]) {
 				await this.#load(() => this.page.reload());
 			}
 			await this.waiting.untilReady();
