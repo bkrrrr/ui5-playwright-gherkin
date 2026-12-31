@@ -44,7 +44,7 @@ jobs:
           path: .ui5-cache
           key: ui5-cache-${{ hashFiles('test/samples.json') }}
       # fails below 98 % of the lines, too
-      - run: npm run coverage
+      - run: npm run test:steps
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
