@@ -315,3 +315,56 @@ test("recording starts on a page that already shows the app (only the #hash chan
 	await recorder.idle();
 	expect(await recorder.stop()).toEqual(["Given I open the site \"Products\"", "When I press the button \"Add\""]);
 });
+
+test("recording keys and checks: Enter in a field, a field's value and state, Escape closes the menu", async ({ page }) => {
+	const recorder = new Recorder(page, { ui5: new Ui5Page(page, { sites: { Products: "fixtures/products.html" } }) });
+	await recorder.start("Products");
+	await page.getByRole("button", { name: "Add" }).click();
+	await recorder.idle();
+	const name = page.getByRole("textbox", { name: "Name" });
+	await name.click();
+	await name.fill("Tablet");
+	await name.press("Enter");
+	await recorder.idle();
+
+	const checks = page.getByRole("menuitem");
+	await name.click({ button: "right" });
+	await expect(checks.first()).toBeVisible();
+	await page.keyboard.press("Escape");
+	await expect(checks).toHaveCount(0);
+	await expect(page.getByRole("dialog"), "Escape closed the menu only").toBeVisible();
+
+	await name.fill("Tablet 2");
+	await name.click({ button: "right" }); // written into and checked at once
+	await checks.filter({ hasText: "the value of" }).click();
+	expect((await recorder.stop()).slice(2)).toEqual([
+		"And I write \"Tablet\" into \"Name\" at the \"dialog\"",
+		"And I press \"Enter\" key",
+		"And I write \"Tablet 2\" into \"Name\" at the \"dialog\"",
+		"Then the value of \"Name\" at the \"dialog\" is \"Tablet 2\""
+	]);
+});
+
+test("what no step can name is not recorded, and the recorder says so", async ({ page }) => {
+	const problems = [];
+	const recorder = new Recorder(page, {
+		ui5: new Ui5Page(page, { sites: { Products: "fixtures/products.html" } }), onProblem: (message) => problems.push(message)
+	});
+	await recorder.start("Products");
+	await page.locator("body").evaluate((body) => body.insertAdjacentHTML("beforeend",
+		`<div aria-hidden="true" style="position:fixed;z-index:9;bottom:0;left:0;background:white">
+			<span id="decor" style="display:inline-block;width:20px;height:20px"></span><input id="unnamed"></div>`));
+	await page.locator("#decor").click();
+	await recorder.idle();
+	await page.locator("#decor").click({ button: "right" });
+	await recorder.idle();
+	await page.locator("#unnamed").fill("lost");
+	await page.locator("#unnamed").blur();
+	await recorder.idle();
+	expect(await recorder.stop()).toEqual(["Given I open the site \"Products\""]);
+	expect(problems).toEqual([
+		"no step can name this element, so the click was not recorded",
+		"no step can name this element, so there is nothing to check",
+		"no step can name the field with \"lost\", so it was not recorded"
+	]);
+});

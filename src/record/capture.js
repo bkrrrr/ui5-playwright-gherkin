@@ -20,6 +20,8 @@ export function capture({ hoverable, editable, hint }) {
 	const send = (event) => window.__ui5gRecord?.(event);
 	let count = 0;
 	const mark = (attribute, el) => {
+		const known = el.getAttribute(attribute); // written into, then clicked: both events are still to be handled
+		if (known) return known;
 		const id = String(++count);
 		el.setAttribute(attribute, id);
 		return id;
@@ -84,7 +86,7 @@ export function capture({ hoverable, editable, hint }) {
 		for (const el of typed) {
 			if (!el.isConnected || el.value === values.get(el)) continue;
 			values.set(el, el.value);
-			send({ kind: "write", id: mark("data-ui5g-target", el), value: el.value });
+			send({ kind: "write", id: mark("data-ui5g-target", el), elementId: el.id, value: el.value });
 		}
 		typed.clear();
 	};
