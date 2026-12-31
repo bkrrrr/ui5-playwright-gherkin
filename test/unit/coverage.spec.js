@@ -20,6 +20,7 @@ function repo(files) {
 	return dir;
 }
 const settings = (coverage) => JSON.stringify({ type: "module", coverage });
+const reported = (dir) => JSON.parse(readFileSync(join(dir, "test-results/coverage/coverage-report.json"), "utf8"));
 const TWICE = "export const twice = (n) => n * 2;\nexport function never() {\n\treturn 1;\n}\n";
 const USES = "import { twice } from './src/twice.js';\ntwice(1);\n";
 const command = (cwd, ...args) => new Promise((done) => {
@@ -79,10 +80,9 @@ export function used(n) {
 		"used.spec.js": "import { test } from '@playwright/test';\nimport { used } from './src/used.js';\ntest('it', () => { used(1); });\n" };
 	const [node, playwright] = [repo(files), repo(files)];
 	await Promise.all([command(node, "node", "run.js"), command(playwright, "npx", "playwright", "test")]);
-	const { files: [{ data }] } = JSON.parse(readFileSync(join(node, "test-results/coverage/coverage-report.json"), "utf8"));
-	expect(data.lines).toMatchObject({ 3: "1/2", 4: 0, 7: 2 });
-	expect(JSON.parse(readFileSync(join(playwright, "test-results/coverage/coverage-report.json"), "utf8")).files[0].data.lines)
-		.toEqual(data.lines);
+	const { files: [{ data: { lines } }] } = reported(node);
+	expect(lines).toMatchObject({ 3: "1/2", 4: 0, 7: 2 });
+	expect(reported(playwright).files[0].data.lines).toEqual(lines);
 });
 
 test("what is code: the repo says so", () => {
@@ -143,22 +143,51 @@ test.describe("in the page", () => {
 		expect(linesRun(await (await reportOf(dir)).generate())).toEqual({ percent: 100, total: 7, open: {} });
 	});
 
-	test("a function given to evaluate() counts in the file that has it", async ({ browser }) => {
-		const ask = "function ask(more) {\n\tif (more) {\n\t\treturn 2;\n\t}\n\treturn 1;\n}";
-		const dir = repo({
+	test("functions given to the page count in the file that has them, compiled by Playwright or not", async ({ browser }) => {
+		const files = {
 			"package.json": settings({ code: ["src"] }),
-			"src/ask.js": `export ${ask}\nexport function never() {\n\treturn 3;\n}\n`
-		});
-		process.env.UI5_COVERAGE = dir;
+			"src/ask.js": `export function ask(more) {
+	if (more) {
+		return 2;
+	}
+	return [1].map((n) => n)[0];
+}
+export const watch = (name) => {
+	window[name] = 1;
+};
+export function never() {
+	return 3;
+}
+`,
+			"playwright.config.js": "export default {};\n",
+			"ask.spec.js": `import { test } from "@playwright/test";
+import { saveCounts, startCounting } from ${JSON.stringify(new URL("../../src/counting.js", import.meta.url).href)};
+import { ask, watch } from "./src/ask.js";
+test("it", async ({ page }) => {
+	await startCounting(page);
+	await page.addInitScript(watch, "seen");
+	await page.goto("about:blank");
+	await page.evaluate(ask, false);
+	await page.evaluate(() => "not in this repo");
+	await page.evaluate("1 + 1");
+	await saveCounts(page);
+});
+`
+		};
+		const compiled = repo(files);
+		const { out } = await command(compiled, "npx", "playwright", "test");
+		expect(out).toContain("1 passed");
+		expect(linesRun(reported(compiled)).open["src/ask.js"]).toEqual([3, 4, 11, 12]);
+
+		const plain = repo(files);
+		process.env.UI5_COVERAGE = plain;
+		const { ask } = await import(/* @vite-ignore */ pathToFileURL(join(plain, "src/ask.js")).href);
 		const page = await browser.newPage();
 		await startCounting(page);
 		await page.evaluate(new Function(`return ${ask}`)(), false);
-		await page.evaluate(() => "not in this repo");
-		await page.evaluate("1 + 1");
 		await saveCounts(page);
 		await page.close();
-		const { open } = linesRun(await (await reportOf(dir)).generate());
-		expect(open).toEqual({ "src/ask.js": [3, 4, 7, 8, 9] });
+		expect(linesRun(await (await reportOf(plain)).generate()).open["src/ask.js"]).toEqual([3, 4, 7, 8, 9, 10, 11, 12]);
 	});
 });
 

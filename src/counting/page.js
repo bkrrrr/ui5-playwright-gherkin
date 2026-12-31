@@ -3,52 +3,76 @@
 import { globSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { compiledFrom } from "./compiled.js";
 import { fileOf, isCode, reportOf, settingsOf } from "./report.js";
 
 /** The repo being counted, if one is */
 export const countedRepo = () => process.env.UI5_COVERAGE ?? null;
 
+/** The repo whose code this page counts: only Chromium can */
+const repoOf = (page) => {
+	const browser = page.context().browser()?.browserType().name() ?? "chromium";
+	return browser === "chromium" ? countedRepo() : null;
+};
+
 const start = (page) => page.coverage.startJSCoverage({ resetOnNavigation: false, reportAnonymousScripts: true });
 
-/** The code of a repo: path → text */
-const sources = new Map();
-function sourcesOf(repo) {
-	if (!sources.has(repo)) {
-		const settings = settingsOf(repo), root = resolve(repo);
-		const paths = globSync(settings.code.map((folder) => `${folder}/**/*`), { cwd: root })
-			.filter((path) => isCode(settings, path));
-		sources.set(repo, paths.map((path) => ({ file: join(root, path), text: readFileSync(join(root, path), "utf8") })));
+/** The code of a repo: address and text */
+const files = new Map();
+function filesOf(repo) {
+	if (!files.has(repo)) {
+		const settings = settingsOf(repo);
+		const paths = globSync(settings.code.map((folder) => `${folder}/**/*`), { cwd: repo })
+			.filter((path) => isCode(settings, path)).map((path) => join(resolve(repo), path));
+		files.set(repo, paths.map((path) => ({ url: pathToFileURL(path).href, text: readFileSync(path, "utf8") })));
 	}
-	return sources.get(repo);
+	return files.get(repo);
+}
+
+/** The file that has a piece of code, as it is or as Playwright compiled it; each code is looked for once */
+const found = new Map();
+function fileWith(repo, code) {
+	if (!found.has(code)) {
+		const versions = filesOf(repo).flatMap(({ url, text }) =>
+			[text, ...compiledFrom(text)].map((version) => ({ url, text: version })));
+		found.set(code, versions.find(({ text }) => code && text.includes(code)) ?? {});
+	}
+	return found.get(code);
 }
 
 /**
- * A function given to page.evaluate(): the browser knows its text only. It is counted in the file that has it; the
- * rest of the file did not run here.
+ * A function given to page.evaluate(), or to addInitScript() (there Playwright puts one of its own around it): the
+ * browser knows its text only. It is counted in the file that has it; the rest of the file did not run here.
  */
 function evaluated(repo, { source = "", functions }) {
-	const text = source.replace(/^\(((?:async )?function\b[^]*)\)$/, "$1"), before = source.indexOf(text);
-	if (!/^(?:async\s|function\b|\(|[\w$]+\s*=>)/.test(text)) return null;
-	const { file, text: whole } = sourcesOf(repo).find((ours) => ours.text.includes(text)) ?? {};
-	if (!file) return null;
-	const at = whole.indexOf(text), last = at + text.length;
-	const moved = (offset) => Math.min(Math.max(offset - before, 0) + at, last);
-	const around = { functionName: "", isBlockCoverage: true, ranges: [
-		{ startOffset: 0, endOffset: whole.length, count: 1 },
-		{ startOffset: 0, endOffset: at, count: 0 },
-		{ startOffset: last, endOffset: whole.length, count: 0 }
-	] };
-	return { url: pathToFileURL(file).href, source: whole, functions: [around, ...functions.slice(1).map((fn) => ({
-		...fn, ranges: fn.ranges.map((range) => ({
-			...range, startOffset: moved(range.startOffset), endOffset: moved(range.endOffset) }))
-	}))] };
+	for (const { ranges: [given] } of functions.slice(1, 3)) {
+		const code = source.slice(given.startOffset, given.endOffset);
+		const { url, text } = fileWith(repo, code);
+		if (!text) continue;
+		const at = text.indexOf(code), moved = at - given.startOffset, end = at + code.length;
+		const isInside = ({ ranges: [range] }) =>
+			range.startOffset >= given.startOffset && range.endOffset <= given.endOffset;
+		const rest = [[0, at], [end, text.length]].filter(([from, to]) => from < to)
+			.map(([startOffset, endOffset]) => ({ startOffset, endOffset, count: 0 }));
+		return [{ url, source: text, functions: [
+			{ functionName: "", isBlockCoverage: true, ranges: [
+				{ startOffset: 0, endOffset: text.length, count: 1 },
+				...rest
+			] },
+			...functions.slice(1).filter(isInside).map((fn) => ({ ...fn, ranges: fn.ranges.map((range) => ({
+				...range, startOffset: range.startOffset + moved, endOffset: range.endOffset + moved
+			})) }))
+		] }];
+	}
+	return [];
 }
 
 async function save(page, repo) {
-	const ours = (await page.coverage.stopJSCoverage()).map((script) => {
+	const ours = (await page.coverage.stopJSCoverage()).flatMap((script) => {
+		if (!URL.canParse(script.url)) return evaluated(repo, script);
 		const file = fileOf(repo, script.url);
-		return file ? { ...script, url: pathToFileURL(file).href } : evaluated(repo, script);
-	}).filter((entry) => entry !== null);
+		return file ? { ...script, url: pathToFileURL(file).href } : [];
+	});
 	if (ours.length) await (await reportOf(repo)).add(ours);
 }
 
@@ -60,7 +84,7 @@ const counted = new WeakSet();
  * @param {import("@playwright/test").Page} page
  */
 export async function startCounting(page) {
-	const repo = countedRepo();
+	const repo = repoOf(page);
 	if (!repo) return;
 	await start(page);
 	if (counted.has(page)) return;
@@ -80,6 +104,6 @@ export async function startCounting(page) {
  * @param {import("@playwright/test").Page} page
  */
 export async function saveCounts(page) {
-	const repo = countedRepo();
+	const repo = repoOf(page);
 	if (repo) await save(page, repo);
 }

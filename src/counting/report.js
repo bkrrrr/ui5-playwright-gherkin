@@ -9,6 +9,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, extname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { mapIn } from "./compiled.js";
 
 /** Where the counts and the report of a repo go */
 export const FOLDER = "test-results/coverage";
@@ -62,10 +63,8 @@ export async function reportOf(repo) {
 		// transpiled TypeScript names its source without the folder;
 		// a file by itself gets a map onto itself: its counts merge with those of a bundle only when both have one
 		onEntry(entry) {
-			const [, inline] = entry.source
-				.match(/^\/\/# sourceMappingURL=data:application\/json[^,]*;base64,(\S+)\s*$/m) ?? [];
-			if (inline && !entry.sourceMap) {
-				const map = JSON.parse(Buffer.from(inline, "base64").toString());
+			const map = entry.sourceMap ? null : mapIn(entry.source);
+			if (map) {
 				entry.sourceMap = { ...map, sources: map.sources.map((source) => new URL(source, entry.url).href) };
 			}
 			if (entry.sourceMap || entry.source.includes("sourceMappingURL=")) return;
