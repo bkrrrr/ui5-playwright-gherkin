@@ -66,9 +66,9 @@ export class Recorder {
 		await this.page.exposeBinding("__ui5gRecord", (_source, event) => this.#enqueue(event));
 		// in every page the app loads, before the app's own scripts
 		await this.page.addInitScript(capture, { hoverable: HOVERABLE, editable: EDITABLE, hint: "click: press · right-click: check" });
+		this.interactions.push({ kind: "open", site }); // before what the user does while the app still starts
 		await this.#open(site);
 		await this.ui5.waiting.untilReady().catch(() => {}); // a login page first: no UI5 there yet
-		this.interactions.push({ kind: "open", site });
 		this.#changed();
 	}
 
@@ -110,13 +110,12 @@ export class Recorder {
 	/** A new recording in the same page (after stop): opens the site, starts with no steps. */
 	async restart(site) {
 		await this.queue;
-		this.interactions = [];
+		this.interactions = [{ kind: "open", site }];
 		this.recording = true;
 		this.#recordData();
 		await this.#open(site);
 		await this.#flag();
 		await this.ui5.waiting.untilReady().catch(() => {});
-		this.interactions.push({ kind: "open", site });
 		this.#changed();
 	}
 
