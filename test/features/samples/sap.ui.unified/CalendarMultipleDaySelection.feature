@@ -5,8 +5,8 @@ Feature: Sample sap.ui.unified/CalendarMultipleDaySelection
 	Scenario: sap.ui.unified/CalendarMultipleDaySelection shows its controls and reacts
 		Given I open the site "sap.ui.unified/CalendarMultipleDaySelection"
 		Then I should see the button "Previous Month"
-		And I should see the button "Year 2026"
 		And I should see the button "Next Month"
+		And I should see the button "Remove All Selected Dates"
 		And I should see the title "Selected Dates (yyyy-mm-dd)"
 		When I press the button "Previous Month"
 		Then no errors occurred

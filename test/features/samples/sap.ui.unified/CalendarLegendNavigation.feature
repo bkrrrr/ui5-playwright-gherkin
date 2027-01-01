@@ -5,7 +5,6 @@ Feature: Sample sap.ui.unified/CalendarLegendNavigation
 	Scenario: sap.ui.unified/CalendarLegendNavigation shows its controls and reacts
 		Given I open the site "sap.ui.unified/CalendarLegendNavigation"
 		Then I should see the button "Previous Month"
-		And I should see the button "Year 2026"
 		And I should see the button "Next Month"
 		And I should see the row "Today"
 		When I press the button "Previous Month"

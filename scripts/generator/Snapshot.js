@@ -33,10 +33,10 @@ export function parseSnapshot(snapshot) {
 }
 
 /**
- * Names that change with time or layout make flaky steps: dates and times, "94 more"
+ * Names that change with time or layout make flaky steps: dates and times, "Year 2026", "94 more"
  * (tokens that do not fit), and the overflow button of a toolbar.
  */
-const CHANGING = /\d{1,2}:\d{2}|\b(january|february|march|april|may|june|july|august|september|october|november|december)\b|\d+ more$|^(additional options|more)$/i;
+const CHANGING = /\d{1,2}:\d{2}|\b(january|february|march|april|may|june|july|august|september|october|november|december)\b|^year \d+|\d+ more$|^(additional options|more)$/i;
 
 /** A name a step can use: short, no quotes or ids, has a letter (or is a small number), does not change. */
 export function usable(name) {

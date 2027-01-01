@@ -5,7 +5,7 @@ Feature: Sample sap.ui.unified/CalendarSingleDaySelection
 	Scenario: sap.ui.unified/CalendarSingleDaySelection shows its controls and reacts
 		Given I open the site "sap.ui.unified/CalendarSingleDaySelection"
 		Then I should see the button "Previous Month"
-		And I should see the button "Year 2026"
 		And I should see the button "Next Month"
+		And I should see the button "Select Today"
 		When I press the button "Previous Month"
 		Then no errors occurred
