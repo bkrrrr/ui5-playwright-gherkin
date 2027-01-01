@@ -27,15 +27,32 @@ test("a feature runs with the package's steps and a repo's macros against a page
 	expect(summary.results.map((r) => [r.scenario.name, r.status])).toEqual([["A new product", "passed"]]);
 });
 
-test("a title with a smaller number than there are rows fails the step that counts them", async ({ page, baseURL }) => {
-	await page.setContent(`<div class="sapMList"><div role="toolbar"><h2>Products (1)</h2></div>
-		<ul class="sapMListUl" role="list"><li role="listitem">Monitor</li><li role="listitem">Notebook</li></ul></div>`);
-	const { result } = runFeatures([{ uri: "f.feature", source: "Feature: F\n\tScenario: S\n\t\tThen I should see 2 rows\n" }], {
-		createWorld: () => world(page, { sites: SITES, baseURL })
+test.describe("I should see 2 rows: the title and the rows come independently", () => {
+	const list = (number, rows) => `<div class="sapMList"><div role="toolbar"><h2>Products (${number})</h2></div>
+		<ul class="sapMListUl" role="list">${rows.map((row) => `<li role="listitem">${row}</li>`).join("")}</ul></div>`;
+	const ROWS = ["Monitor", "Notebook"];
+	const run = async (page, baseURL) => {
+		const features = [{ uri: "f.feature", source: "Feature: F\n\tScenario: S\n\t\tThen I should see 2 rows\n" }];
+		const { result } = runFeatures(features, { createWorld: () => world(page, { sites: SITES, baseURL }) });
+		return (await result).results[0];
+	};
+	const later = (page, html) => page.locator("body").evaluate((body, text) => void setTimeout(() => body.innerHTML = text, 700), html);
+
+	for (const [first, before] of [["the title", list(2, [])], ["the rows", list(0, ROWS)], ["the title, over the old rows", list(2, [...ROWS, "Mouse"])]]) {
+		test(`${first} first: waits for the other`, async ({ page, baseURL }) => {
+			await page.setContent(before);
+			await later(page, list(2, ROWS));
+			expect((await run(page, baseURL)).status).toBe("passed");
+			await expect(page.getByRole("listitem")).toHaveCount(2, { timeout: 1 });
+		});
+	}
+
+	test("they never agree: fails, and says both numbers", async ({ page, baseURL }) => {
+		await page.setContent(list(1, ROWS));
+		const scenario = await run(page, baseURL);
+		expect(scenario.status).toBe("failed");
+		expect(JSON.stringify(scenario)).toContain("says 1, but there are 2 rows");
 	});
-	const [scenario] = (await result).results;
-	expect(scenario.status).toBe("failed");
-	expect(JSON.stringify(scenario)).toContain("says 1, but there are 2 rows");
 });
 
 test("a step no sentence says is undefined, and the run says so", async ({ page, baseURL }) => {

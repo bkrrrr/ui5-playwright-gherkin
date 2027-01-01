@@ -67,12 +67,12 @@ export function thenSteps({ Then }) {
 
 	/**
 	 * Counts visible elements of a kind. Rows are the line items, or the table's total when not all of them are
-	 * loaded (title "Products (123)", growing trigger, aria-rowcount). Fails when the title has a smaller number
-	 * than there are line items. @example Then I should see 123 rows at the "table"
+	 * loaded (title "Products (123)", growing trigger, aria-rowcount). Waits until the title's number and the
+	 * line items agree. @example Then I should see 123 rows at the "table"
 	 */
 	defineSentence(Then, "I should see {int} {word}<location>", async ({ ui5 }, where, n, words) => {
 		const root = await where.root();
-		// the title's number may come after the rows: an error is not the end yet
+		// the title and the rows are rendered independently: wait until both are there
 		const count = () => ui5.count(singular(words), root).catch((error) => error.message);
 		await expect.poll(count, { message: `${n} ${words}` }).toBe(n);
 	});

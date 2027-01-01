@@ -27,8 +27,9 @@ const HEADERS = `[role=columnheader]:visible${HELPER_HEADERS}, th:visible${HELPE
  * In the page: what each table in an element says about its number of rows.
  * @param {Element} root
  * @param {{ containers: string, rows: string }} selectors
- * @returns {{ title?: string, number?: number, lines: number, total?: number }[]}
- *   number: the one in the title; lines: the line items there are; total: of a table that has more than it shows
+ * @returns {{ title?: string, number?: number, lines: number, total?: number, hasMore: boolean }[]}
+ *   number: the one in the title; lines: the line items there are; total: what the table itself says;
+ *   hasMore: there can be more rows than these lines
  */
 function readCounts(root, { containers, rows }) {
 	const BARS = ".sapMListHdr, .sapMListHdrTBar, .sapUiTableHdr, .sapUiTableExt, [role=toolbar]";
@@ -85,11 +86,18 @@ function readCounts(root, { containers, rows }) {
 		return reported - Math.max(0, ...headers.map((row) => Number(row.getAttribute("aria-rowindex") || 1)));
 	};
 
+	const hasMore = (table, lines, total) => {
+		const MODEL_LIMIT = 100; // what a UI5 model gives a list without paging at most, unless the app sets another
+		const loadsByScrolling = lines > 0 && boxOf(table).querySelector(".sapMGrowingList") !== null;
+		return total > lines || loadsByScrolling || lines >= MODEL_LIMIT;
+	};
+
 	return tables.map((table) => {
 		const title = titleOf(table);
 		// "Products (123)", or "Products (2/123)" with two of them selected
 		const number = toNumber(title?.match(/\((?:\d[\d,.\s]*\/\s*)?(\d[\d,.\s]*)\)/));
-		return { title, number, lines: linesOf(table), total: totalOf(table) };
+		const lines = linesOf(table), total = totalOf(table);
+		return { title, number, lines, total, hasMore: hasMore(table, lines, total) };
 	});
 }
 
@@ -109,16 +117,16 @@ export class Table {
 
 	/**
 	 * How many rows the tables in root have: the line items, or the total when not all of them are loaded (the
-	 * number in the title "Products (123)", the growing trigger "More [ 20 / 123 ]", aria-rowcount). A title with
-	 * a smaller number than there are line items is a mistake of the app: an error.
+	 * number in the title "Products (123)", the growing trigger "More [ 20 / 123 ]", aria-rowcount). UI5 renders
+	 * the title and the rows independently: an error while they contradict each other, for good if the app is wrong.
 	 */
 	static async count(root) {
 		const tables = await root.evaluate(readCounts, { containers: ROW_CONTAINERS, rows: ROWS.join(", ") });
 		if (!tables.length) {
 			return Table.rows(root).count();
 		}
-		return tables.reduce((sum, { title, number, lines, total }) => {
-			if (number < lines) {
+		return tables.reduce((sum, { title, number, lines, total, hasMore }) => {
+			if (number < lines || (number > lines && !hasMore)) {
 				throw new Error(`the title "${title}" says ${number}, but there are ${lines} rows`);
 			}
 			return sum + (number ?? total ?? lines);
