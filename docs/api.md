@@ -118,7 +118,7 @@ These do not wait; poll them: `await expect.poll(() => …).toBe(…)`.
 |---|---|
 | `ui5.stateOf(element).is(state)` | a `<state>`: `"disabled"`, `"selected"`, `"Error"`, a UI5 look like `"emphasized"` |
 | `ui5.valueOf(element)` | an input's value, a Select's text, a display field's text |
-| `ui5.count(kind, where)` | visible elements of a kind; rows count what the table reports |
+| `ui5.count(kind, where)` | visible elements of a kind; rows are the line items, or the table's total when not all are loaded; an error when its title has a smaller number than it has rows |
 | `ui5.table(where)` | a `Table`: `expectSomeRow({ Product: "Notebook" })`, `expectRow(2, {...})`, `visibleColumns()` |
 | `reference.isVisible()` | is a `TargetReference` visible right now? |
 

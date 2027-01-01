@@ -27,6 +27,17 @@ test("a feature runs with the package's steps and a repo's macros against a page
 	expect(summary.results.map((r) => [r.scenario.name, r.status])).toEqual([["A new product", "passed"]]);
 });
 
+test("a title with a smaller number than there are rows fails the step that counts them", async ({ page, baseURL }) => {
+	await page.setContent(`<div class="sapMList"><div role="toolbar"><h2>Products (1)</h2></div>
+		<ul class="sapMListUl" role="list"><li role="listitem">Monitor</li><li role="listitem">Notebook</li></ul></div>`);
+	const { result } = runFeatures([{ uri: "f.feature", source: "Feature: F\n\tScenario: S\n\t\tThen I should see 2 rows\n" }], {
+		createWorld: () => world(page, { sites: SITES, baseURL })
+	});
+	const [scenario] = (await result).results;
+	expect(scenario.status).toBe("failed");
+	expect(JSON.stringify(scenario)).toContain("says 1, but there are 2 rows");
+});
+
 test("a step no sentence says is undefined, and the run says so", async ({ page, baseURL }) => {
 	const { result } = runFeatures([{ uri: "f.feature", source: "Feature: F\n\tScenario: S\n\t\tWhen I wave at the screen\n" }], {
 		createWorld: () => world(page, { sites: SITES, baseURL })

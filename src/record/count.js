@@ -1,8 +1,7 @@
 // A check for how many rows a table has, offered when the user checks something in or at a table
 // (a row, a cell, the table's title "Products (2)"): `Then I should see 2 rows`.
 //
-// The number is what the step itself will count (Table.count on the page, the counter in the
-// title, the growing trigger, aria-rowcount, else the rendered rows), so the check replays.
+// The number is what the step itself will count (Table.count on the page), so the check replays.
 
 import { Table } from "../table/Table.js";
 

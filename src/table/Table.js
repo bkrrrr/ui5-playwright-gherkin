@@ -13,6 +13,8 @@ const ROW_CONTAINERS = "[role=grid], [role=treegrid], [role=list], [role=tree], 
  */
 const NOT_DATA = ":not(.sapMListTblHeader):not(.sapMListNoData):not(.sapMGrowingListTrigger)" +
 	":not(.sapMListTblSubRow):not(.sapUiTableColHdrTr):not(.sapUiTableRowHidden):not(.sapUiTableEmpty *)";
+const ROWS = ["[role=row]", "tbody > tr", "[role=listitem]", "[role=option]", "[role=treeitem]", "ul.sapMListUl > li"]
+	.map((row) => row + NOT_DATA);
 /** Cells of a row, without UI5's helper cells (highlight, navigation, selection), whatever
  * their role: the selection cell is a gridcell too. */
 const HELPER_CELLS = ":not(.sapMListTblHighlightCell):not(.sapMListTblNavigatedCell):not(.sapMListTblSelCol):not(.sapMListTblDummyCell)";
@@ -21,11 +23,80 @@ const CELLS = `:scope > [role=gridcell]${HELPER_CELLS}, :scope > td${HELPER_CELL
 const HELPER_HEADERS = ":not(.sapMListTblHighlightCol):not(.sapMListTblNavigatedCol):not(.sapMListTblSelCol):not(.sapMListTblDummyCell)";
 const HEADERS = `[role=columnheader]:visible${HELPER_HEADERS}, th:visible${HELPER_HEADERS}`;
 
+/**
+ * In the page: what each table in an element says about its number of rows.
+ * @param {Element} root
+ * @param {{ containers: string, rows: string }} selectors
+ * @returns {{ title?: string, number?: number, lines: number, total?: number }[]}
+ *   number: the one in the title; lines: the line items there are; total: of a table that has more than it shows
+ */
+function readCounts(root, { containers, rows }) {
+	const BARS = ".sapMListHdr, .sapMListHdrTBar, .sapUiTableHdr, .sapUiTableExt, [role=toolbar]";
+	const TITLES = ".sapMTableTitle, .sapMTitle, .sapMListHdrText, .sapUiTableHdr, [role=heading], h1, h2, h3, h4, h5, h6";
+	const GROUPS = ".sapMGHLI, .sapUiTableGroupHeaderRow, .sapUiTableSummaryRow";
+	// innerText of a hidden element is still its text: only what is rendered counts
+	const shown = (element) => element.getClientRects().length > 0;
+	const FOLLOWING = 4; // Node.DOCUMENT_POSITION_FOLLOWING
+	const isBefore = (one, other) => Boolean(one.compareDocumentPosition(other) & FOLLOWING);
+	const toNumber = (match) => match ? Number(match[1].replace(/[^\d]/g, "")) : undefined;
+
+	const all = root.matches(containers) ? [root] : [...root.querySelectorAll(containers)];
+	const inAnother = (table) => all.some((other) => other !== table && other.contains(table));
+	const tables = all.filter((table) => shown(table) && !inAnother(table) &&
+		!table.closest(".sapMPopover, .sapMDialog, .sapMSltPicker, .sapMComboBoxBasePicker"));
+
+	const boxOf = (table) => table.closest(".sapMList, .sapMListBase, .sapUiTable, .sapUiTableCnt") || table.parentElement;
+
+	/** The table's own title bar, or the one just above it in a wrapper (a SmartTable's). */
+	const barOf = (table) => {
+		const box = boxOf(table);
+		const own = [...box.querySelectorAll(BARS)].find(shown);
+		if (own) return own;
+		let wrapper = box.parentElement;
+		for (let level = 0; wrapper && level < 3; wrapper = wrapper.parentElement, level++) {
+			const above = [...wrapper.querySelectorAll(BARS)].find((bar) => shown(bar) && !bar.closest(containers) &&
+				isBefore(bar, box) && !tables.some((other) => isBefore(bar, other) && isBefore(other, table)));
+			if (above) return above;
+		}
+		return null;
+	};
+
+	const titleOf = (table) => {
+		const isTree = table.matches("[role=tree], [role=treegrid]"); // its open nodes are rows too
+		const bar = isTree ? null : barOf(table);
+		if (!bar) return undefined;
+		const title = bar.matches(TITLES) ? bar : [...bar.querySelectorAll(TITLES)].find(shown);
+		return /** @type {HTMLElement | undefined} */ (title)?.innerText.replace(/\s+/g, " ").trim();
+	};
+
+	const linesOf = (table) => {
+		const lines = [...table.querySelectorAll(rows)].filter((row) => shown(row) && !row.matches(GROUPS) &&
+			!row.querySelector("[role=columnheader]") && !table.contains(row.parentElement.closest(rows)));
+		// sap.ui.table has a row once more for its fixed columns
+		return new Set(lines.map((row) => row.getAttribute("aria-rowindex") ?? row)).size;
+	};
+
+	const totalOf = (table) => {
+		const trigger = [...boxOf(table).querySelectorAll(".sapMGrowingListTrigger")].find(shown);
+		const loaded = toNumber(/** @type {HTMLElement | undefined} */ (trigger)?.innerText.match(/\/\s*(\d[\d,.]*)\s*\]/));
+		const reported = Number(table.getAttribute("aria-rowcount") ?? -1);
+		if (loaded !== undefined || reported < 0) return loaded;
+		const headers = [...table.querySelectorAll("[role=row]")].filter((row) => row.querySelector("[role=columnheader]"));
+		return reported - Math.max(0, ...headers.map((row) => Number(row.getAttribute("aria-rowindex") || 1)));
+	};
+
+	return tables.map((table) => {
+		const title = titleOf(table);
+		// "Products (123)", or "Products (2/123)" with two of them selected
+		const number = toNumber(title?.match(/\((?:\d[\d,.\s]*\/\s*)?(\d[\d,.\s]*)\)/));
+		return { title, number, lines: linesOf(table), total: totalOf(table) };
+	});
+}
+
 export class Table {
 	/** Data rows of the tables and lists in root, or of root itself. */
 	static rows(root) {
-		const rowSelectors = ["[role=row]", "tbody > tr", "[role=listitem]", "[role=option]", "[role=treeitem]", "ul.sapMListUl > li"];
-		return root.locator(rowSelectors.map((s) => s + NOT_DATA).join(", "))
+		return root.locator(ROWS.join(", "))
 			.filter({ hasNot: root.page().locator("[role=columnheader]") })
 			.locator("visible=true");
 	}
@@ -37,54 +108,21 @@ export class Table {
 	}
 
 	/**
-	 * How many rows the tables in root have, read like a user reads it: the counter in the
-	 * title ("Products (123)"), the growing trigger ("More [ 20 / 123 ]"), aria-rowcount
-	 * (tables that render only visible rows, like sap.ui.table), else the rendered rows.
+	 * How many rows the tables in root have: the line items, or the total when not all of them are loaded (the
+	 * number in the title "Products (123)", the growing trigger "More [ 20 / 123 ]", aria-rowcount). A title with
+	 * a smaller number than there are line items is a mistake of the app: an error.
 	 */
 	static async count(root) {
-		const reported = await root.evaluate((rootElement, containers) => {
-			const own = rootElement.matches(containers) ? [rootElement] : [...rootElement.querySelectorAll(containers)];
-			const tables = own.filter((t) => t.getClientRects().length && !own.some((o) => o !== t && o.contains(t)) &&
-				!t.closest(".sapMPopover, .sapMDialog, .sapMSltPicker, .sapMComboBoxBasePicker"));
-			if (!tables.length) {
-				return null;
+		const tables = await root.evaluate(readCounts, { containers: ROW_CONTAINERS, rows: ROWS.join(", ") });
+		if (!tables.length) {
+			return Table.rows(root).count();
+		}
+		return tables.reduce((sum, { title, number, lines, total }) => {
+			if (number < lines) {
+				throw new Error(`the title "${title}" says ${number}, but there are ${lines} rows`);
 			}
-			const toNumber = (match) => Number(match[1].replace(/[^\d]/g, ""));
-			let total = 0;
-			for (const table of tables) {
-				const box = table.closest(".sapMList, .sapMListBase, .sapUiTable, .sapUiTableCnt") || table.parentElement;
-				// innerText of a hidden element is still its text: only what is rendered counts
-				const shown = (el) => el && el.getClientRects().length ? el : null;
-				const TITLES = ".sapMListHdr, .sapMListHdrTBar, .sapUiTableHdr, .sapUiTableExt, [role=toolbar]";
-				// The title is the table's own, or a toolbar just above it in a wrapper (a SmartTable's)
-				let title = [...box.querySelectorAll(TITLES)].find(shown);
-				const FOLLOWING = 4; // Node.DOCUMENT_POSITION_FOLLOWING: the table comes after it
-				for (let wrapper = box.parentElement, level = 0; !title && wrapper && level < 3; level++) {
-					title = [...wrapper.querySelectorAll(TITLES)].find((el) => shown(el) && !box.contains(el) &&
-						(el.compareDocumentPosition(box) & FOLLOWING) && !el.closest(containers));
-					wrapper = wrapper.parentElement;
-				}
-				// "Cart (3)" on a button beside the title counts something else
-				const buttons = [...title?.querySelectorAll("button, [role=button]") ?? []].filter(shown);
-				const text = buttons.reduce((rest, button) => rest.replace(button.innerText, ""), title?.innerText ?? "");
-				const counter = text.match(/\((\d[\d,.\s]*)\)/);
-				const trigger = shown(box?.querySelector(".sapMGrowingListTrigger"))?.innerText.match(/\/\s*(\d[\d,.]*)\s*\]/);
-				if (counter) {
-					total += toNumber(counter);
-				} else if (trigger) {
-					total += toNumber(trigger);
-				} else if (table.hasAttribute("aria-rowcount") && Number(table.getAttribute("aria-rowcount")) >= 0) {
-					const headerRows = [...table.querySelectorAll("[role=row]")]
-						.filter((row) => row.querySelector("[role=columnheader]"))
-						.reduce((max, row) => Math.max(max, Number(row.getAttribute("aria-rowindex") || 1)), 0);
-					total += Number(table.getAttribute("aria-rowcount")) - headerRows;
-				} else {
-					return null; // count the rendered rows instead
-				}
-			}
-			return total;
-		}, ROW_CONTAINERS);
-		return reported ?? Table.rows(root).count();
+			return sum + (number ?? total ?? lines);
+		}, 0);
 	}
 
 	/** @param {import("@playwright/test").Locator} locator  a table, or an element containing rows */

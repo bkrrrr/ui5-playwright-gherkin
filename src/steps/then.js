@@ -66,13 +66,15 @@ export function thenSteps({ Then }) {
 	});
 
 	/**
-	 * Counts visible elements of a kind. Rows and items count what the table reports (its counter
-	 * "Products (123)", growing trigger, aria-rowcount), so tables that render only part of their
-	 * rows count right. @example Then I should see 123 rows at the "table"
+	 * Counts visible elements of a kind. Rows are the line items, or the table's total when not all of them are
+	 * loaded (title "Products (123)", growing trigger, aria-rowcount). Fails when the title has a smaller number
+	 * than there are line items. @example Then I should see 123 rows at the "table"
 	 */
 	defineSentence(Then, "I should see {int} {word}<location>", async ({ ui5 }, where, n, words) => {
 		const root = await where.root();
-		await expect.poll(() => ui5.count(singular(words), root), { message: `${n} ${words}` }).toBe(n);
+		// the title's number may come after the rows: an error is not the end yet
+		const count = () => ui5.count(singular(words), root).catch((error) => error.message);
+		await expect.poll(count, { message: `${n} ${words}` }).toBe(n);
 	});
 
 	/**
