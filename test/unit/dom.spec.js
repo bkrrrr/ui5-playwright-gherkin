@@ -104,12 +104,53 @@ test("a row is checked by its cells and its highlight", async ({ page }) => {
 	expect(error).toContain('row 1, column "Name"');
 });
 
-test("the counter in a table's title counts its rows, one on a button does not", async ({ page }) => {
-	const withToolbar = (toolbar) => page.setContent(`<div class="sapMList"><div role="toolbar">${toolbar}</div>${PRODUCTS}</div>`);
-	await withToolbar("<h2>Products (20)</h2><button>Cart (3)</button>");
-	expect(await Table.count(page.locator("body"))).toBe(20);
-	await withToolbar("<button>Cart (3)</button>");
-	expect(await Table.count(page.locator("body"))).toBe(1);
+test.describe("the number in a table's title and its line items", () => {
+	const TWO_ROWS = PRODUCTS.replace("</tbody>", "<tr><td>Notebook</td><td>Available</td></tr></tbody>");
+	const list = (toolbar, table = TWO_ROWS) => `<div class="sapMList"><div role="toolbar">${toolbar}</div>${table}</div>`;
+	const count = (page) => Table.count(page.locator("body"));
+
+	const MORE = (loaded, all) => `<div class="sapMGrowingList"><div class="sapMGrowingListTrigger">More [ ${loaded} / ${all} ]</div></div>`;
+
+	test("the same", async ({ page }) => {
+		await page.setContent(list("<h2>Products (2)</h2>"));
+		expect(await count(page)).toBe(2);
+		await page.setContent(list("<h2>Products (1/2)</h2>"));
+		expect(await count(page)).toBe(2);
+	});
+
+	test("greater with paging: the total", async ({ page }) => {
+		await page.setContent(list("<h2>Products (1,230)</h2>", TWO_ROWS + MORE(2, "1,230")));
+		expect(await count(page)).toBe(1230);
+		await page.setContent(list("<h2>Products</h2>", TWO_ROWS + MORE(2, 123)));
+		expect(await count(page)).toBe(123);
+		await page.setContent(list("<h2>Products (123)</h2>", `${TWO_ROWS}<div class="sapMGrowingList" style="display: none"></div>`));
+		expect(await count(page)).toBe(123);
+	});
+
+	test("they contradict each other: an error", async ({ page }) => {
+		await page.setContent(list("<h2>Products (1)</h2>"));
+		await expect(count(page)).rejects.toThrow('the title "Products (1)" says 1, but there are 2 rows');
+		await page.setContent(list("<h2>Products (5)</h2>"));
+		await expect(count(page)).rejects.toThrow('the title "Products (5)" says 5, but there are 2 rows');
+	});
+
+	test("no number in the title, or one beside it: the line items", async ({ page }) => {
+		await page.setContent(list("<h2>Products</h2><button>Cart (0)</button>"));
+		expect(await count(page)).toBe(2);
+		await page.setContent(list("<button>Cart (7)</button>"));
+		expect(await count(page)).toBe(2);
+	});
+
+	test("two tables, each with its own title", async ({ page }) => {
+		await page.setContent(list("<h2>Products (2)</h2>") + list("<h2>Suppliers (1)</h2>", PRODUCTS));
+		expect(await count(page)).toBe(3);
+	});
+
+	test("group headers are not line items", async ({ page }) => {
+		const grouped = TWO_ROWS.replace("<tbody>", '<tbody><tr class="sapMGHLI"><td>Meat</td></tr>');
+		await page.setContent(list("<h2>Products (2)</h2>", grouped));
+		expect(await count(page)).toBe(2);
+	});
 });
 
 test("no table, no rows", async ({ page }) => {
