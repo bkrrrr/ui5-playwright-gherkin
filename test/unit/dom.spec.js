@@ -104,6 +104,14 @@ test("a row is checked by its cells and its highlight", async ({ page }) => {
 	expect(error).toContain('row 1, column "Name"');
 });
 
+test("the counter in a table's title counts its rows, one on a button does not", async ({ page }) => {
+	const withToolbar = (toolbar) => page.setContent(`<div class="sapMList"><div role="toolbar">${toolbar}</div>${PRODUCTS}</div>`);
+	await withToolbar("<h2>Products (20)</h2><button>Cart (3)</button>");
+	expect(await Table.count(page.locator("body"))).toBe(20);
+	await withToolbar("<button>Cart (3)</button>");
+	expect(await Table.count(page.locator("body"))).toBe(1);
+});
+
 test("no table, no rows", async ({ page }) => {
 	await page.setContent("<p>Nothing here</p>");
 	expect(await Table.count(page.locator("body"))).toBe(0);

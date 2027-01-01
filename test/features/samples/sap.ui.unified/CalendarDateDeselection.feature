@@ -5,7 +5,7 @@ Feature: Sample sap.ui.unified/CalendarDateDeselection
 	Scenario: sap.ui.unified/CalendarDateDeselection shows its controls and reacts
 		Given I open the site "sap.ui.unified/CalendarDateDeselection"
 		Then I should see the button "Previous Month"
-		And I should see the button "Year 2021"
 		And I should see the button "Today"
+		And I should see the button "Next Month"
 		When I press the button "Previous Month"
 		Then no errors occurred

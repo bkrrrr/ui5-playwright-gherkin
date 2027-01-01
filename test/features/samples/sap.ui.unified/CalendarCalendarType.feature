@@ -5,7 +5,7 @@ Feature: Sample sap.ui.unified/CalendarCalendarType
 	Scenario: sap.ui.unified/CalendarCalendarType shows its controls and reacts
 		Given I open the site "sap.ui.unified/CalendarCalendarType"
 		Then I should see the button "Previous Month"
-		And I should see the button "Year 1448 AH, 2026"
 		And I should see the button "Next Month"
+		And I should see the button "Focus Today"
 		When I press the button "Previous Month"
 		Then no errors occurred

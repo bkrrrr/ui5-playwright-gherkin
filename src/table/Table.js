@@ -64,7 +64,10 @@ export class Table {
 						(el.compareDocumentPosition(box) & FOLLOWING) && !el.closest(containers));
 					wrapper = wrapper.parentElement;
 				}
-				const counter = title?.innerText.match(/\((\d[\d,.\s]*)\)/);
+				// "Cart (3)" on a button beside the title counts something else
+				const buttons = [...title?.querySelectorAll("button, [role=button]") ?? []].filter(shown);
+				const text = buttons.reduce((rest, button) => rest.replace(button.innerText, ""), title?.innerText ?? "");
+				const counter = text.match(/\((\d[\d,.\s]*)\)/);
 				const trigger = shown(box?.querySelector(".sapMGrowingListTrigger"))?.innerText.match(/\/\s*(\d[\d,.]*)\s*\]/);
 				if (counter) {
 					total += toNumber(counter);
